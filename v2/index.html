@@ -1137,10 +1137,10 @@ function loopBox(pk,N){
   const P=state.profiles[pk];
   if(hizbOn(P)){ const st=hzStats(pk);
     if(P.loop.hs==='q') return `<b>Ta boucle dure ${N} jours</b>`;
-    return `<span class="eq">=</span> <b>Environ ${hzFrac(st.hizb/N)} hizb par jour</b>`; }
+    const hx=st.hizb/N, ex=Math.abs(hx*4-Math.round(hx*4))<0.06; return `<span class="eq">${ex?'=':'≈'}</span> <b>${hzFrac(hx)} hizb par jour</b>`; }
   let w=0; itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]) return; w+=itemW(it)*levelMul(levelOf(P,it.sn)); });
   if(!w) return '';
-  const t=pagesTxt(w/N); return `<span class="eq">=</span> <b>${t.charAt(0).toUpperCase()+t.slice(1)} par jour</b>`;
+  const pp=w/N, rr=Math.max(1,Math.round(pp)); if(pp<0.75) return '<b>Moins d’une page par jour</b>'; const ex=Math.abs(pp-rr)<0.06; return `<span class="eq">${ex?'=':'≈'}</span> <b>${rr} ${rr>1?'pages':'page'} par jour</b>`;
 }
 /* Les sept jours de la semaine qui commence à `monday`. */
 function weekPlan(pk,monday){
@@ -1580,7 +1580,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.7.19';
+const APP_VERSION='1.7.20';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -3266,7 +3266,7 @@ const G=[
 ['Plus d’information','مزيد من المعلومات'],
 ['Combien de fois par semaine une page fragile revient-elle ?','كم مرة في الأسبوع تعود الصفحة الضعيفة؟'],['fois / semaine','مرات / أسبوع'],['jours','أيام'],['jour','يوم'],
 ['Au bout de combien de temps passe-t-elle en révision qadima (vert) ?','بعد كم من الوقت تنتقل إلى المراجعة القديمة (الأخضر)؟'],
-['Réglages principaux','الإعدادات الأساسية'],['Je révise par…','أراجع حسب…'],['Je révise en fonction de…','أراجع بحسب…'],['Durée de la boucle','مدة الدورة'],['Tout ce que tu as appris est révisé dans ce délai.','كل ما حفظته يُراجَع خلال هذه المدة.'],
+['Réglages principaux','الإعدادات الأساسية'],['{} pages par jour','{} صفحات في اليوم'],['{} page par jour','صفحة في اليوم'],['{} hizb par jour','{} حزب في اليوم'],['Moins d’une page par jour','أقل من صفحة في اليوم'],['Ta boucle dure {} jours','مدة دورتك {} أيام'],['Je révise par…','أراجع حسب…'],['Je révise en fonction de…','أراجع بحسب…'],['Durée de la boucle','مدة الدورة'],['Tout ce que tu as appris est révisé dans ce délai.','كل ما حفظته يُراجَع خلال هذه المدة.'],
 ['Aujourd’hui, c’est le jour {} de ta boucle de {} jours.','اليوم هو اليوم {} من دورتك البالغة {} أيام.'],['Changer','تغيير'],
 ['Aujourd’hui, c’est le jour','اليوم هو اليوم'],['Pour recommencer ta boucle, choisis le jour 1.','لإعادة بدء دورتك، اختر اليوم 1.'],['de ma boucle','من دورتي'],
 ['Une page jadida reste bleue pendant :','تبقى الصفحة الجديدة زرقاء لمدة:'],['Une page fragile revient…','تعود الصفحة الضعيفة…'],
