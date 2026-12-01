@@ -1558,7 +1558,7 @@ function loopHTML(){
       <span class="rin"><select id="ljd" class="field sbox">${Array.from({length:N},(_,i)=>`<option value="${i+1}"${i+1===posNow?' selected':''}>${i+1}</option>`).join('')}</select><span class="sun">de ma boucle</span></span></div>
     </div>
     <div class="rrow rjad"><span class="rl"><i class="dot st-b"></i> Une page jadida reste bleue :</span>${st2('fd',s.fd,'jours')}</div>
-    <div class="rrow"><span class="rl"><i class="dot st-o"></i> Une page fragile revient :${infoI('frh','C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Pages fragiles » de cette sourate, plus bas dans « Affiner sourate par sourate ».')}</span>${st2('fo',(N===7?foEff(P):Math.max(1,Math.round(foEff(P)*N/7)))+'×',N===7?'par semaine':'par boucle')}</div>
+    <div class="rrow"><span class="rl"><i class="dot st-o"></i> Une page fragile revient :</span>${st2('fo',(N===7?foEff(P):Math.max(1,Math.round(foEff(P)*N/7)))+'×',N===7?'par semaine':'par boucle')}</div>
   </section>
   <section class="blk"><h3 class="rh">Affiner sourate par sourate</h3>
     <p class="shint">Règle ici la fréquence de certaines sourates ou de leurs pages fragiles.</p>`;
@@ -1580,7 +1580,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.8.1';
+const APP_VERSION='1.8.2';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
