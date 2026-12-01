@@ -173,6 +173,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 :root[data-theme="dark"] .gear{background:linear-gradient(145deg,#1D2E28,#15211D);color:#BFE3DD;box-shadow:2px 2px 2px rgba(0,0,0,.55),-1px -1px 2px rgba(255,255,255,.05)}
 .helpbtn{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 16px;margin-right:6px;border-radius:999px;font-family:inherit;font-weight:600;font-size:15px;color:var(--accent);background:linear-gradient(145deg,#fff,#F1EBDA);box-shadow:2px 2px 2px rgba(150,130,90,.55),-1px -1px 2px rgba(255,255,255,.95)}
 .helpbtn:active{box-shadow:inset 2px 2px 3px rgba(150,130,90,.5),inset -1px -1px 2px rgba(255,255,255,.9)}
+.seglbl{font-weight:600;margin:14px 0 6px}.seg{display:flex;gap:2px;background:#EDE7D6;border-radius:14px;padding:4px}.seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:11px;background:transparent;color:#4A5852;font:700 1rem var(--f-ui);cursor:pointer}.seg button[aria-pressed="true"]{background:#fff;color:#0A4A40;box-shadow:0 1px 4px rgba(0,0,0,.18)}.seg button:disabled{color:#A6AAA2;cursor:default}.hzbox{background:#D6EBE4;color:#0A4A40;border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.4}.hzp{display:block;font-weight:400;color:var(--muted);font-size:.85em}
 .helpbtn:focus-visible{outline:2px solid #1F6B57;outline-offset:2px}
 .helpbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .helpbtn.sm{height:38px;padding:0 14px;margin:0}
@@ -681,6 +682,7 @@ function sanitize(o){
     s.settings.fb=clamp(Math.round(+(o.settings.fb!=null?o.settings.fb:o.settings.fn))||4,1,6);
     s.settings.fd=clamp(Math.round(+o.settings.fd)||7,3,21);
     s.settings.res=clamp(Math.round(+o.settings.res)||3,2,6);
+    if(o.settings.foT) s.settings.foT=1;
   }
   const src=o.profiles&&typeof o.profiles==='object'?o.profiles:{};
   const order=Array.isArray(o.order)?o.order:Object.keys(src);
@@ -711,6 +713,9 @@ function sanitize(o){
     if(p.loop&&typeof p.loop==='object'){
       const nn=Math.round(+p.loop.n); if(nn>=3) q.loop.n=Math.min(nn,40);
       if(/^\d{4}-\d{2}-\d{2}$/.test(String(p.loop.start||''))) q.loop.start=p.loop.start;
+      if(p.loop.mode==='h') q.loop.mode='h';
+      if(p.loop.hs==='q') q.loop.hs='q';
+      if([0.5,1,1.5,2,2.5,3].indexOf(+p.loop.q)>=0) q.loop.q=+p.loop.q;
       if(p.loop.cd!=null&&p.loop.cd!==''&&Math.round(+p.loop.cd)>=0&&Math.round(+p.loop.cd)<=6) q.loop.cd=Math.round(+p.loop.cd);
     }
     if(p.levels&&typeof p.levels==='object'){
@@ -735,8 +740,23 @@ function sanitize(o){
 }
 function loadLocal(){
   try{ localStorage.removeItem(LEGACY_KEY); }catch(e){}
-  try{ const raw=localStorage.getItem(KEY); if(raw) return sanitize(JSON.parse(raw)); }catch(e){}
+  try{ const raw=localStorage.getItem(KEY); if(raw) return hzRestore(sanitize(JSON.parse(raw))); }catch(e){}
   return defaults();
+}
+const HZ_KEY='suivi-coran-hizb';
+function hzRestore(s){
+  try{ const m=JSON.parse(localStorage.getItem(HZ_KEY)||'null'); if(!m) return s;
+    if(m.foT) s.settings.foT=1;
+    s.order.forEach(id=>{ const x=m.p&&m.p[id], L=s.profiles[id].loop; if(!x||L.mode) return;
+      if(x.mode==='h') L.mode='h'; if(x.hs==='q') L.hs='q'; if([0.5,1,1.5,2,2.5,3].indexOf(x.q)>=0) L.q=x.q; });
+  }catch(e){}
+  return s;
+}
+function hzKeep(){
+  try{ const m={foT:state.settings.foT?1:0,p:{}};
+    state.order.forEach(id=>{ const L=state.profiles[id].loop; if(L.mode||L.q) m.p[id]={mode:L.mode,hs:L.hs,q:L.q}; });
+    localStorage.setItem(HZ_KEY,JSON.stringify(m));
+  }catch(e){}
 }
 let state=loadLocal();
 function hasData(s){ return s.order.length>0; }
@@ -755,6 +775,7 @@ function save(){
   state.updatedAt=Date.now();
   if(!state.createdAt&&hasData(state)) state.createdAt=state.updatedAt;
   try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){}
+  hzKeep();
   if(remoteDoc){ clearTimeout(pushTimer); pushTimer=setTimeout(pushRemote,800); }
 }
 async function pushRemote(){
@@ -832,7 +853,7 @@ function levelOf(P,sn){ return (P.levels&&P.levels[sn])||'n'; }
 /* niveau d'une sourate : n = 1 passage par boucle ; kN = N passages par boucle ; eN = 1 passage toutes les N boucles ; x = exclue */
 function levelMul(l){ if(l==='x') return 0; const v=+l.slice(1); return l.charAt(0)==='k'?v:l.charAt(0)==='e'?1/v:1; }
 function fragD(P,sn){ return (P.fragLv&&P.fragLv[sn])||0; }
-function fragCount(P,sn){ return clamp(state.settings.fo+fragD(P,sn),1,7); }
+function fragCount(P,sn){ return clamp(foEff(P)+fragD(P,sn),1,7); }
 function levelLaps(l){ return l.charAt(0)==='k'?+l.slice(1):1; }
 const LADDER=['e4','e3','e2','n','k2','k3','k4','k5','k6','k7'];
 function freqParts(l,N){ const w=N===7; if(l==='x') return ['Exclu','']; const v=+l.slice(1);
@@ -864,6 +885,7 @@ function itemW(it){ return it.kind==='b'?1:surW(it.n); }
    en répartissant le travail à parts égales en pages. Les passages à retravailler sont répétés en plus. */
 function buildCycle(pk,k){
   const P=state.profiles[pk], N=P.loop.n, marks=P.marks, st=state.settings;
+  if(hizbOn(P)) return buildHizb(pk,k);
   const s0=startNum(P)+k*N, dates=[];
   for(let j=0;j<N;j++) dates.push(s0+j);
   const m=dates.length, days=Array.from({length:m},()=>({block:[],reinf:[],prio:[]}));
@@ -929,13 +951,190 @@ function buildCycle(pk,k){
   days.forEach((d,di)=>{ d.block.sort((a,b)=>sk[di+'|'+a.id]-sk[di+'|'+b.id]); d.reinf.sort((a,b)=>kind(a)-kind(b)||order[a.id]-order[b.id]); d.prio.sort((a,b)=>order[a.id]-order[b.id]); });
   return {dates:dates,days:days};
 }
+/* ---------- Mode Hizb ---------- */
+const HZQ=[0.5,1,1.5,2,2.5,3];
+let _sst=null;
+function suraStart(n){ if(!_sst){ _sst=[0]; let i=1; QDATA.forEach(x=>{ _sst.push(i); i+=x.length; }); _sst.push(i); } return _sst[n]; }
+function pageEndId(p){ return p<604?QPAGE[p+1]-1:suraStart(115)-1; }
+function itemRange(it){ const a=suraStart(it.sn), b=suraStart(it.sn+1)-1; if(it.kind!=='b') return [a,b]; return [Math.max(a,QPAGE[it.p]),Math.min(b,pageEndId(it.p))]; }
+function halfStart(r){ return QRUB[(r-1)*2+1]; }
+function halfEnd(r){ return r<120?QRUB[r*2+1]-1:suraStart(115)-1; }
+/* Une tranche = ce qui est appris à l'intérieur d'un demi-hizb. */
+function hzAtoms(list){
+  const A=[];
+  list.forEach(it=>{ const g=itemRange(it), a=g[0], b=g[1]; if(b<a) return; const len=b-a+1;
+    let r=1; while(r<120&&halfEnd(r)<a) r++;
+    for(;r<=120&&halfStart(r)<=b;r++){ const x=Math.max(a,halfStart(r)), y=Math.min(b,halfEnd(r)); if(x>y) continue;
+      const z=A[r]||(A[r]={r:r,w:0,v:0,parts:[]}); z.w+=itemW(it)*(y-x+1)/len; z.v+=y-x+1; z.parts.push({it:it,a:x,b:y}); } });
+  return A.filter(Boolean);
+}
+function cycleItems(pk,k){
+  const P=state.profiles[pk];
+  return itemsFor(pk).filter(it=>{ if(!P.marks[it.id]) return false; const lv=levelOf(P,it.sn); if(lv==='x') return false;
+    if(k!=null&&lv.charAt(0)==='e'&&P.marks[it.id]!=='o'&&P.marks[it.id]!=='b'){ const R=+lv.slice(1); return ((((k+it.sn)%R)+R)%R)===0; } return true; });
+}
+function qadimaOnly(P,L){ return L.filter(it=>P.marks[it.id]==='v'||it.kind==='b'); }
+/* Volume à réviser : en hizb, en pages, et nombre maximal de jours (un demi-hizb au minimum par jour). */
+const _hzs=new Map();
+function hzStats(pk){
+  const P0=state.profiles[pk], ck=JSON.stringify([pk,P0.extra,P0.marks,P0.levels]);
+  let r=_hzs.get(ck); if(!r){ r=hzStatsRaw(pk); if(_hzs.size>20) _hzs.clear(); _hzs.set(ck,r); } return r;
+}
+function hzStatsRaw(pk){
+  const P=state.profiles[pk], B=hzAtoms(qadimaOnly(P,cycleItems(pk,null)));
+  let heq=0,W=0,hz=0,pages=0,n=0,learned=0;
+  B.forEach(z=>{ const lens=halfEnd(z.r)-halfStart(z.r)+1, h=Math.min(1,z.v/lens)/2; learned+=h;
+    const laps={}; let zw=0, zr=1;
+    z.parts.forEach(p=>{ const l=levelOf(P,p.it.sn), mul=levelMul(l), w=itemW(p.it)*(p.b-p.a+1)/(itemRange(p.it)[1]-itemRange(p.it)[0]+1);
+      pages+=w*mul; hz+=h*mul*(p.b-p.a+1)/z.v; zr=Math.max(zr,levelLaps(l)); });
+    n+=zr; });
+  const days=Math.round(hz*2), maxN=Math.min(40,n,days);
+  return {hizb:hz,pages:pages,learned:learned,maxN:maxN,ok:maxN>=3};
+}
+function hizbOn(P){ if(!P.loop||P.loop.mode!=='h') return false; const pk=state.order.find(k=>state.profiles[k]===P); return !!pk&&hzStats(pk).ok; }
+/* Quantités proposées : grisées si la boucle ferait moins de 3 jours, plus de 40, ou le même programme qu'un autre choix. */
+function hzChoices(pk){
+  const st=hzStats(pk), seen={};
+  return HZQ.map(q=>{ const N=Math.round(st.hizb/q); const ok=N>=3&&N<=st.maxN&&!seen[N]; if(ok) seen[N]=1; return {q:q,N:N,ok:ok}; });
+}
+/* Garde la durée cohérente avec le réglage choisi, sans faire perdre le jour en cours. */
+function settleHizb(){
+  let ch=false;
+  for(const k of state.order){
+    const P=state.profiles[k]; if(!P.loop||P.loop.mode!=='h') continue;
+    const st=hzStats(k); if(!st.ok) continue;
+    let N=P.loop.n, q=P.loop.q;
+    if(P.loop.hs==='q'){
+      const C=hzChoices(k).filter(c=>c.ok);
+      if(C.length){ let c=C.find(x=>x.q===q); if(!c){ c=C.slice().sort((a,b)=>Math.abs(a.q-q)-Math.abs(b.q-q))[0]; P.loop.q=c.q; ch=true; } N=c.N; }
+      else N=clamp(N,3,st.maxN);
+    } else N=clamp(N,3,st.maxN);
+    if(N!==P.loop.n){
+      const dn=dayNum(new Date()), s0=startNum(P), pos=dn-(s0+Math.floor((dn-s0)/P.loop.n)*P.loop.n)+1;
+      const t=new Date(), t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+      P.loop.n=N; P.loop.start=wkKey(addDays(t0,-(Math.min(pos,N)-1))); ch=true;
+    }
+  }
+  return ch;
+}
+function foEff(P){
+  if(!state.settings.foT&&P&&P.loop&&P.loop.mode==='h'){ const pk=state.order.find(k=>state.profiles[k]===P); if(pk){ const st=hzStats(pk); if(st.ok&&st.learned>=30) return 1; } }
+  return state.settings.fo;
+}
+/* Découpe la suite en N jours aussi égaux que possible, de préférence aux débuts de hizb. */
+function hzSolve(seq,N,spaced){
+  const n=seq.length, M=Math.min(N,n), pre=[0]; seq.forEach(z=>pre.push(pre[pre.length-1]+z.w));
+  const T=pre[n]/M;
+  const pen=j=>{ if(j===0||j===n) return 0; const a=seq[j-1], b=seq[j]; if(a.rep!==b.rep||b.r!==a.r+1) return Math.ceil(a.r/2)!==Math.ceil(b.r/2)?0:1; return (b.r-1)%2===0?0:1; };
+  const dup=(j,i)=>{ for(let t=j;t<i;t++) for(let u=t+1;u<i;u++) if(seq[t].r===seq[u].r) return true; return false; };
+  const best=[],bk=[]; for(let d=0;d<=M;d++){ best.push(new Array(n+1).fill(Infinity)); bk.push(new Array(n+1).fill(-1)); }
+  best[0][0]=0;
+  for(let d=1;d<=M;d++) for(let i=d;i<=n-(M-d);i++){ const seen=new Set(); let dp=false;
+    for(let j=i-1;j>=d-1;j--){ if(seen.has(seq[j].r)) dp=true; seen.add(seq[j].r); const w=pre[i]-pre[j]; if(w>T*2.5&&j<i-1) break;
+      const v=best[d-1][j]+(w-T)*(w-T)+pen(i)+(dp?100000:0); if(v<best[d][i]){ best[d][i]=v; bk[d][i]=j; } } }
+  let days=[]; for(let d=M,i=n;d>0;d--){ const j=bk[d][i]; if(!(j>=0)) return null; days.unshift(seq.slice(j,i)); i=j; }
+  const occ={}; let dd=0; days.forEach((g,i)=>{ if(new Set(g.map(z=>z.r)).size!==g.length) dd++; g.forEach(z=>(occ[z.r]=occ[z.r]||[]).push(i)); });
+  let gv=0; Object.keys(occ).forEach(r=>{ const a=occ[r]; if(a.length>1) a.forEach((d,i)=>{ const nx=i+1<a.length?a[i+1]:a[0]+M; if(nx-d<=1) gv++; }); });
+  const w=days.map(g=>g.reduce((a,z)=>a+z.w,0)), sp=Math.max.apply(null,w)-Math.min.apply(null,w), sse=w.reduce((a,v)=>a+(v-T)*(v-T),0)/M;
+  const score=dd*1e6+(spaced?gv*1e4:gv*3)+Math.max(0,sp-6)*100+sp*5+sse;
+  if(M<N){ const all=Array.from({length:N},()=>[]); days.forEach((g,i)=>{ all[Math.floor(i*N/M)]=g; }); days=all; }
+  return {days:days,score:score,good:!dd&&(!spaced||!gv)&&sp<=6};
+}
+const _hzc=new Map();
+function buildHizb(pk,k){
+  const P=state.profiles[pk], N=P.loop.n, marks=P.marks, s0=startNum(P)+k*N, dates=[];
+  for(let j=0;j<N;j++) dates.push(s0+j);
+  const L=cycleItems(pk,k), fo=foEff(P);
+  const key=JSON.stringify([pk,N,L.map(it=>it.id+marks[it.id]),P.levels,P.fragLv,fo]);
+  let days=_hzc.get(key);
+  if(!days){
+    const qad=qadimaOnly(P,L), B=hzAtoms(qad), order={}; L.forEach((it,i)=>order[it.id]=i);
+    days=Array.from({length:N},()=>({block:[],reinf:[],prio:[],hz:[]}));
+    if(B.length){
+      const W=B.reduce((a,z)=>a+z.w,0);
+      const bounds=[],half=[]; let c=0; B.forEach((z,i)=>{ if(i===0||Math.ceil(z.r/2)!==Math.ceil(B[i-1].r/2)) bounds.push({i:i,pos:c}); half.push({i:i,pos:c}); c+=z.w; });
+      /* Sourates à revoir plus souvent : leurs passages supplémentaires reviennent plus loin dans la boucle. */
+      const freq=[]; Array.from(new Set(qad.map(it=>it.sn))).forEach(sn=>{ const l=levelLaps(levelOf(P,sn)); if(l>1) freq.push({sn:sn,l:Math.min(l,N)}); });
+      const mkSeq=(ph,cands)=>{ const ins={};
+        freq.forEach((f,fi)=>{ const at=hzAtoms(qad.filter(it=>it.sn===f.sn)); if(!at.length) return; let first=0,cc=0; for(const z of B){ if(z.r>=at[0].r){ first=cc; break; } cc+=z.w; }
+          for(let j=1;j<f.l;j++){ const target=(((first+(j+ph[fi])/f.l*W)%W)+W)%W, d=v=>Math.min(Math.abs(v.pos-target),W-Math.abs(v.pos-target));
+            const bst=cands.reduce((p,q)=>d(q)<d(p)?q:p); (ins[bst.i]=ins[bst.i]||[]).push.apply(ins[bst.i],at.map(z=>({r:z.r,w:z.w,v:z.v,parts:z.parts,rep:f.sn}))); } });
+        const sq=[]; B.forEach((z,i)=>{ if(ins[i]) sq.push.apply(sq,ins[i]); sq.push(z); }); return sq; };
+      const maxL=freq.reduce((a,f)=>Math.max(a,f.l),1), spaced=N>=7&&N>=2*maxL;
+      const ph=freq.map(()=>0); let bs=hzSolve(mkSeq(ph,bounds),N,spaced), budget=90;
+      for(let pass=0;pass<2&&bs&&!bs.good&&budget>0;pass++) for(let f=0;f<freq.length&&!bs.good&&budget>0;f++){ let keep=ph[f];
+        for(const cands of [bounds,half]) for(const t of [0,-1,1,-2,2,-3,3,-4,4,-6,6,-8,8,-10,10]){ if(budget<=0||bs.good) break; budget--; ph[f]=t/20; const r=hzSolve(mkSeq(ph,cands),N,spaced); if(r&&r.score<bs.score){ bs=r; keep=ph[f]; } }
+        ph[f]=keep; }
+      if(bs) bs.days.forEach((g,i)=>{ days[i].hz=g; const seen={}; g.forEach(z=>z.parts.forEach(p=>{ if(!seen[p.it.id]){ seen[p.it.id]=1; days[i].block.push(p.it); } })); });
+    }
+    /* Pages fragiles : on remplit d'abord les jours les plus légers. Le bleu revient chaque jour. */
+    const qw=days.map(d=>d.hz.reduce((a,z)=>a+z.w,0));
+    const fr=L.filter(it=>marks[it.id]==='o'), need=it=>clamp(Math.round(clamp(fo+fragD(P,it.sn),1,7)*N/7),1,N);
+    const seqF=[], km=fr.reduce((a,it)=>Math.max(a,need(it)),0); for(let j=0;j<km;j++) fr.filter(it=>need(it)>j).forEach(it=>seqF.push(it));
+    const FW=seqF.reduce((a,it)=>a+itemW(it),0); let lo=0,hi=700;
+    for(let t=0;t<60;t++){ const m=(lo+hi)/2, s=qw.reduce((a,v)=>a+Math.max(0,m-v),0); if(s>FW) hi=m; else lo=m; }
+    const cum=[]; qw.reduce((a,v,i)=>{ cum[i]=a+Math.max(0,lo-v); return cum[i]; },0);
+    let acc=0; seqF.forEach(it=>{ const w=itemW(it); let d=cum.findIndex(v=>acc+w/2<v); if(d<0) d=N-1; for(let t=0;t<N&&days[d].reinf.some(x=>x.id===it.id);t++) d=(d+1)%N; if(!days[d].reinf.some(x=>x.id===it.id)) days[d].reinf.push(it); acc+=w; });
+    L.filter(it=>marks[it.id]==='b').forEach(it=>days.forEach(d=>d.reinf.push(it)));
+    days.forEach(d=>d.reinf.sort((a,b)=>(marks[a.id]==='o'?0:1)-(marks[b.id]==='o'?0:1)||order[a.id]-order[b.id]));
+    if(_hzc.size>30) _hzc.clear(); _hzc.set(key,days);
+  }
+  return {dates:dates,days:days};
+}
+/* Écriture d'une journée : « Al Baqara hizb 1 (2ème moitié) » puis les pages. */
+function hzNames(halves){
+  const set=new Set(halves), full=[], single=[];
+  Array.from(new Set(halves.map(r=>Math.ceil(r/2)))).forEach(h=>{ if(set.has(2*h-1)&&set.has(2*h)) full.push(h); else single.push({h:h,m:set.has(2*h)?2:1}); });
+  const out=[]; let i=0;
+  while(i<full.length){ let j=i; while(j+1<full.length&&full[j+1]===full[j]+1) j++;
+    out.push({o:full[i]*2-1,t:'hizb '+(j===i?full[i]:full[i]+(j===i+1?' et ':' à ')+full[j]),from:full[i]*2-1,to:full[j]*2}); i=j+1; }
+  single.forEach(x=>{ const r=x.m===2?2*x.h:2*x.h-1; out.push({o:r,t:'hizb '+x.h+' ('+(x.m===2?'2ème':'1ère')+' moitié)',from:r,to:r}); });
+  return out.sort((a,b)=>a.o-b.o);
+}
+function pageOfId(id){ let lo=1,hi=604; while(lo<hi){ const m=(lo+hi+1)>>1; if(QPAGE[m]<=id) lo=m; else hi=m-1; } return lo; }
+function hizbLines(atoms){
+  /* groupes continus, dans l'ordre de lecture : une sourate suivie par pages, ou une suite de petites sourates */
+  const groups=[]; let g=null;
+  atoms.forEach((z,ai)=>z.parts.forEach(p=>{ const key=(p.it.kind==='b'&&p.it.sn!==1)?'b'+p.it.sn:'s';
+    if(!g||g.key!==key||(g.last!==z&&!(z.r===g.last.r+1&&z.rep===g.last.rep))){ g={key:key,rows:[],last:z}; groups.push(g); }
+    g.rows.push({r:z.r,p:p}); g.last=z; }));
+  const li=(t,sub)=>`<li>${esc(t)}${sub?`<small class="hzp">${esc(sub)}</small>`:''}</li>`;
+  const out=[];
+  groups.forEach(gr=>{
+    if(gr.key!=='s'){
+      hzNames(gr.rows.map(x=>x.r)).forEach(nm=>{ const rs=gr.rows.filter(x=>x.r>=nm.from&&x.r<=nm.to);
+        const a=pageOfId(Math.min.apply(null,rs.map(x=>x.p.a))), b=pageOfId(Math.max.apply(null,rs.map(x=>x.p.b)));
+        out.push(li(SUR[rs[0].p.it.sn-1].fr+' '+nm.t,a===b?'P. '+a:'P. '+a+' à '+b)); });
+    } else {
+      let rows=gr.rows;
+      if(rows.some(x=>x.p.it.sn===1)){ out.push(li('Al Fatiha','')); rows=rows.filter(x=>x.p.it.sn!==1); }
+      if(!rows.length) return;
+      hzNames(rows.map(x=>x.r)).forEach(nm=>{ const rs=rows.filter(x=>x.r>=nm.from&&x.r<=nm.to), sn=Array.from(new Set(rs.map(x=>x.p.it.sn)));
+        const names=sn.every((v,i)=>!i||v===sn[i-1]+1)&&sn.length>2?SUR[sn[0]-1].fr+' à '+SUR[sn[sn.length-1]-1].fr:sn.map(v=>SUR[v-1].fr).join(', ');
+        out.push(li(nm.t.charAt(0).toUpperCase()+nm.t.slice(1),names)); });
+    }
+  });
+  return `<ul class="bl">${out.join('')}</ul>`;
+}
+function hzFrac(x){ const q=Math.max(1,Math.round(x*4)), a=Math.floor(q/4), f=['','¼','½','¾'][q%4]; return (a||'')+f; }
+function hzQ(q){ return (Math.floor(q)||'')+(q%1?'½':''); }
+function pagesTxt(p){ const v=Math.round(p); return p<1?'moins d’une page':'environ '+v+(v>1?' pages':' page'); }
+function loopBox(pk,N){
+  const P=state.profiles[pk];
+  if(hizbOn(P)){ const st=hzStats(pk);
+    if(P.loop.hs==='q') return `<b>Ta boucle dure ${N} jours</b><br>Soit ${pagesTxt(st.pages/N)} par jour`;
+    return `<b>Environ ${hzFrac(st.hizb/N)} hizb par jour</b><br>Soit ${pagesTxt(st.pages/N)} par jour`; }
+  let w=0; itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]) return; w+=itemW(it)*levelMul(levelOf(P,it.sn)); });
+  if(!w) return '';
+  const t=pagesTxt(w/N); return `<b>${t.charAt(0).toUpperCase()+t.slice(1)} par jour</b>`;
+}
 /* Les sept jours de la semaine qui commence à `monday`. */
 function weekPlan(pk,monday){
   const P=state.profiles[pk], N=P.loop.n, sn=startNum(P), cyc={}, out=[];
   for(let wd=0;wd<=6;wd++){
     const dn=dayNum(addDays(monday,wd)), k=Math.floor((dn-sn)/N);
     const c=cyc[k]||(cyc[k]=buildCycle(pk,k)), i=c.dates.indexOf(dn);
-    out.push(i>=0?{block:c.days[i].block,reinf:c.days[i].reinf,prio:c.days[i].prio,idx:i,m:c.dates.length}:{block:[],reinf:[],prio:[],idx:-1,m:0});
+    out.push(i>=0?{hz:c.days[i].hz,block:c.days[i].block,reinf:c.days[i].reinf,prio:c.days[i].prio,idx:i,m:c.dates.length}:{block:[],reinf:[],prio:[],idx:-1,m:0});
   }
   return out;
 }
@@ -1143,7 +1342,7 @@ function perDay(P,N){
 function loopBanner(P){
   const N=P.loop.n, sn=startNum(P), dn=dayNum(new Date()), k=Math.floor((dn-sn)/N), pos=dn-(sn+k*N)+1;
   return `<button class="loopban" data-act="loop"><span class="lt"><b>Ma boucle de révision</b><span class="go">Modifier</span></span>
-    <span class="lm">${N} jours · <b>jour ${pos} sur ${N}</b></span></button>`;
+    <span class="lm">${(hizbOn(P)&&P.loop.hs==='q')?hzQ(P.loop.q)+' hizb par jour':N+' jours'} · <b>jour ${pos} sur ${N}</b></span></button>`;
 }
 function bulletLines(items){
   return runsOf(items).map(r=>{
@@ -1178,7 +1377,7 @@ function planHTML(){
   } else {
     const d=plan[selDay], dn=doneOf(pk,selDay);
     const sc=daySecs(pk,d), oranges=sc.oranges, blues=sc.blues, secs=[];
-    if(d.block.length) secs.push(['tl-v',SYCHK,'b','Révision qadima','',bulletLines(d.block),dn.b]);
+    if(d.block.length) secs.push(['tl-v',SYCHK,'b','Révision qadima','',d.hz?hizbLines(d.hz):bulletLines(d.block),dn.b]);
     if(oranges.length) secs.push(['tl-o',SYCHK,'r','Pages fragiles','',`<ul class="bl">${oranges.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.r]);
     if(blues.length) secs.push(['tl-b',SYCHK,'p','Révision jadida','',`<ul class="bl">${blues.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.p]);
     if(!secs.length){
@@ -1285,12 +1484,12 @@ function surLvRow(n){
     const ex=cur==='x', fragWhole=itemsFor(pk).some(it=>it.sn===n&&P.marks[it.id]==='o');
     if(fragWhole){
       nm2=`<div class="nm"><b><i class="dot st-o" title="Fragile"></i>${esc(s.fr)}</b><span lang="ar">${s.ar}</span></div>`;
-      const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=state.settings.fo, d=fragD(P,n);
+      const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=foEff(P), d=fragD(P,n);
       return `<div class="lvrow${ex?' ex':''}">${nm2}<div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${ex||fo+d<=1?' disabled':''}>−</button><output>${ex?'Exclu':cc+'×<small>par '+(N===7?'semaine':'boucle')+'</small>'}</output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${ex||fo+d>=7?' disabled':''}>+</button></span><button class="exb" data-act="level" data-n="${n}" data-l="x" aria-pressed="${ex}">Exclu</button></div></div>`;
     }
   }
   let fr='';
-  if(hasFr){ const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=state.settings.fo, d=fragD(P,n);
+  if(hasFr){ const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=foEff(P), d=fragD(P,n);
     fr=`<div class="frrow"><span class="frl"><i class="dot st-o"></i>Pages fragiles</span><div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${fo+d<=1?' disabled':''}>−</button><output>${cc}×<small>par ${N===7?'semaine':'boucle'}</small></output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${fo+d>=7?' disabled':''}>+</button></span></div></div>`; }
   return `<div class="lvrow${cur==='x'?' ex':''}">${nm}${lvSel('level',`data-n="${n}"`,cur)}${fr}</div>`;
 }
@@ -1327,16 +1526,24 @@ function loopHTML(){
   const others=tr.filter(n=>n!==1&&modeOf(n)!=='pages'&&!inJuz.has(n));
   const st2=(key,val,unit)=>`<span class="ctl"><button data-act="freq" data-k="${key}" data-delta="-1" aria-label="Moins">−</button><output>${val}<small>${unit}</small></output><button data-act="freq" data-k="${key}" data-delta="1" aria-label="Plus">+</button></span>`;
   const infoI=(id,txt)=>`<span class="infow"><button type="button" class="infob" data-act="info" data-t="${id}" aria-expanded="false" aria-label="Plus d’information"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none"/></svg></button><div class="pop" id="${id}" role="tooltip" hidden>${txt}</div></span>`;
+  const hst=hzStats(pk), hon=hizbOn(P), byQ=hon&&P.loop.hs==='q', maxN=hon?hst.maxN:40;
+  const seg=(lbl,act,opts)=>`<div class="seglbl">${lbl}</div><div class="seg" role="group" aria-label="${lbl}">${opts.map(o=>`<button type="button" data-act="${act}" data-v="${o[0]}" aria-pressed="${o[2]?'true':'false'}"${o[3]?' disabled':''}>${o[1]}</button>`).join('')}</div>`;
+  const durRow=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle<small>Tout ce que tu as appris est révisé dans ce délai.</small></label>
+      <span class="rin"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span></span></div>`;
+  let modeHTML=seg('Je révise par','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
+  if(!hst.ok) modeHTML+='<p class="shint">Hizb : disponible à partir d’environ 1 hizb et demi à réviser.</p>';
+  if(hon) modeHTML+=seg('Je règle','hzset',[['n','La durée',!byQ],['q','La quantité par jour',byQ]]);
+  if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+`<div class="hzbox">${loopBox(pk,N)}</div>`+(C.some(c=>!c.ok)?'<p class="shint">Grisé : moins de 3 jours, plus de 40 jours, ou même programme qu’un autre choix.</p>':''); }
+  else { const bx=loopBox(pk,N); modeHTML+=durRow+(bx?`<div class="hzbox" id="hzlive">${bx}</div>`:''); }
   let h=`<section class="blk">
     <h3 class="rh">Réglages principaux</h3>
-    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle<small>Tout ce que tu as appris est révisé dans ce délai.</small></label>
-      <span class="rin"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="40" value="${N}"><span class="sun">jours</span></span></div>
+    ${modeHTML}
     <p class="shint warn" id="lpne" hidden></p>
     <div class="rrow rday"><span class="rl">Aujourd’hui, c’est le jour ${posNow} de ta boucle de ${N} jours.</span><button type="button" class="lnk" data-act="chday">Changer</button></div>
     <div class="rrow" id="ljbox" hidden><label class="rl" for="ljd">Aujourd’hui, c’est le jour<small>Pour recommencer ta boucle, choisis le jour 1.</small></label>
       <span class="rin"><select id="ljd" class="field sbox">${Array.from({length:N},(_,i)=>`<option value="${i+1}"${i+1===posNow?' selected':''}>${i+1}</option>`).join('')}</select><span class="sun">de ma boucle</span></span></div>
     <div class="rrow"><span class="rl"><i class="dot st-b"></i> Une page jadida reste bleue pendant :</span>${st2('fd',s.fd,'jours')}</div>
-    <div class="rrow"><span class="rl"><i class="dot st-o"></i> Une page fragile revient…${infoI('frh','C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Pages fragiles » de cette sourate, plus bas dans « Affiner sourate par sourate ».')}</span>${st2('fo',(N===7?s.fo:Math.max(1,Math.round(s.fo*N/7)))+'×',N===7?'par semaine':'par boucle')}</div>
+    <div class="rrow"><span class="rl"><i class="dot st-o"></i> Une page fragile revient…${infoI('frh','C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Pages fragiles » de cette sourate, plus bas dans « Affiner sourate par sourate ».')}</span>${st2('fo',(N===7?foEff(P):Math.max(1,Math.round(foEff(P)*N/7)))+'×',N===7?'par semaine':'par boucle')}</div>
   </section>
   <section class="blk"><h3 class="rh">Affiner sourate par sourate</h3>
     <p class="shint">Règle ici la fréquence de certaines sourates ou de leurs pages fragiles.</p>`;
@@ -1349,7 +1556,7 @@ function loopHTML(){
     h+=lvAcc('L'+j.id,esc(j.fr),ns.length+' sourates',body,uni==='x');
   });
   h+='</section>';
-  h+=`<div class="savebar"><p class="shint">Enregistre ici la durée de la boucle et le jour. Les autres réglages s’enregistrent tout seuls.</p><button class="btn primary" data-act="setloop">Enregistrer</button>${flash&&tab==='loop'?`<p class="flash">${esc(flash)}</p>`:''}</div>`;
+  h+=`<div class="savebar"><p class="shint">Enregistre ici ${byQ?'le jour':'la durée de la boucle et le jour'}. Les autres réglages s’enregistrent tout seuls.</p><button class="btn primary" data-act="setloop">Enregistrer</button>${flash&&tab==='loop'?`<p class="flash">${esc(flash)}</p>`:''}</div>`;
   return h;
 }
 function profileHTML(){
@@ -1358,7 +1565,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.7.10';
+const APP_VERSION='1.7.11';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1390,6 +1597,7 @@ function render(){
   const y=window.scrollY;
   if(typeof qSelClear==='function') qSelClear(true);
   if(settleBlue()) save();
+  if(settleHizb()) save();
   document.body.classList.toggle('qwhite',main==='quran'&&(qv==='read'||(qv==='listen'&&LP.on)));
   document.body.classList.toggle('lgray',main==='quran'&&qv==='listen'&&!LP.on);
   qbackEl.hidden=(main!=='muta');
@@ -1541,10 +1749,13 @@ const handlers={
   loop(){ go(()=>{ tab='loop'; resetUI(); }); },
   info(el){ const p=document.getElementById(el.dataset.t); if(!p) return; p.hidden=!p.hidden; el.setAttribute('aria-expanded',String(!p.hidden)); },
   chday(){ const b=document.getElementById('ljbox'); if(b) b.hidden=!b.hidden; },
+  hzmode(el){ const P=state.profiles[pk]; flash=''; if(el.dataset.v==='h') P.loop.mode='h'; else delete P.loop.mode; save(); render(); },
+  hzset(el){ const P=state.profiles[pk]; flash=''; if(el.dataset.v==='q'){ P.loop.hs='q'; const st=hzStats(pk), cur=st.hizb/P.loop.n; if(!P.loop.q) P.loop.q=HZQ.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a); } else delete P.loop.hs; save(); render(); },
+  hzq(el){ const P=state.profiles[pk]; flash=''; P.loop.q=+el.dataset.v; save(); render(); },
   setloop(){
     const P=state.profiles[pk], inp=document.getElementById('lpn'), dsel=document.getElementById('ljd');
-    const v=Math.round(+(inp?inp.value:0));
-    if(!(v>=3&&v<=40)){ flash='Choisis un nombre de jours entre 3 et 40.'; render(); return; }
+    const v=inp?Math.round(+inp.value):P.loop.n, mx=hizbOn(P)?hzStats(pk).maxN:40;
+    if(!(v>=3&&v<=mx)){ flash='Choisis un nombre de jours entre 3 et '+mx+'.'; render(); return; }
     const touched=!!(dsel&&dsel.dataset.touched), changed=v!==P.loop.n;
     const j=(changed&&!touched)?1:clamp(Math.round(+(dsel?dsel.value:1))||1,1,v);
     P.loop.n=v; delete P.loop.cd;
@@ -1562,7 +1773,7 @@ const handlers={
     save(); render();
   },
   fraglv(el){
-    const P=state.profiles[pk], n=+el.dataset.n, fo=state.settings.fo; flash=''; P.fragLv=P.fragLv||{};
+    const P=state.profiles[pk], n=+el.dataset.n, fo=foEff(P); flash=''; P.fragLv=P.fragLv||{};
     const d=clamp((P.fragLv[n]||0)+(+el.dataset.d),1-fo,7-fo);
     if(d===0) delete P.fragLv[n]; else P.fragLv[n]=d;
     save(); render();
@@ -1601,6 +1812,7 @@ const handlers={
   done(el){ toggleDone(el.dataset.sec); render(); },
   freq(el){
     const k=el.dataset.k, d=+el.dataset.delta;
+    if(k==='fo'){ if(screen==='profile'&&state.profiles[pk]) state.settings.fo=foEff(state.profiles[pk]); state.settings.foT=1; }
     state.settings[k]=k==='fd'?clamp(state.settings[k]+d,3,21):k==='res'?clamp(state.settings[k]+d,2,6):clamp(state.settings[k]+d,1,6); save(); backupText=''; render();
   },
   copy(){
@@ -1993,7 +2205,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.infob,.pop')) return; document.querySelectorAll('.pop:not([hidden])').forEach(p=>{ p.hidden=true; const b=document.querySelector('.infob[data-t="'+p.id+'"]'); if(b) b.setAttribute('aria-expanded','false'); }); });
 document.addEventListener('change',e=>{ if(e.target&&e.target.id==='ljd') e.target.dataset.touched='1'; });
 document.addEventListener('input',e=>{
-  if(e.target&&e.target.id==='lpn'){ const d=document.getElementById('ljd'), v=Math.round(+e.target.value), hh=document.getElementById('lpne'); if(hh){ const bad=e.target.value!==''&&!(v>=3&&v<=40); hh.hidden=!bad; hh.textContent=bad?(v>40?'La boucle ne peut pas dépasser 40 jours.':'La boucle dure au moins 3 jours.'):''; } if(d&&v>=3&&v<=40){ const cur=Math.min(+d.value||1,v); d.innerHTML=Array.from({length:v},(_,i)=>`<option value="${i+1}"${i+1===cur?' selected':''}>${i+1}</option>`).join(''); } }
+  if(e.target&&e.target.id==='lpn'){ const lv=document.getElementById('hzlive'), nv=Math.round(+e.target.value); if(lv&&nv>=3&&nv<=+e.target.max) lv.innerHTML=loopBox(pk,nv); }
+  if(e.target&&e.target.id==='lpn'){ const d=document.getElementById('ljd'), v=Math.round(+e.target.value), hh=document.getElementById('lpne'), mx=+e.target.max||40; if(hh){ const bad=e.target.value!==''&&!(v>=3&&v<=mx); hh.hidden=!bad; hh.textContent=bad?(v>mx?'La boucle ne peut pas dépasser '+mx+' jours.':'La boucle dure au moins 3 jours.'):''; } if(d&&v>=3&&v<=mx){ const cur=Math.min(+d.value||1,v); d.innerHTML=Array.from({length:v},(_,i)=>`<option value="${i+1}"${i+1===cur?' selected':''}>${i+1}</option>`).join(''); } }
   const id=e.target.id;
   if(id==='bk') backupText=e.target.value;
   else if(id==='pq'){ pickQ=e.target.value; const l=document.getElementById('plist'); if(l) l.innerHTML=pickRows(pickQ); }
