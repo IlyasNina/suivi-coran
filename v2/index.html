@@ -1104,7 +1104,7 @@ function hizbLines(atoms){
     if(gr.key!=='s'){
       hzNames(gr.rows.map(x=>x.r)).forEach(nm=>{ const rs=gr.rows.filter(x=>x.r>=nm.from&&x.r<=nm.to);
         const a=pageOfId(Math.min.apply(null,rs.map(x=>x.p.a))), b=pageOfId(Math.max.apply(null,rs.map(x=>x.p.b)));
-        out.push(li(SUR[rs[0].p.it.sn-1].fr+' '+nm.t,a===b?'P. '+a:'P. '+a+' à '+b)); });
+        out.push(li(SUR[rs[0].p.it.sn-1].fr+' · '+nm.t,a===b?'P. '+a:'P. '+a+' à '+b)); });
     } else {
       let rows=gr.rows;
       if(rows.some(x=>x.p.it.sn===1)){ out.push(li('Al Fatiha','')); rows=rows.filter(x=>x.p.it.sn!==1); }
@@ -1565,7 +1565,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.7.11';
+const APP_VERSION='1.7.12';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
