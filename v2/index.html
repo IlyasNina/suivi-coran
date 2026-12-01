@@ -1087,9 +1087,16 @@ function hzNames(halves){
   Array.from(new Set(halves.map(r=>Math.ceil(r/2)))).forEach(h=>{ if(set.has(2*h-1)&&set.has(2*h)) full.push(h); else single.push({h:h,m:set.has(2*h)?2:1}); });
   const out=[]; let i=0;
   while(i<full.length){ let j=i; while(j+1<full.length&&full[j+1]===full[j]+1) j++;
-    out.push({o:full[i]*2-1,t:'hizb '+(j===i?full[i]+' (entier)':full[i]+(j===i+1?' et ':' à ')+full[j]+' (entiers)'),from:full[i]*2-1,to:full[j]*2}); i=j+1; }
+    out.push({o:full[i]*2-1,t:'hizb '+(j===i?full[i]:full[i]+(j===i+1?' et ':' à ')+full[j]),full:true,from:full[i]*2-1,to:full[j]*2}); i=j+1; }
   single.forEach(x=>{ const r=x.m===2?2*x.h:2*x.h-1; out.push({o:r,t:'hizb '+x.h+' ('+(x.m===2?'2ème':'1ère')+' moitié)',from:r,to:r}); });
   return out.sort((a,b)=>a.o-b.o);
+}
+/* « entier » seulement si tous les versets du hizb sont bien dans la journée (Al Fatiha est écrite à part). */
+function hzTitle(nm,rows){
+  if(!nm.full) return nm.t;
+  const seen=new Set(); rows.forEach(x=>{ for(let v=x.p.a;v<=x.p.b;v++) seen.add(v); });
+  for(let v=Math.max(8,halfStart(nm.from));v<=halfEnd(nm.to);v++) if(!seen.has(v)) return nm.t;
+  return nm.t+(nm.to-nm.from>1?' (entiers)':' (entier)');
 }
 function pageOfId(id){ let lo=1,hi=604; while(lo<hi){ const m=(lo+hi+1)>>1; if(QPAGE[m]<=id) lo=m; else hi=m-1; } return lo; }
 function hizbLines(atoms){
@@ -1104,14 +1111,14 @@ function hizbLines(atoms){
     if(gr.key!=='s'){
       hzNames(gr.rows.map(x=>x.r)).forEach(nm=>{ const rs=gr.rows.filter(x=>x.r>=nm.from&&x.r<=nm.to);
         const a=pageOfId(Math.min.apply(null,rs.map(x=>x.p.a))), b=pageOfId(Math.max.apply(null,rs.map(x=>x.p.b)));
-        out.push(li(SUR[rs[0].p.it.sn-1].fr+' · '+nm.t,a===b?'P. '+a:'P. '+a+' à '+b)); });
+        out.push(li(SUR[rs[0].p.it.sn-1].fr+' · '+hzTitle(nm,rs),a===b?'P. '+a:'P. '+a+' à '+b)); });
     } else {
       let rows=gr.rows;
       if(rows.some(x=>x.p.it.sn===1)){ out.push(li('Al Fatiha','')); rows=rows.filter(x=>x.p.it.sn!==1); }
       if(!rows.length) return;
       hzNames(rows.map(x=>x.r)).forEach(nm=>{ const rs=rows.filter(x=>x.r>=nm.from&&x.r<=nm.to), sn=Array.from(new Set(rs.map(x=>x.p.it.sn)));
         const names=sn.every((v,i)=>!i||v===sn[i-1]+1)&&sn.length>2?SUR[sn[0]-1].fr+' à '+SUR[sn[sn.length-1]-1].fr:sn.map(v=>SUR[v-1].fr).join(', ');
-        out.push(li(nm.t.charAt(0).toUpperCase()+nm.t.slice(1),names)); });
+        const tt=hzTitle(nm,rs); out.push(li(tt.charAt(0).toUpperCase()+tt.slice(1),names)); });
     }
   });
   return `<ul class="bl">${out.join('')}</ul>`;
@@ -1565,7 +1572,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.7.13';
+const APP_VERSION='1.7.14';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
