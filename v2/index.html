@@ -942,11 +942,18 @@ function buildCycle(pk,k){
   /* Les passages se suivent : on met bout à bout les tours (chacun dans l'ordre du mushaf) et on les répartit sur la boucle à charge égale.
      Ainsi aucun jour n'est surchargé, et un même tour avance de jour en jour sans se mélanger. */
   const seqF=[]; for(let j=0;j<kmaxF;j++) fr.filter(it=>need(it)>j).forEach(it=>seqF.push(it));
-  const Wf=seqF.reduce((a,it)=>a+itemW(it),0); let cumF=0;
-  seqF.forEach(it=>{
+  /* Les pages se suivent (suite logique) ; les sourates entières fragiles, elles, vont chaque fois sur le jour le moins chargé. */
+  const seqP=seqF.filter(it=>it.kind==='b'), seqS=seqF.filter(it=>it.kind!=='b');
+  const Wf=seqP.reduce((a,it)=>a+itemW(it),0); let cumF=0;
+  seqP.forEach(it=>{
     const w=itemW(it); let d=clamp(Math.floor((cumF+w/2)/Wf*m),0,m-1); cumF+=w;
     for(let t=0;t<m&&days[d].reinf.some(x=>x.id===it.id);t++) d=(d+1)%m;
     if(!days[d].reinf.some(x=>x.id===it.id)) days[d].reinf.push(it);
+  });
+  const loadF=d=>d.reinf.reduce((a,x)=>a+itemW(x),0);
+  seqS.forEach(it=>{
+    let best=-1,bl=1e9; for(let d=0;d<m;d++){ if(days[d].reinf.some(x=>x.id===it.id)) continue; const l=loadF(days[d]); if(l<bl){ bl=l; best=d; } }
+    if(best>=0) days[best].reinf.push(it);
   });
   days.forEach((d,di)=>{ d.block.sort((a,b)=>sk[di+'|'+a.id]-sk[di+'|'+b.id]); d.reinf.sort((a,b)=>kind(a)-kind(b)||order[a.id]-order[b.id]); d.prio.sort((a,b)=>order[a.id]-order[b.id]); });
   return {dates:dates,days:days};
@@ -1572,7 +1579,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.7.15';
+const APP_VERSION='1.7.16';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
