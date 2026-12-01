@@ -5,7 +5,7 @@
 .tchips{display:flex;gap:8px;flex-wrap:wrap}.tchip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;min-height:40px;color:var(--ink)}
 .tchip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tsel{width:100%;box-sizing:border-box;margin:10px 0;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;min-height:44px;background:var(--surface);color:var(--ink)}
-.trow{display:flex;gap:10px}.trow .btn{flex:1}.trow .tsel{margin:4px 0}.tfull{width:100%;margin:12px 0 4px}
+.trow{display:flex;gap:10px}.trow .btn{flex:1}.trow .tsel{margin:4px 0}.tfull{width:100%;margin:12px 0 4px}.tgoal{text-align:center;font-weight:700;margin:10px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .tv{font-family:'KFGQPCHafs','Scheherazade New',serif;font-size:1.45rem;line-height:2.25;text-align:justify;text-align-last:right}
 .tres{text-align:justify;text-align-last:right;font-size:1.45rem;line-height:2.25}.tres .tw{display:inline;padding:0;margin:0}.tw.ok{color:#5BAA1E}.tw.bad,.tw.miss{color:#C62828}
 
@@ -1572,7 +1572,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.7.14';
+const APP_VERSION='1.7.15';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2165,6 +2165,7 @@ function testHTML(){
     const micLab=TS.mic==='rec'?'■ Arrêter':TS.mic==='loading'?'Préparation…':TS.mic==='busy'?'Analyse…':T_MIC+' Réciter';
     return `<div class="tst"><h1>Test</h1>${backBtn}
     <div class="tcard"><div class="tv" lang="ar" dir="rtl">${esc(T_AYAH[TS.id-1])}</div>
+    <p class="tgoal">Récite la suite ${endTxt}.</p>
     <div class="taudw"><button class="btn taud" data-act="taud" aria-label="${tAudSt==='play'?'Mettre en pause':'Écouter le verset'}">${tAudLabel()}</button></div>
     <button class="btn primary tfull${TS.mic==='rec'?' trec':''}" data-act="trec"${TS.mic==='loading'||TS.mic==='busy'?' disabled':''}>${micLab}</button>
     ${TS.msg?`<p class="tmsg">${TS.msg}</p>`:''}
@@ -3276,7 +3277,7 @@ const G=[
 ['Commencer','ابدأ'],['■ Arrêter','■ إيقاف'],['Préparation…','جارٍ التحضير…'],['Analyse…','جارٍ التحليل…'],['Réciter','تلاوة'],
 ['Autre verset','آية أخرى'],['La suite','التتمّة'],['Bon ✓','صحيح ✓'],['À revoir ↻','للمراجعة ↻'],
 ['Voir la page {} dans le mushaf','عرض الصفحة {} في المصحف'],['Mots en plus compris par le micro : {}','كلمات زائدة التقطها الميكروفون: {}'],
-['jusqu’à la fin de la page {}','إلى نهاية الصفحة {}'],['jusqu’à la fin de la sourate','إلى نهاية السورة'],
+['jusqu’à la fin de la page {}','إلى نهاية الصفحة {}'],['jusqu’à la fin de la sourate','إلى نهاية السورة'],['Récite la suite jusqu’à la fin de la page {}.','اتلُ ما بعدها إلى نهاية الصفحة {}.'],['Récite la suite jusqu’à la fin de la sourate.','اتلُ ما بعدها إلى نهاية السورة.'],
 ['Aucun verset ne convient dans ce choix. Élargis-le.','لا توجد آية مناسبة في هذا الاختيار. وسّعه.'],
 ['{} · verset {}','{} · الآية {}'],['Mettre en pause','إيقاف مؤقت'],['Écouter le verset','استماع إلى الآية'],
 ['Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.','الميكروفون محظور. افتح التطبيق في سفاري (وليس في نافذة مدمجة) واسمح بالميكروفون.'],
