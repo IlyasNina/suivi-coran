@@ -173,7 +173,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 :root[data-theme="dark"] .gear{background:linear-gradient(145deg,#1D2E28,#15211D);color:#BFE3DD;box-shadow:2px 2px 2px rgba(0,0,0,.55),-1px -1px 2px rgba(255,255,255,.05)}
 .helpbtn{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 16px;margin-right:6px;border-radius:999px;font-family:inherit;font-weight:600;font-size:15px;color:var(--accent);background:linear-gradient(145deg,#fff,#F1EBDA);box-shadow:2px 2px 2px rgba(150,130,90,.55),-1px -1px 2px rgba(255,255,255,.95)}
 .helpbtn:active{box-shadow:inset 2px 2px 3px rgba(150,130,90,.5),inset -1px -1px 2px rgba(255,255,255,.9)}
-.seglbl{font-weight:600;margin:14px 0 6px}.seg{display:flex;gap:2px;background:#EDE7D6;border-radius:14px;padding:4px}.seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:11px;background:transparent;color:#4A5852;font:700 1rem var(--f-ui);cursor:pointer}.seg button[aria-pressed="true"]{background:#fff;color:#0A4A40;box-shadow:0 1px 4px rgba(0,0,0,.18)}.seg button:disabled{color:#A6AAA2;cursor:default}.hzbox{background:#D6EBE4;color:#0A4A40;border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.4}.hzp{display:block;font-weight:400;color:var(--muted);font-size:.85em}
+.seglbl{font-weight:600;font-size:1.05rem;line-height:1.3;margin:14px 0 6px}.seg{display:flex;gap:2px;background:#EDE7D6;border-radius:14px;padding:4px}.seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:11px;background:transparent;color:#4A5852;font:700 1rem var(--f-ui);cursor:pointer}.seg button[aria-pressed="true"]{background:#fff;color:#0A4A40;box-shadow:0 1px 4px rgba(0,0,0,.18)}.seg button:disabled{color:#A6AAA2;cursor:default}.hzbox{background:#D6EBE4;color:#0A4A40;border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.4}.hzp{display:block;font-weight:400;color:var(--muted);font-size:.85em}
 .helpbtn:focus-visible{outline:2px solid #1F6B57;outline-offset:2px}
 .helpbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .helpbtn.sm{height:38px;padding:0 14px;margin:0}
@@ -394,7 +394,7 @@ body.lgray{background:#F2F2F0}
 .ltg span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
 .ltg[aria-checked="true"]{background:var(--accent)}.ltg[aria-checked="true"] span{left:21px}
 .blk{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}.blk .rh{margin:0 0 4px}.blk .rrow:last-child{border-bottom:0}.blk .shint{margin:2px 0 6px}.blk .lvrow,.blk .acc{background:var(--bg)}.blk .acc>.ab .lvrow,.blk .acc>.ab .lvall{background:#fff}.blk .acc.ex{background:rgba(120,120,110,.12)}.blk .lvrow.ex{background:rgba(120,120,110,.12)!important}.blk .rsec{margin:0}
-.blk .rh{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--accent)}.rrow.rday{align-items:baseline}.rrow.rday .lnk{flex-shrink:0;font-size:1rem}.savebar{margin:16px 0 8px}.savebar .btn{width:100%}
+.blk .rh{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--ink)}.rrow.rday{align-items:baseline}.rrow.rday .lnk{flex-shrink:0;font-size:1rem}.savebar{margin:16px 0 8px}.savebar .btn{width:100%}
 .rsec{margin-top:16px}.rh{font-size:1.12rem;font-weight:700;margin:0 0 6px}.rrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rrow[hidden]{display:none}.rrow .rl{font-weight:600;line-height:1.3;display:block}.rrow .rl small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:2px}.rrow .dot{margin-right:4px;vertical-align:-1px}.rrow .rin{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:1.25rem;font-weight:700;line-height:1}.rrow .ctl output{min-width:64px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.rrow .ctl output small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}.rday{margin:8px 0 12px}.lnk{border:0;background:none;padding:0;color:var(--accent,#2f6b57);font:inherit;font-weight:600;text-decoration:underline}.rsec .row2{margin:6px 0 4px}
 .setcard h4{font-size:1rem}
 .setcard p{color:var(--muted);font-size:.9rem}
@@ -1542,11 +1542,11 @@ function loopHTML(){
   const infoI=(id,txt)=>`<span class="infow"><button type="button" class="infob" data-act="info" data-t="${id}" aria-expanded="false" aria-label="Plus d’information"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none"/></svg></button><div class="pop" id="${id}" role="tooltip" hidden>${txt}</div></span>`;
   const hst=hzStats(pk), hon=hizbOn(P), byQ=hon&&P.loop.hs==='q', maxN=hon?hst.maxN:40;
   const seg=(lbl,act,opts)=>`<div class="seglbl">${lbl}</div><div class="seg" role="group" aria-label="${lbl}">${opts.map(o=>`<button type="button" data-act="${act}" data-v="${o[0]}" aria-pressed="${o[2]?'true':'false'}"${o[3]?' disabled':''}>${o[1]}</button>`).join('')}</div>`;
-  const durRow=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle<small>Tout ce que tu as appris est révisé dans ce délai.</small></label>
+  const durRow=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle</label>
       <span class="rin"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span></span></div>`;
-  let modeHTML=seg('Je révise par','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
+  let modeHTML=seg('Je révise par…','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
   if(!hst.ok) modeHTML+='<p class="shint">Hizb : disponible à partir d’environ 1 hizb et demi à réviser.</p>';
-  if(hon) modeHTML+=seg('Je règle','hzset',[['n','La durée',!byQ],['q','La quantité par jour',byQ]]);
+  if(hon) modeHTML+=seg('Je révise en fonction de…','hzset',[['n','La durée',!byQ],['q','La quantité par jour',byQ]]);
   if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+`<div class="hzbox">${loopBox(pk,N)}</div>`+(C.some(c=>!c.ok)?'<p class="shint">Grisé : moins de 3 jours, plus de 40 jours, ou même programme qu’un autre choix.</p>':''); }
   else { const bx=loopBox(pk,N); modeHTML+=durRow+(bx?`<div class="hzbox" id="hzlive">${bx}</div>`:''); }
   let h=`<section class="blk">
@@ -1579,7 +1579,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.7.16';
+const APP_VERSION='1.7.17';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -3265,7 +3265,7 @@ const G=[
 ['Plus d’information','مزيد من المعلومات'],
 ['Combien de fois par semaine une page fragile revient-elle ?','كم مرة في الأسبوع تعود الصفحة الضعيفة؟'],['fois / semaine','مرات / أسبوع'],['jours','أيام'],['jour','يوم'],
 ['Au bout de combien de temps passe-t-elle en révision qadima (vert) ?','بعد كم من الوقت تنتقل إلى المراجعة القديمة (الأخضر)؟'],
-['Réglages principaux','الإعدادات الأساسية'],['Durée de la boucle','مدة الدورة'],['Tout ce que tu as appris est révisé dans ce délai.','كل ما حفظته يُراجَع خلال هذه المدة.'],
+['Réglages principaux','الإعدادات الأساسية'],['Je révise par…','أراجع حسب…'],['Je révise en fonction de…','أراجع بحسب…'],['Durée de la boucle','مدة الدورة'],['Tout ce que tu as appris est révisé dans ce délai.','كل ما حفظته يُراجَع خلال هذه المدة.'],
 ['Aujourd’hui, c’est le jour {} de ta boucle de {} jours.','اليوم هو اليوم {} من دورتك البالغة {} أيام.'],['Changer','تغيير'],
 ['Aujourd’hui, c’est le jour','اليوم هو اليوم'],['Pour recommencer ta boucle, choisis le jour 1.','لإعادة بدء دورتك، اختر اليوم 1.'],['de ma boucle','من دورتي'],
 ['Une page jadida reste bleue pendant :','تبقى الصفحة الجديدة زرقاء لمدة:'],['Une page fragile revient…','تعود الصفحة الضعيفة…'],
