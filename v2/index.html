@@ -1087,7 +1087,7 @@ function hzNames(halves){
   Array.from(new Set(halves.map(r=>Math.ceil(r/2)))).forEach(h=>{ if(set.has(2*h-1)&&set.has(2*h)) full.push(h); else single.push({h:h,m:set.has(2*h)?2:1}); });
   const out=[]; let i=0;
   while(i<full.length){ let j=i; while(j+1<full.length&&full[j+1]===full[j]+1) j++;
-    out.push({o:full[i]*2-1,t:'hizb '+(j===i?full[i]:full[i]+(j===i+1?' et ':' à ')+full[j]),from:full[i]*2-1,to:full[j]*2}); i=j+1; }
+    out.push({o:full[i]*2-1,t:'hizb '+(j===i?full[i]+' (entier)':full[i]+(j===i+1?' et ':' à ')+full[j]+' (entiers)'),from:full[i]*2-1,to:full[j]*2}); i=j+1; }
   single.forEach(x=>{ const r=x.m===2?2*x.h:2*x.h-1; out.push({o:r,t:'hizb '+x.h+' ('+(x.m===2?'2ème':'1ère')+' moitié)',from:r,to:r}); });
   return out.sort((a,b)=>a.o-b.o);
 }
@@ -1565,7 +1565,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.7.12';
+const APP_VERSION='1.7.13';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
