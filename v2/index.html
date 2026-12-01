@@ -173,7 +173,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 :root[data-theme="dark"] .gear{background:linear-gradient(145deg,#1D2E28,#15211D);color:#BFE3DD;box-shadow:2px 2px 2px rgba(0,0,0,.55),-1px -1px 2px rgba(255,255,255,.05)}
 .helpbtn{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 16px;margin-right:6px;border-radius:999px;font-family:inherit;font-weight:600;font-size:15px;color:var(--accent);background:linear-gradient(145deg,#fff,#F1EBDA);box-shadow:2px 2px 2px rgba(150,130,90,.55),-1px -1px 2px rgba(255,255,255,.95)}
 .helpbtn:active{box-shadow:inset 2px 2px 3px rgba(150,130,90,.5),inset -1px -1px 2px rgba(255,255,255,.9)}
-.seglbl{font-weight:600;font-size:1.05rem;line-height:1.3;margin:14px 0 6px}.seg{display:flex;gap:2px;background:#EDE7D6;border-radius:14px;padding:4px}.seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:11px;background:transparent;color:#4A5852;font:700 1rem var(--f-ui);cursor:pointer}.seg button[aria-pressed="true"]{background:#fff;color:#0A4A40;box-shadow:0 1px 4px rgba(0,0,0,.18)}.seg button:disabled{color:#A6AAA2;cursor:default}.hzbox{background:#D6EBE4;color:#0A4A40;border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.4}.hzp{display:block;font-weight:400;color:var(--muted);font-size:.85em}
+.lgrp{border:1.5px solid var(--accent);background:#E6F2EE;border-radius:14px;padding:4px 12px;margin:14px 0 2px}.lgrp .rrow{border-bottom:0;padding:8px 0}.lgrp .hzbox{background:transparent;padding:0 0 4px;margin:0;border:0;font-size:1.02rem;color:var(--ink)}.lgrp .hzbox b{font-weight:700}.rjad{border-top:1px solid var(--line);margin-top:12px}.seglbl{font-weight:600;font-size:1.05rem;line-height:1.3;margin:14px 0 6px}.seg{display:flex;gap:2px;background:#EDE7D6;border-radius:14px;padding:4px}.seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:11px;background:transparent;color:#4A5852;font:700 1rem var(--f-ui);cursor:pointer}.seg button[aria-pressed="true"]{background:#fff;color:#0A4A40;box-shadow:0 1px 4px rgba(0,0,0,.18)}.seg button:disabled{color:#A6AAA2;cursor:default}.hzbox{background:#D6EBE4;color:#0A4A40;border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.4}.hzp{display:block;font-weight:400;color:var(--muted);font-size:.85em}
 .helpbtn:focus-visible{outline:2px solid #1F6B57;outline-offset:2px}
 .helpbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .helpbtn.sm{height:38px;padding:0 14px;margin:0}
@@ -1136,8 +1136,8 @@ function pagesTxt(p){ const v=Math.round(p); return p<1?'moins d’une page':'en
 function loopBox(pk,N){
   const P=state.profiles[pk];
   if(hizbOn(P)){ const st=hzStats(pk);
-    if(P.loop.hs==='q') return `<b>Ta boucle dure ${N} jours</b><br>Soit ${pagesTxt(st.pages/N)} par jour`;
-    return `<b>Environ ${hzFrac(st.hizb/N)} hizb par jour</b><br>Soit ${pagesTxt(st.pages/N)} par jour`; }
+    if(P.loop.hs==='q') return `<b>Ta boucle dure ${N} jours</b>`;
+    return `<b>Environ ${hzFrac(st.hizb/N)} hizb par jour</b>`; }
   let w=0; itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]) return; w+=itemW(it)*levelMul(levelOf(P,it.sn)); });
   if(!w) return '';
   const t=pagesTxt(w/N); return `<b>${t.charAt(0).toUpperCase()+t.slice(1)} par jour</b>`;
@@ -1547,8 +1547,8 @@ function loopHTML(){
   let modeHTML=seg('Je révise par…','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
   if(!hst.ok) modeHTML+='<p class="shint">Hizb : disponible à partir d’environ 1 hizb et demi à réviser.</p>';
   if(hon) modeHTML+=seg('Je révise en fonction de…','hzset',[['n','La durée',!byQ],['q','La quantité par jour',byQ]]);
-  if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+`<div class="hzbox">${loopBox(pk,N)}</div>`+(C.some(c=>!c.ok)?'<p class="shint">Grisé : moins de 3 jours, plus de 40 jours, ou même programme qu’un autre choix.</p>':''); }
-  else { const bx=loopBox(pk,N); modeHTML+=durRow+(bx?`<div class="hzbox" id="hzlive">${bx}</div>`:''); }
+  if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+(C.some(c=>!c.ok)?'<p class="shint">Grisé : moins de 3 jours, plus de 40 jours, ou même programme qu’un autre choix.</p>':'')+'<div class="lgrp">'+`<div class="hzbox">${loopBox(pk,N)}</div>`; }
+  else { const bx=loopBox(pk,N); modeHTML+='<div class="lgrp">'+durRow+(bx?`<div class="hzbox" id="hzlive">${bx}</div>`:''); }
   let h=`<section class="blk">
     <h3 class="rh">Réglages principaux</h3>
     ${modeHTML}
@@ -1556,7 +1556,8 @@ function loopHTML(){
     <div class="rrow rday"><span class="rl">Aujourd’hui, c’est le jour ${posNow} de ta boucle de ${N} jours.</span><button type="button" class="lnk" data-act="chday">Changer</button></div>
     <div class="rrow" id="ljbox" hidden><label class="rl" for="ljd">Aujourd’hui, c’est le jour<small>Pour recommencer ta boucle, choisis le jour 1.</small></label>
       <span class="rin"><select id="ljd" class="field sbox">${Array.from({length:N},(_,i)=>`<option value="${i+1}"${i+1===posNow?' selected':''}>${i+1}</option>`).join('')}</select><span class="sun">de ma boucle</span></span></div>
-    <div class="rrow"><span class="rl"><i class="dot st-b"></i> Une page jadida reste bleue pendant :</span>${st2('fd',s.fd,'jours')}</div>
+    </div>
+    <div class="rrow rjad"><span class="rl"><i class="dot st-b"></i> Une page jadida reste bleue pendant :</span>${st2('fd',s.fd,'jours')}</div>
     <div class="rrow"><span class="rl"><i class="dot st-o"></i> Une page fragile revient…${infoI('frh','C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Pages fragiles » de cette sourate, plus bas dans « Affiner sourate par sourate ».')}</span>${st2('fo',(N===7?foEff(P):Math.max(1,Math.round(foEff(P)*N/7)))+'×',N===7?'par semaine':'par boucle')}</div>
   </section>
   <section class="blk"><h3 class="rh">Affiner sourate par sourate</h3>
@@ -1579,7 +1580,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.7.17';
+const APP_VERSION='1.7.18';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
