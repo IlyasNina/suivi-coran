@@ -222,7 +222,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .clschip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .clschip.plus{padding:8px 16px}
 .hlist{display:grid;gap:14px}.hnone{text-align:center;margin:10px 0}
-.teachrow{margin:18px 0 0}
+.teachrow{margin:14px auto 0;display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;max-width:100%}.teachrow span{font-size:.82rem;font-weight:600;color:var(--muted);opacity:.8}.teachrow .swt{transform:scale(.75);margin:-4px -6px -4px 0}
 .vsheet .vs{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .vsheet h4{margin:0;font-size:1.05rem}
 .vsheet .vsq{color:var(--muted);font-size:.92rem}
@@ -1314,7 +1314,7 @@ function homeHTML(){
     <div class="homebar"><button class="helpbtn sm" data-act="help">${HELPIC}Aide</button><div class="langsw" role="group" aria-label="Langue"><button data-act="lang" data-l="fr" aria-label="Français" aria-pressed="${LANG==='fr'}">FR</button><button data-act="lang" data-l="ar" aria-label="العربية" aria-pressed="${LANG==='ar'}" style="font-size:18px">ع</button></div></div>
     <div class="brand"><img class="brandlogo" src="${BRAND_ICON}" width="104" height="104" alt="Logo">${BRAND_NAME}${none?'<p class="lead">Crée un profil pour suivre ta mémorisation et ta révision, et celles de tes enfants.</p>':''}</div>
     ${teacherTop()}<div class="profiles"><div id="hlist" class="hlist">${cards}</div>${adds}</div>
-    <div class="card setcard teachrow"><div class="swrow"><h4>Mode enseignant(e)</h4><button class="swt" role="switch" aria-checked="${state.teacher?'true':'false'}" aria-label="Mode enseignant(e)" data-act="teacher"><i></i></button></div></div>
+    <div class="teachrow"><span>Mode enseignant(e)</span><button class="swt" role="switch" aria-checked="${state.teacher?'true':'false'}" aria-label="Mode enseignant(e)" data-act="teacher"><i></i></button></div>
     ${noticesHTML()}
   </div>`;
 }
@@ -1651,7 +1651,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.11.0';
+const APP_VERSION='1.11.1';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
