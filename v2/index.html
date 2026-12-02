@@ -82,6 +82,8 @@ h1,h2,h3,p{margin:0}
 .st-v{background:var(--v-bg);color:var(--v-fg)}
 .st-o{background:var(--o-bg);color:var(--o-fg)}
 .st-b{background:var(--b-bg);color:var(--b-fg)}
+.st-e{background:#e6f49f;color:#46560a}
+.dot.st-e{background:#9bb81a}
 .sy{display:inline-block;width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .lvdef{list-style:disc;margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:6px}
 .lvdef li{display:list-item}
@@ -203,6 +205,24 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .brushes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .brush{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:12px;border:2.5px solid transparent;padding:4px 2px;font-weight:700;font-size:.8rem;line-height:1.15;text-align:center}
 .brush b{font-size:1.15rem;line-height:1}
+.brushes.five{grid-template-columns:repeat(5,1fr);gap:5px}
+.brushes.five .brush{font-size:.7rem;min-height:62px;padding:4px 0;min-width:0;gap:3px}
+.brushes.five .brush b{font-size:1.05rem}
+.vbar{display:block;height:6px;border-radius:99px;background:#e6f49f;overflow:hidden;margin-top:6px}.vbar i{display:block;height:100%;background:#9bb81a;border-radius:99px}
+.vsheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);border-top:1.5px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.vsheet[hidden]{display:none}
+.vsheet .vs{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.vsheet h4{margin:0;font-size:1.05rem}
+.vsheet .vsq{color:var(--muted);font-size:.92rem}
+.vsheet .vsctl{display:flex;align-items:center;justify-content:center;gap:12px}
+.vsheet .vsctl button{width:52px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-size:1.5rem;font-weight:700}
+.vsheet .vsctl input{width:92px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font:inherit;font-size:1.4rem;font-weight:700;text-align:center;color:var(--ink)}
+.vsheet .vsof{text-align:center;color:var(--muted);font-size:.9rem}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.swt{flex:none;width:50px;height:30px;border-radius:15px;border:0;background:#cfc8b6;position:relative;padding:0}
+.swt i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.swt[aria-checked=true]{background:#9bb81a}.swt[aria-checked=true] i{left:23px}
+html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i{right:23px}
 .brush[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
 .brush[aria-pressed=false]{opacity:.78}
 .hint{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-size:.85rem;color:var(--muted)}
@@ -641,8 +661,10 @@ const AV_NAME={femme:'Femme',fille:'Fille',homme:'Homme',garcon:'Garçon'};
 function avAlt(k){ const a=k.split('-'); return AV_NAME[a[0]]+(a[1]==='f'?', peau foncée':', peau claire'); }
 function avImg(k,cls){ return AVATARS[k]?'<img class="'+(cls||'av')+'" src="'+AVATARS[k]+'" alt="" width="56" height="56">':''; }
 const SYCHK='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>', SYCRS='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', SYNEW='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 5 3.8 8 9 9-5.2 1-8.2 4-9 9-.8-5-3.8-8-9-9 5.2-1 8.2-4 9-9z"/></svg>';
-const ST={v:{label:'Acquis',sym:SYCHK},o:{label:'Fragile',sym:SYCRS},b:{label:'Nouveau',sym:SYNEW},n:{label:'Pas appris',sym:'–'}};
-const BRUSH_ORDER=['v','o','b','n'];
+const SYCUR='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:currentColor;stroke-width:2.4"><circle cx="12" cy="12" r="8" fill="none"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg>';
+const ST={v:{label:'Acquis',sym:SYCHK},o:{label:'Fragile',sym:SYCRS},b:{label:'Nouveau',sym:SYNEW},e:{label:'En cours',sym:SYCUR},n:{label:'Pas appris',sym:'–'}};
+function showE(P){ return !!P&&(!!P.vopt||Object.keys(P.marks).some(k=>P.marks[k]==='e')); }
+function brushOrder(P){ return showE(P)?['v','o','b','e','n']:['v','o','b','n']; }
 const LOOP_START='2024-01-01';   // un lundi : repère fixe des boucles
 const LANG=(function(){ try{ return localStorage.getItem('suivi-coran-lang')==='ar'?'ar':'fr'; }catch(e){ return 'fr'; } })();
 const DAYS_LONG=LANG==='ar'?['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد']:['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
@@ -669,7 +691,12 @@ function itemsFor(pk){
   const key=pk+'|'+ex.join(',');
   return itemCache[key]||(itemCache[key]=buildItems(pk,ex));
 }
-function itemLabel(it){ return it.kind==='b' ? SUR[it.sn-1].fr+' p. '+it.p : it.fr; }
+function vRange(it,P){ const r=itemRange(it), x=r[0]-suraStart(it.sn)+1, len=r[1]-r[0]+1, c=Math.max(1,Math.min((P&&P.cur&&P.cur[it.id])||1,len)); return {x:x,len:len,c:c,last:x+c-1}; }
+function itemLabel(it){
+  const P=state.profiles[pk], nm=it.kind==='b'?SUR[it.sn-1].fr:it.fr;
+  if(P&&P.marks&&P.marks[it.id]==='e'){ const v=vRange(it,P); return nm+' v. '+v.x+(v.last>v.x?'–'+v.last:''); }
+  return it.kind==='b' ? nm+' p. '+it.p : it.fr;
+}
 
 function defaults(){
   return {v:2,updatedAt:0,createdAt:0,backupAt:0,settings:{fo:2,fb:4,fd:7,res:3},order:[],profiles:{}};
@@ -697,11 +724,13 @@ function sanitize(o){
       q.extra.sort((a,b)=>a-b);
     }
     const valid=new Set(buildItems(id,q.extra).map(i=>i.id));
+    q.cur={}; if(p.vopt) q.vopt=1;
+    if(p.cur&&typeof p.cur==='object'){ for(const k of Object.keys(p.cur)){ const c=Math.round(+p.cur[k]); if(valid.has(k)&&c>=1&&c<=286) q.cur[k]=c; } }
     if(p.marks&&typeof p.marks==='object'){
       for(const k of Object.keys(p.marks)){
         const v=p.marks[k];
         if(!valid.has(k)) continue;
-        if(v==='v'||v==='o'||v==='b') q.marks[k]=v; else if(v==='r') q.marks[k]='o';
+        if(v==='v'||v==='o'||v==='b') q.marks[k]=v; else if(v==='r') q.marks[k]='o'; else if(v==='e'&&q.cur[k]) q.marks[k]='e';
       }
     }
     if(p.fresh&&typeof p.fresh==='object'){
@@ -892,7 +921,7 @@ function buildCycle(pk,k){
   const m=dates.length, days=Array.from({length:m},()=>({block:[],reinf:[],prio:[]}));
   if(!m) return {dates:dates,days:days};
   const L=itemsFor(pk).filter(it=>{
-    if(!marks[it.id]) return false;
+    if(!marks[it.id]||marks[it.id]==='e') return false;
     const lv=levelOf(P,it.sn);
     if(lv==='x') return false;
     if(lv.charAt(0)==='e'&&marks[it.id]!=='o'&&marks[it.id]!=='b'){ const R=+lv.slice(1); return ((((k+it.sn)%R)+R)%R)===0; }
@@ -957,6 +986,8 @@ function buildCycle(pk,k){
     if(best>=0) days[best].reinf.push(it);
   });
   days.forEach((d,di)=>{ d.block.sort((a,b)=>sk[di+'|'+a.id]-sk[di+'|'+b.id]); d.reinf.sort((a,b)=>kind(a)-kind(b)||order[a.id]-order[b.id]); d.prio.sort((a,b)=>order[a.id]-order[b.id]); });
+  /* « En cours » : les versets déjà appris reviennent chaque jour dans la révision jadida. */
+  itemsFor(pk).filter(it=>marks[it.id]==='e'&&levelOf(P,it.sn)!=='x').forEach(it=>days.forEach(d=>d.reinf.push(it)));
   return {dates:dates,days:days};
 }
 /* ---------- Mode Hizb ---------- */
@@ -978,7 +1009,7 @@ function hzAtoms(list){
 }
 function cycleItems(pk,k){
   const P=state.profiles[pk];
-  return itemsFor(pk).filter(it=>{ if(!P.marks[it.id]) return false; const lv=levelOf(P,it.sn); if(lv==='x') return false;
+  return itemsFor(pk).filter(it=>{ if(!P.marks[it.id]||P.marks[it.id]==='e') return false; const lv=levelOf(P,it.sn); if(lv==='x') return false;
     if(k!=null&&lv.charAt(0)==='e'&&P.marks[it.id]!=='o'&&P.marks[it.id]!=='b'){ const R=+lv.slice(1); return ((((k+it.sn)%R)+R)%R)===0; } return true; });
 }
 function qadimaOnly(P,L){ return L.filter(it=>P.marks[it.id]==='v'||it.kind==='b'); }
@@ -1053,7 +1084,7 @@ function buildHizb(pk,k){
   const P=state.profiles[pk], N=P.loop.n, marks=P.marks, s0=startNum(P)+k*N, dates=[];
   for(let j=0;j<N;j++) dates.push(s0+j);
   const L=cycleItems(pk,k), fo=foEff(P);
-  const key=JSON.stringify([pk,N,L.map(it=>it.id+marks[it.id]),P.levels,P.fragLv,fo]);
+  const key=JSON.stringify([pk,N,L.map(it=>it.id+marks[it.id]),itemsFor(pk).filter(it=>marks[it.id]==='e').map(it=>it.id),P.levels,P.fragLv,fo]);
   let days=_hzc.get(key);
   if(!days){
     const qad=qadimaOnly(P,L), B=hzAtoms(qad), order={}; L.forEach((it,i)=>order[it.id]=i);
@@ -1085,6 +1116,7 @@ function buildHizb(pk,k){
     let acc=0; seqF.forEach(it=>{ const w=itemW(it); let d=cum.findIndex(v=>acc+w/2<v); if(d<0) d=N-1; for(let t=0;t<N&&days[d].reinf.some(x=>x.id===it.id);t++) d=(d+1)%N; if(!days[d].reinf.some(x=>x.id===it.id)) days[d].reinf.push(it); acc+=w; });
     L.filter(it=>marks[it.id]==='b').forEach(it=>days.forEach(d=>d.reinf.push(it)));
     days.forEach(d=>d.reinf.sort((a,b)=>(marks[a.id]==='o'?0:1)-(marks[b.id]==='o'?0:1)||order[a.id]-order[b.id]));
+    itemsFor(pk).filter(it=>marks[it.id]==='e'&&levelOf(P,it.sn)!=='x').forEach(it=>days.forEach(d=>d.reinf.push(it)));
     if(_hzc.size>30) _hzc.clear(); _hzc.set(key,days);
   }
   return {dates:dates,days:days};
@@ -1139,7 +1171,7 @@ function loopBox(pk,N){
   if(hizbOn(P)){ const st=hzStats(pk);
     if(P.loop.hs==='q') return `<b>Ta boucle dure ${N} jours</b>`;
     const hx=st.hizb/N, ex=Math.abs(hx*4-Math.round(hx*4))<0.06; return `<span class="eq">${ex?'=':'≈'}</span> <b>${hzFrac(hx)} hizb par jour</b>`; }
-  let w=0; itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]) return; w+=itemW(it)*levelMul(levelOf(P,it.sn)); });
+  let w=0; itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]||P.marks[it.id]==='e') return; w+=itemW(it)*levelMul(levelOf(P,it.sn)); });
   if(!w) return '';
   const pp=w/N, rr=Math.max(1,Math.round(pp)); if(pp<0.75) return '<b>Moins d’une page par jour</b>'; const ex=Math.abs(pp-rr)<0.06; return `<span class="eq">${ex?'=':'≈'}</span> <b>${rr} ${rr>1?'pages':'page'} par jour</b>`;
 }
@@ -1197,7 +1229,7 @@ function doneOf(pk,wd){
 }
 function daySecs(pk,d){
   const m=state.profiles[pk].marks, seen={}, blues=[];
-  d.block.concat(d.reinf).forEach(it=>{ if(m[it.id]==='b'&&!seen[it.id]){ seen[it.id]=1; blues.push(it); } });
+  d.block.concat(d.reinf).forEach(it=>{ if((m[it.id]==='b'||m[it.id]==='e')&&!seen[it.id]){ seen[it.id]=1; blues.push(it); } });
   return {oranges:d.reinf.filter(it=>m[it.id]==='o'),blues:blues};
 }
 function dayComplete(pk,wd,d){
@@ -1207,7 +1239,7 @@ function dayComplete(pk,wd,d){
   return (!d.block.length||dn.b)&&(!sc.oranges.length||dn.r)&&(!sc.blues.length||dn.p);
 }
 function counts(pk){
-  const m=state.profiles[pk].marks, c={v:0,o:0,b:0,n:0,total:itemsFor(pk).length};
+  const m=state.profiles[pk].marks, c={v:0,o:0,b:0,e:0,n:0,total:itemsFor(pk).length};
   itemsFor(pk).forEach(it=>{ c[m[it.id]||'n']++; });
   return c;
 }
@@ -1271,16 +1303,16 @@ function removeControl(n){
   if(confirmRem===n) return `<span class="remask">Retirer cette sourate ? <button class="link danger" data-act="remyes" data-n="${n}">Oui</button><button class="link" data-act="remno">Non</button></span>`;
   return `<button class="link danger" data-act="remask" data-n="${n}">Retirer cette sourate</button>`;
 }
-function segBar(c,total){ return ['v','o','b'].map(s=>c[s]?`<i class="st-${s}" style="width:${(c[s]/total*100).toFixed(2)}%"></i>`:'').join(''); }
+function segBar(c,total){ return ['v','o','b','e'].map(s=>c[s]?`<i class="st-${s}" style="width:${(c[s]/total*100).toFixed(2)}%"></i>`:'').join(''); }
 function accHTML(key,title,count,c,total,body){
   const open=openAcc.has(key);
   return `<section class="acc" data-open="${open?1:0}"><button class="ah" data-act="acc" data-k="${key}" aria-expanded="${open}">
-    <span class="at">${total>0&&['v','o','b'].some(k=>c[k]===total)?(k=>`<span class="sw mini st-${k}" aria-hidden="true">${ST[k].sym}</span>`)(['v','o','b'].find(k=>c[k]===total)):''}${title}<span class="ac">${count}</span></span>
+    <span class="at">${total>0&&['v','o','b','e'].some(k=>c[k]===total)?(k=>`<span class="sw mini st-${k}" aria-hidden="true">${ST[k].sym}</span>`)(['v','o','b','e'].find(k=>c[k]===total)):''}${title}<span class="ac">${count}</span></span>
     <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     <span class="abar sbar" aria-hidden="true">${segBar(c,total)}</span></button>
     ${open?`<div class="ab">${body}</div>`:''}</section>`;
 }
-function tally(items,marks){ const c={v:0,o:0,b:0,n:0}; items.forEach(i=>c[marks[i.id]||'n']++); return c; }
+function tally(items,marks){ const c={v:0,o:0,b:0,e:0,n:0}; items.forEach(i=>c[marks[i.id]||'n']++); return c; }
 function pageBlock(n,marks){
   const s=SUR[n-1], last=lastPage(n);
   const items=itemsFor(pk).filter(i=>i.kind==='b'&&i.sn===n);
@@ -1293,14 +1325,14 @@ function pageBlock(n,marks){
   const rem=removeControl(n);
   const body=`<div class="grid">${cells}</div>
     ${rem?`<p class="remrow">${rem}</p>`:''}`;
-  return accHTML('sur'+n,esc(s.fr),(c.v+c.o+c.b)+' pages sur '+items.length,c,items.length,body);
+  return accHTML('sur'+n,esc(s.fr),(c.v+c.o+c.b+c.e)+' pages sur '+items.length,c,items.length,body);
 }
 function rowItem(it,marks,withRemove,compact){
   const st=marks[it.id]||'n';
   const rem=withRemove?removeControl(it.n):'';
   return `<li class="rowwrap"><button class="row${compact?' fat':''}" data-act="paint" data-id="${it.id}" aria-label="${esc(it.fr)}, ${ST[st].label}">
       <span class="sw st-${st}" aria-hidden="true">${ST[st].sym}</span>
-      <span class="tx"><b>${esc(it.fr)}</b><span>Sourate ${it.n} · page ${it.p}</span></span>
+      <span class="tx"><b>${esc(it.fr)}</b>${st==='e'?(()=>{ const v=vRange(it,state.profiles[pk]); return `<span>Sourate ${it.n} · verset ${v.last} sur ${v.x+v.len-1}</span><span class="vbar" aria-hidden="true"><i style="width:${Math.round(v.c/v.len*100)}%"></i></span>`; })():`<span>Sourate ${it.n} · page ${it.p}</span>`}</span>
       ${compact?'':`<span class="ar" lang="ar">${it.ar}</span>`}</button>${rem?`<span class="remline">${rem}</span>`:''}</li>`;
 }
 function juzRemove(j){
@@ -1313,7 +1345,7 @@ function juzBlock(j,items,marks){
   const rem=juzRemove(j);
   const body=`<ul class="rows">${items.map(it=>rowItem(it,marks,false)).join('')}</ul>
     <p class="remrow"><button class="link" data-act="alljuz" data-j="${j.id}">Appliquer la couleur à tout le juzz</button>${rem?` &nbsp; ${rem}`:''}</p>`;
-  return accHTML(j.id,esc(j.fr),(c.v+c.o+c.b)+' sourates sur '+items.length,c,items.length,body);
+  return accHTML(j.id,esc(j.fr),(c.v+c.o+c.b+c.e)+' sourates sur '+items.length,c,items.length,body);
 }
 function suiviHTML(){
   const marks=state.profiles[pk].marks;
@@ -1324,10 +1356,11 @@ function suiviHTML(){
   const full=JUZ.filter(j=>juzRange(j).every(n=>trSet.has(n)));
   const inJuz=new Set(); full.forEach(j=>juzRange(j).forEach(n=>inJuz.add(n)));
   const others=items.filter(i=>i.kind==='s'&&i.n!==1&&!inJuz.has(i.n));
-  const brushes=BRUSH_ORDER.map(s=>`<button class="brush st-${s}" data-act="brush" data-st="${s}" aria-pressed="${brush===s}"><b aria-hidden="true">${ST[s].sym}</b>${ST[s].label}</button>`).join('');
+  const _P=state.profiles[pk]; if(brush==='e'&&!showE(_P)) brush='v';
+  const brushes=brushOrder(_P).map(s=>`<button class="brush st-${s}" data-act="brush" data-st="${s}" aria-pressed="${brush===s}"><b aria-hidden="true">${ST[s].sym}</b>${ST[s].label}</button>`).join('');
   const canUndo=history.length>0;
   const hint=pageSur.length?'Touche une page pour la colorer. Pour une sourate entière, choisis une couleur puis touche-la.':'Choisis une couleur, puis touche une sourate.';
-  let h=fragHTML()+`<div class="brushbar"><div class="brushes" role="group" aria-label="Couleur à appliquer">${brushes}</div>
+  let h=fragHTML()+`<div class="brushbar"><div class="brushes${showE(_P)?' five':''}" role="group" aria-label="Couleur à appliquer">${brushes}</div>
     <div class="hint"><span>${hint}</span>
     <button class="link" data-act="undo" ${canUndo?'':'disabled'}>Annuler</button></div></div>
     ${flash?`<p class="msg" role="status">${esc(flash)}</p>`:''}
@@ -1337,7 +1370,7 @@ function suiviHTML(){
   if(others.length){
     const c=tally(others,marks);
     const body=`<ul class="rows">${others.map(it=>rowItem(it,marks,true)).join('')}</ul>`;
-    h+=accHTML('others','Autres sourates',(c.v+c.o+c.b)+' sur '+others.length,c,others.length,body);
+    h+=accHTML('others','Autres sourates',(c.v+c.o+c.b+c.e)+' sur '+others.length,c,others.length,body);
   }
   full.forEach(j=>{
     const its=items.filter(i=>i.kind==='s'&&i.n>=j.from&&i.n<=j.to);
@@ -1351,7 +1384,7 @@ function chip(it){ const s=state.profiles[pk].marks[it.id]; return `<span class=
 function pagesTxt(w){ const r=Math.round(w); return w<0.75?'moins d’une page':'environ '+r+(r>1?' pages':' page'); }
 function perDay(P,N){
   let eff=0;
-  itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]) return; const l=levelOf(P,it.sn); if(l==='x') return; eff+=itemW(it)*levelMul(l); });
+  itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]||P.marks[it.id]==='e') return; const l=levelOf(P,it.sn); if(l==='x') return; eff+=itemW(it)*levelMul(l); });
   return eff/N;
 }
 function loopBanner(P){
@@ -1375,7 +1408,7 @@ function finStarsHTML(){ return FIN_STARS.map(a=>`<svg class="st" style="--dx:${
 const finSeen={};
 function planHTML(){
   const monday=mondayOf(new Date()), tw=todayWd(), plan=weekPlan(pk,monday), P=state.profiles[pk], PL=P.loop;
-  const learned=counts(pk); const nLearned=learned.v+learned.o+learned.b;
+  const learned=counts(pk); const nLearned=learned.v+learned.o+learned.b+learned.e;
   const doneDays=plan.reduce((a,d,i)=>a+(dayComplete(pk,i,d)?1:0),0);
   const activeDays=plan.filter(d=>d.block.length||d.reinf.length||d.prio.length).length;
   let h=loopBanner(P);
@@ -1472,6 +1505,7 @@ function reglagesHTML(){
     </section>
     ${sync!=='online'&&!isStandalone()?`<section class="card setcard"><h4>Ajouter à l’écran d’accueil</h4><p>Ton suivi est enregistré dans le navigateur de ce téléphone. Un raccourci sur l’écran d’accueil permet de l’ouvrir en un geste ; pense à sauvegarder ton suivi de temps en temps.</p>${installSteps()}</section>`:''}
     <section class="card setcard"><h4>Partager et signaler</h4><div class="bkrows"><button class="bkrow" data-act="shareapp"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6"/></svg></span><span class="tx">Partager l’appli</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><a class="bkrow" href="https://forms.gle/WvYzmxj1vst46FxMA" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></span><span class="tx">Signaler une erreur</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a></div>${shFlash?`<p class="flash">${esc(shFlash)}</p>`:''}</section>
+    <section class="card setcard"><div class="swrow"><div><h4>Suivi par verset</h4><p>Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.</p></div><button class="swt" role="switch" data-act="vopt" aria-checked="${state.profiles[pk].vopt?'true':'false'}" aria-label="Suivi par verset"><i></i></button></div></section>
     <section class="card setcard"><h4>Nom du profil</h4>
       <div class="row2"><input id="rname" class="field" type="text" maxlength="24" value="${name}" aria-label="Prénom" autocomplete="off"><button class="btn" data-act="rename">Enregistrer</button></div>
     </section>
@@ -1517,7 +1551,7 @@ function lvAcc(key,title,sub,body,ex){
 }
 function loadInfo(P,N){
   let eff=0;
-  itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]) return; const l=levelOf(P,it.sn); if(l==='x') return; eff+=itemW(it)*levelMul(l); });
+  itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]||P.marks[it.id]==='e') return; const l=levelOf(P,it.sn); if(l==='x') return; eff+=itemW(it)*levelMul(l); });
   if(!eff) return '';
   const per=eff/N, txt=per<1?'moins d’une page':'environ '+Math.round(per)+(Math.round(per)>1?' pages':' page');
   const heavy=per>10;
@@ -1581,7 +1615,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.8.4';
+const APP_VERSION='1.8.5';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1606,6 +1640,7 @@ function creditText(){ return '<p class="credit"><span class="cm">Application cr
 function creditHTML(){ return (main==='suivi'&&screen==='home')?'<p class="credit"><span class="cv">Version '+APP_VERSION+'</span></p>':''; }
 
 function render(){
+  if(vsId&&(main!=='suivi'||tab!=='suivi'||screen!=='profile'||helpOpen)) vsHide();
   if(tAud&&(main!=='test'||TS.step!=='ask'||tAudFor!==TS.id)) tAudStop();
   if(LP.on&&!(main==='quran'&&qv==='listen')) lStop();
   if(screen==='profile'&&!state.profiles[pk]) screen='home';
@@ -1700,6 +1735,31 @@ function hideCreator(){
   v.hidden=true; v.innerHTML=''; document.documentElement.style.overflow='';
 }
 
+/* ---------- « En cours » : verset atteint ---------- */
+let vsId='';
+function vsItem(){ return itemsFor(pk).find(i=>i.id===vsId); }
+function vsShow(){
+  const it=vsItem(), P=state.profiles[pk]; if(!it||P.marks[it.id]!=='e'){ vsHide(); return; }
+  const v=vRange(it,P), mx=v.x+v.len-1;
+  let el=document.getElementById('vsheet'); if(!el){ el=document.createElement('div'); el.id='vsheet'; el.className='vsheet'; document.body.appendChild(el); }
+  el.hidden=false;
+  const nm=it.kind==='b'?SUR[it.sn-1].fr+' · page '+it.p:it.fr;
+  el.innerHTML=`<div class="vs"><h4>${esc(nm)}</h4><p class="vsq">Jusqu’à quel verset as-tu appris ?</p>
+    <div class="vsctl"><button data-act="vsminus" aria-label="Un verset de moins">−</button><input id="vsin" type="number" inputmode="numeric" min="${v.x}" max="${mx}" value="${v.last}" aria-label="Dernier verset appris"><button data-act="vsplus" aria-label="Un verset de plus">+</button></div>
+    <p class="vsof">sur ${mx}</p>
+    <button class="btn primary" data-act="vsok">OK</button>
+    <button class="link" data-act="vsdone">Tout est appris : passer en Nouveau</button></div>`;
+  const inp=document.getElementById('vsin');
+  inp.addEventListener('change',()=>{ vsSet(+inp.value); });
+}
+function vsHide(){ vsId=''; const el=document.getElementById('vsheet'); if(el){ el.hidden=true; el.innerHTML=''; } }
+function vsSet(val){
+  const it=vsItem(), P=state.profiles[pk]; if(!it||P.marks[it.id]!=='e') return;
+  const v=vRange(it,P), mx=v.x+v.len-1, x=clamp(Math.round(val)||v.x,v.x,mx);
+  P.cur[it.id]=x-v.x+1; save(); render(); const inp=document.getElementById('vsin'); if(inp) inp.value=x;
+}
+function vsStep(d){ const it=vsItem(), P=state.profiles[pk]; if(!it) return; const v=vRange(it,P); vsSet(v.last+d); }
+
 /* ---------- Actions ---------- */
 function paint(ids,st){
   st=st||brush;
@@ -1708,9 +1768,11 @@ function paint(ids,st){
     const prev=marks[id]||'n';
     if(prev===st) return;
     const P=state.profiles[pk]; P.fresh=P.fresh||{};
-    ch.push([id,prev,P.fresh[id]||0]);
+    P.cur=P.cur||{};
+    ch.push([id,prev,P.fresh[id]||0,P.cur[id]||0]);
     if(st==='n') delete marks[id]; else marks[id]=st;
     if(st==='b') P.fresh[id]=Date.now(); else delete P.fresh[id];
+    if(st==='e'){ if(!P.cur[id]) P.cur[id]=1; } else delete P.cur[id];
   });
   if(ch.length){ history.push({pk:pk,ch:ch}); if(history.length>60) history.shift(); save(); }
   return ch.length;
@@ -1803,15 +1865,23 @@ const handlers={
     for(let n=j.from;n<=j.to;n++){ if(nl==='n') delete P.levels[n]; else P.levels[n]=nl; }
     save(); render();
   },
-  paint(el){ flash=''; paint([el.dataset.id]); render(); },
+  paint(el){ flash=''; const id=el.dataset.id, P=state.profiles[pk];
+    if(brush==='e'){ if(P.marks[id]!=='e') paint([id]); vsId=id; render(); vsShow(); return; }
+    paint([id]); render(); },
+  vsminus(){ vsStep(-1); }, vsplus(){ vsStep(1); },
+  vsok(){ vsHide(); render(); },
+  vsdone(){ const P=state.profiles[pk], id=vsId; vsHide(); if(id&&P.marks[id]==='e'){ paint([id],'b'); } render(); },
+  vopt(){ const P=state.profiles[pk]; if(P.vopt) delete P.vopt; else P.vopt=1; save(); render(); },
   undo(){
     const last=history.pop(); if(!last) return;
     const marks=state.profiles[last.pk].marks;
     const P0=state.profiles[last.pk]; P0.fresh=P0.fresh||{}; const fr=P0.fresh;
-    last.ch.forEach(([id,prev,pf])=>{ if(prev==='n') delete marks[id]; else marks[id]=prev; if(pf) fr[id]=pf; else delete fr[id]; });
+    P0.cur=P0.cur||{};
+    last.ch.forEach(([id,prev,pf,pc])=>{ if(prev==='n') delete marks[id]; else marks[id]=prev; if(pf) fr[id]=pf; else delete fr[id]; if(pc) P0.cur[id]=pc; else delete P0.cur[id]; });
     save(); render();
   },
   range(el){
+    if(brush==='e'){ flash='« En cours » se règle verset par verset : touche une page ou une sourate.'; render(); return; }
     const n=+el.dataset.n, s=SUR[n-1], lo0=s.p, hi0=lastPage(n);
     const f=document.getElementById('rf'+n).value, t=document.getElementById('rt'+n).value;
     rng[n]={f:f,t:t}; openRange=n;
@@ -1823,7 +1893,7 @@ const handlers={
     flash=cnt?('Pages '+lo+' à '+hi+' : '+ST[brush].label.toLowerCase()+(brush==='o'?'s':'')+'.'):'Ces pages avaient déjà cette couleur.';
     render();
   },
-  alljuz(el){ const j=JUZ.find(x=>x.id===el.dataset.j); if(!j) return; flash=''; paint(itemsFor(pk).filter(i=>i.kind==='s'&&i.n>=j.from&&i.n<=j.to).map(i=>i.id)); render(); },
+  alljuz(el){ const j=JUZ.find(x=>x.id===el.dataset.j); if(!j) return; flash=''; if(brush==='e'){ flash='« En cours » se règle verset par verset : touche une sourate.'; render(); return; } paint(itemsFor(pk).filter(i=>i.kind==='s'&&i.n>=j.from&&i.n<=j.to).map(i=>i.id)); render(); },
   day(el){ selDay=+el.dataset.d; render(); if(el.classList.contains('ov')) window.scrollTo(0,0); },
   done(el){ toggleDone(el.dataset.sec); render(); },
   freq(el){
@@ -3338,7 +3408,7 @@ const G=[
 ['Al-Husary','الحصري'],['Al-Hudhaify','الحذيفي'],['Al-Minshawi','المنشاوي'],['Abdul Basit','عبد الباسط عبد الصمد'],['Ibrahim Al-Akhdar','إبراهيم الأخضر'],
 ['Ayman Suwaid','أيمن سويد'],['Abu Bakr Al-Shatri','أبو بكر الشاطري'],['Saad Al-Ghamdi','سعد الغامدي'],['Yasser Al-Dosari','ياسر الدوسري'],['Khalifa Al-Tunaiji','خليفة الطنيجي'],['Ibrahim Al-Dosari (Warsh)','إبراهيم الدوسري (ورش)'],
 ['Suivi mouraja’a','متابعة المراجعة'],['Sauvegarde Suivi mouraja’a','نسخة احتياطية لمتابعة المراجعة'],
-['Partager et signaler','مشاركة وإبلاغ'],['Partager l’appli','مشاركة التطبيق'],['Envoyer le lien à quelqu’un','أرسل الرابط إلى من تحب'],
+['Partager et signaler','مشاركة وإبلاغ'],['OK','حسنًا'],['Suivi par verset','المتابعة آية بآية'],['Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.','لمتابعة سورة تحفظها آية بآية. يظهر في المتابعة لون خامس: «قيد الحفظ».'],['En cours','قيد الحفظ'],['Jusqu’à quel verset as-tu appris ?','إلى أي آية حفظت؟'],['sur {}','من {}'],['{} · page {}','{} · صفحة {}'],['Tout est appris : passer en Nouveau','حفظتها كلها: انتقل إلى «جديد»'],['Sourate {} · verset {} sur {}','سورة {} · آية {} من {}'],['{} v. {}','{} آية {}'],['{} v. {}–{}','{} الآيات {}–{}'],['« En cours » se règle verset par verset : touche une page ou une sourate.','«قيد الحفظ» يُضبط آية بآية: المس صفحة أو سورة.'],['« En cours » se règle verset par verset : touche une sourate.','«قيد الحفظ» يُضبط آية بآية: المس سورة.'],['Partager l’appli','مشاركة التطبيق'],['Envoyer le lien à quelqu’un','أرسل الرابط إلى من تحب'],
 ['Signaler une erreur','الإبلاغ عن خطأ'],['Ouvre un petit formulaire','يفتح نموذجًا صغيرًا'],['Lien copié.','تم نسخ الرابط.'],['Impossible de copier le lien.','تعذّر نسخ الرابط.'],
 ['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],
 ];
