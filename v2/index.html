@@ -1617,7 +1617,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.8.8';
+const APP_VERSION='1.8.9';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1748,7 +1748,7 @@ function vsShow(){
   const nm=it.kind==='b'?SUR[it.sn-1].fr+' · page '+it.p:it.fr;
   el.innerHTML=`<div class="vs"><h4>${esc(nm)}</h4><p class="vsq">Jusqu’à quel verset as-tu appris ?</p>
     <div class="vsbox"><input id="vsin" type="text" inputmode="numeric" pattern="[0-9]*" value="${v.last}" aria-label="Dernier verset appris"><span class="vsarr"><button data-act="vsplus" aria-label="Un verset de plus"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 6.5 6 2.5l4 4"/></svg></button><button data-act="vsminus" aria-label="Un verset de moins"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5 6 5.5l4-4"/></svg></button></span></div>
-    <button class="finish on vsfin" data-act="vsok"><span>OK</span><span class="fck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></button></div>`;
+    <button class="finish on vsfin" data-act="vsok"><span>OK</span><span class="fck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="chk" d="M5 12.5l4.5 4.5L19 7"/></svg></span></button></div>`;
   const inp=document.getElementById('vsin');
   inp.addEventListener('change',()=>{ vsSet(+inp.value); });
 }
@@ -1869,7 +1869,7 @@ const handlers={
     if(brush==='e'){ if(P.marks[id]!=='e') paint([id]); vsId=id; render(); vsShow(); return; }
     paint([id]); render(); },
   vsminus(){ vsStep(-1); }, vsplus(){ vsStep(1); },
-  vsok(){ const i=document.getElementById('vsin'); if(i&&/^\d+$/.test(i.value.trim())) vsSet(+i.value); vsHide(); render(); },
+  vsok(el){ const i=document.getElementById('vsin'); if(i&&/^\d+$/.test(i.value.trim())) vsSet(+i.value); if(!el||el.classList.contains('go')) return; el.classList.add('go'); setTimeout(()=>{ vsHide(); render(); },560); },
   vsdone(){ const P=state.profiles[pk], id=vsId; vsHide(); if(id&&P.marks[id]==='e'){ paint([id],'b'); } render(); },
   vopt(){ const P=state.profiles[pk]; if(P.vopt) delete P.vopt; else P.vopt=1; save(); render(); },
   undo(){
