@@ -888,7 +888,7 @@ function fragD(P,sn){ return (P.fragLv&&P.fragLv[sn])||0; }
 function fragCount(P,sn){ return clamp(foEff(P)+fragD(P,sn),1,7); }
 function levelLaps(l){ return l.charAt(0)==='k'?+l.slice(1):1; }
 const LADDER=['e4','e3','e2','n','k2','k3','k4','k5','k6','k7'];
-function freqParts(l,N){ const w=N===7; if(l==='x') return ['Exclu','']; const v=+l.slice(1);
+function freqParts(l,N){ const w=false; if(l==='x') return ['Exclu','']; const v=+l.slice(1);
   if(l.charAt(0)==='e') return ['1×','toutes les '+v+(w?' sem.':' boucles')];
   return [(l==='n'?1:v)+'×','par '+(w?'semaine':'boucle')]; }
 /* Un bleu devient vert tout seul après le délai (7 jours par défaut). */
@@ -1536,12 +1536,12 @@ function surLvRow(n){
     if(fragWhole){
       nm2=`<div class="nm"><b><i class="dot st-o" title="Fragile"></i>${esc(s.fr)}</b><span lang="ar">${s.ar}</span></div>`;
       const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=foEff(P), d=fragD(P,n);
-      return `<div class="lvrow${ex?' ex':''}">${nm2}<div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${ex||fo+d<=1?' disabled':''}>−</button><output>${ex?'Exclu':cc+'×<small>par '+(N===7?'semaine':'boucle')+'</small>'}</output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${ex||fo+d>=7?' disabled':''}>+</button></span><button class="exb" data-act="level" data-n="${n}" data-l="x" aria-pressed="${ex}">Exclu</button></div></div>`;
+      return `<div class="lvrow${ex?' ex':''}">${nm2}<div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${ex||fo+d<=1?' disabled':''}>−</button><output>${ex?'Exclu':cc+'×<small>par '+('boucle')+'</small>'}</output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${ex||fo+d>=7?' disabled':''}>+</button></span><button class="exb" data-act="level" data-n="${n}" data-l="x" aria-pressed="${ex}">Exclu</button></div></div>`;
     }
   }
   let fr='';
   if(hasFr){ const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=foEff(P), d=fragD(P,n);
-    fr=`<div class="frrow"><span class="frl"><i class="dot st-o"></i>Pages fragiles</span><div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${fo+d<=1?' disabled':''}>−</button><output>${cc}×<small>par ${N===7?'semaine':'boucle'}</small></output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${fo+d>=7?' disabled':''}>+</button></span></div></div>`; }
+    fr=`<div class="frrow"><span class="frl"><i class="dot st-o"></i>Pages fragiles</span><div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${fo+d<=1?' disabled':''}>−</button><output>${cc}×<small>par ${'boucle'}</small></output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${fo+d>=7?' disabled':''}>+</button></span></div></div>`; }
   return `<div class="lvrow${cur==='x'?' ex':''}">${nm}${lvSel('level',`data-n="${n}"`,cur)}${fr}</div>`;
 }
 function lvAcc(key,title,sub,body,ex){
@@ -1595,7 +1595,7 @@ function loopHTML(){
       <span class="rin"><select id="ljd" class="field sbox">${Array.from({length:N},(_,i)=>`<option value="${i+1}"${i+1===posNow?' selected':''}>${i+1}</option>`).join('')}</select><span class="sun">de ma boucle</span></span></div>
     </div>
     <div class="rrow rjad"><span class="rl"><i class="dot st-b"></i> Une page jadida reste bleue :</span>${st2('fd',s.fd,'jours')}</div>
-    <div class="rrow"><span class="rl"><i class="dot st-o"></i> Une page fragile revient :</span>${st2('fo',(N===7?foEff(P):Math.max(1,Math.round(foEff(P)*N/7)))+'×',N===7?'par semaine':'par boucle')}</div>
+    <div class="rrow"><span class="rl"><i class="dot st-o"></i> Une page fragile revient :</span>${st2('fo',(N===7?foEff(P):Math.max(1,Math.round(foEff(P)*N/7)))+'×','par boucle')}</div>
   </section>
   <section class="blk"><h3 class="rh">Affiner sourate par sourate</h3>
     <p class="shint">Règle ici la fréquence de certaines sourates ou de leurs pages fragiles.</p>`;
@@ -1617,7 +1617,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.8.9';
+const APP_VERSION='1.9.0';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
