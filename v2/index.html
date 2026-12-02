@@ -197,7 +197,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .faqi p{margin:2px 0 10px;color:var(--muted);font-size:.92rem;line-height:1.5}
 .faqi .steps{margin:2px 0 10px}
 .helpt{max-width:360px;margin:22px auto 0;font-size:1.05rem}
-.helpvid{display:block;width:100%;max-width:360px;margin:14px auto 0;border-radius:16px;background:#14504A;aspect-ratio:9/16;max-height:78vh;object-fit:contain}
+.helpvid{position:relative;z-index:0;-webkit-transform:translateZ(0);transform:translateZ(0);display:block;width:100%;max-width:360px;margin:14px auto 0;border-radius:16px;background:#14504A;aspect-ratio:9/16;max-height:78vh;object-fit:contain}
 .credit{margin:34px 0 0;font-size:min(.624rem,2.5vw);color:var(--muted)}
 .credit .cm{display:block;text-align:center}
 .credit .cv{display:block;text-align:center}
@@ -467,7 +467,7 @@ textarea.field{width:100%;min-height:96px;font-family:ui-monospace,Menlo,Consola
 .row2{display:flex;flex-wrap:wrap;gap:10px}
 
 /* Navigation du bas */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);will-change:transform;background:var(--surface);border-top:1px solid var(--line);
   padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
 .nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;border-radius:12px;min-height:54px;padding:6px 0;font-size:.78rem;font-weight:700;color:var(--muted)}
@@ -1651,7 +1651,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.11.11';
+const APP_VERSION='1.11.12';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
