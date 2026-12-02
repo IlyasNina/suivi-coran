@@ -1580,7 +1580,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.8.2';
+const APP_VERSION='1.8.3';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -3266,7 +3266,7 @@ const G=[
 ['Plus d’information','مزيد من المعلومات'],
 ['Combien de fois par semaine une page fragile revient-elle ?','كم مرة في الأسبوع تعود الصفحة الضعيفة؟'],['fois / semaine','مرات / أسبوع'],['jours','أيام'],['jour','يوم'],
 ['Au bout de combien de temps passe-t-elle en révision qadima (vert) ?','بعد كم من الوقت تنتقل إلى المراجعة القديمة (الأخضر)؟'],
-['Réglages principaux','الإعدادات الأساسية'],['{} pages par jour','{} صفحات في اليوم'],['{} page par jour','صفحة في اليوم'],['{} hizb par jour','{} حزب في اليوم'],['Moins d’une page par jour','أقل من صفحة في اليوم'],['Ta boucle dure {} jours','مدة دورتك {} أيام'],['Je révise par…','أراجع حسب…'],['Je révise en fonction de…','أراجع بحسب…'],['Durée de la boucle','مدة الدورة'],['Tout ce que tu as appris est révisé dans ce délai.','كل ما حفظته يُراجَع خلال هذه المدة.'],
+['Réglages principaux','الإعدادات الأساسية'],['{} pages par jour','{} صفحات في اليوم'],['{} page par jour','صفحة في اليوم'],['{} hizb par jour','{} حزب في اليوم'],['Moins d’une page par jour','أقل من صفحة في اليوم'],['Ta boucle dure {} jours','مدة دورتك {} أيام'],['Je révise par…','أراجع حسب…'],['Je révise en fonction de…','أراجع بحسب…'],['La durée','المدة'],['La quantité par jour','الكمية في اليوم'],['Chaque jour, en hizb','كل يوم، بالحزب'],['Grisé : moins de 3 jours, plus de 40 jours, ou même programme qu’un autre choix.','باهت: أقل من 3 أيام، أو أكثر من 40 يومًا، أو برنامج مماثل لخيار آخر.'],['Enregistre ici le jour. Les autres réglages s’enregistrent tout seuls.','سجّل هنا اليوم. أما بقية الإعدادات فتُحفظ تلقائيًا.'],['Durée de la boucle','مدة الدورة'],['Tout ce que tu as appris est révisé dans ce délai.','كل ما حفظته يُراجَع خلال هذه المدة.'],
 ['Aujourd’hui, c’est le jour {} de ta boucle de {} jours.','اليوم هو اليوم {} من دورتك البالغة {} أيام.'],['Changer','تغيير'],
 ['Aujourd’hui, c’est le jour','اليوم هو اليوم'],['Pour recommencer ta boucle, choisis le jour 1.','لإعادة بدء دورتك، اختر اليوم 1.'],['de ma boucle','من دورتي'],
 ['Une page jadida reste bleue pendant :','تبقى الصفحة الجديدة زرقاء لمدة:'],['Une page fragile revient…','تعود الصفحة الضعيفة…'],['Une page jadida reste bleue :','تبقى الصفحة الجديدة زرقاء:'],['Une page fragile revient :','تعود الصفحة الضعيفة:'],
