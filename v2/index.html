@@ -214,10 +214,14 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .vsheet .vs{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .vsheet h4{margin:0;font-size:1.05rem}
 .vsheet .vsq{color:var(--muted);font-size:.92rem}
-.vsheet .vsctl{display:flex;align-items:center;justify-content:center;gap:12px}
-.vsheet .vsctl button{width:52px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-size:1.5rem;font-weight:700}
-.vsheet .vsctl input{width:92px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font:inherit;font-size:1.4rem;font-weight:700;text-align:center;color:var(--ink)}
-.vsheet .vsof{text-align:center;color:var(--muted);font-size:.9rem}
+.vsheet .vsbox{position:relative;width:120px;margin:0 auto}
+.vsheet .vsbox input{width:100%;height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font:inherit;font-size:1.4rem;font-weight:700;text-align:center;color:var(--ink);padding:0 30px 0 8px;box-sizing:border-box}
+.vsheet .vsarr{position:absolute;right:3px;top:3px;bottom:3px;width:26px;display:flex;flex-direction:column}
+.vsheet .vsarr button{flex:1;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted);opacity:.7}
+.vsheet .vsarr svg{width:11px;height:8px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vsheet .vsfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vsheet .vsfoot .link{font-size:.88rem;text-align:left}
+.vsheet .vsok{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 18px;font-weight:700;color:var(--ink)}
 .swrow{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .swt{flex:none;width:50px;height:30px;border-radius:15px;border:0;background:#cfc8b6;position:relative;padding:0}
 .swt i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
@@ -1615,7 +1619,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.8.6';
+const APP_VERSION='1.8.7';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1740,15 +1744,13 @@ let vsId='';
 function vsItem(){ return itemsFor(pk).find(i=>i.id===vsId); }
 function vsShow(){
   const it=vsItem(), P=state.profiles[pk]; if(!it||P.marks[it.id]!=='e'){ vsHide(); return; }
-  const v=vRange(it,P), mx=v.x+v.len-1;
+  const v=vRange(it,P);
   let el=document.getElementById('vsheet'); if(!el){ el=document.createElement('div'); el.id='vsheet'; el.className='vsheet'; document.body.appendChild(el); }
   el.hidden=false;
   const nm=it.kind==='b'?SUR[it.sn-1].fr+' · page '+it.p:it.fr;
   el.innerHTML=`<div class="vs"><h4>${esc(nm)}</h4><p class="vsq">Jusqu’à quel verset as-tu appris ?</p>
-    <div class="vsctl"><button data-act="vsminus" aria-label="Un verset de moins">−</button><input id="vsin" type="number" inputmode="numeric" min="${v.x}" max="${mx}" value="${v.last}" aria-label="Dernier verset appris"><button data-act="vsplus" aria-label="Un verset de plus">+</button></div>
-    <p class="vsof">sur ${mx}</p>
-    <button class="btn primary" data-act="vsok">OK</button>
-    <button class="link" data-act="vsdone">Tout est appris : passer en Nouveau</button></div>`;
+    <div class="vsbox"><input id="vsin" type="text" inputmode="numeric" pattern="[0-9]*" value="${v.last}" aria-label="Dernier verset appris"><span class="vsarr"><button data-act="vsplus" aria-label="Un verset de plus"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 6.5 6 2.5l4 4"/></svg></button><button data-act="vsminus" aria-label="Un verset de moins"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5 6 5.5l4-4"/></svg></button></span></div>
+    <div class="vsfoot"><button class="link" data-act="vsdone">Tout est appris ? Passer en Nouveau →</button><button class="vsok" data-act="vsok">OK</button></div></div>`;
   const inp=document.getElementById('vsin');
   inp.addEventListener('change',()=>{ vsSet(+inp.value); });
 }
@@ -1869,7 +1871,7 @@ const handlers={
     if(brush==='e'){ if(P.marks[id]!=='e') paint([id]); vsId=id; render(); vsShow(); return; }
     paint([id]); render(); },
   vsminus(){ vsStep(-1); }, vsplus(){ vsStep(1); },
-  vsok(){ vsHide(); render(); },
+  vsok(){ const i=document.getElementById('vsin'); if(i&&/^\d+$/.test(i.value.trim())) vsSet(+i.value); vsHide(); render(); },
   vsdone(){ const P=state.profiles[pk], id=vsId; vsHide(); if(id&&P.marks[id]==='e'){ paint([id],'b'); } render(); },
   vopt(){ const P=state.profiles[pk]; if(P.vopt) delete P.vopt; else P.vopt=1; save(); render(); },
   undo(){
@@ -3408,7 +3410,7 @@ const G=[
 ['Al-Husary','الحصري'],['Al-Hudhaify','الحذيفي'],['Al-Minshawi','المنشاوي'],['Abdul Basit','عبد الباسط عبد الصمد'],['Ibrahim Al-Akhdar','إبراهيم الأخضر'],
 ['Ayman Suwaid','أيمن سويد'],['Abu Bakr Al-Shatri','أبو بكر الشاطري'],['Saad Al-Ghamdi','سعد الغامدي'],['Yasser Al-Dosari','ياسر الدوسري'],['Khalifa Al-Tunaiji','خليفة الطنيجي'],['Ibrahim Al-Dosari (Warsh)','إبراهيم الدوسري (ورش)'],
 ['Suivi mouraja’a','متابعة المراجعة'],['Sauvegarde Suivi mouraja’a','نسخة احتياطية لمتابعة المراجعة'],
-['Partager et signaler','مشاركة وإبلاغ'],['OK','حسنًا'],['Suivi par verset','المتابعة آية بآية'],['Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.','لمتابعة سورة تحفظها آية بآية. يظهر في المتابعة لون خامس: «قيد الحفظ».'],['En cours','قيد الحفظ'],['Jusqu’à quel verset as-tu appris ?','إلى أي آية حفظت؟'],['sur {}','من {}'],['{} · page {}','{} · صفحة {}'],['Tout est appris : passer en Nouveau','حفظتها كلها: انتقل إلى «جديد»'],['Sourate {} · verset {} sur {}','سورة {} · آية {} من {}'],['{} v. {}','{} آية {}'],['{} v. {}–{}','{} الآيات {}–{}'],['« En cours » se règle verset par verset : touche une page ou une sourate.','«قيد الحفظ» يُضبط آية بآية: المس صفحة أو سورة.'],['« En cours » se règle verset par verset : touche une sourate.','«قيد الحفظ» يُضبط آية بآية: المس سورة.'],['Partager l’appli','مشاركة التطبيق'],['Envoyer le lien à quelqu’un','أرسل الرابط إلى من تحب'],
+['Partager et signaler','مشاركة وإبلاغ'],['OK','حسنًا'],['Suivi par verset','المتابعة آية بآية'],['Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.','لمتابعة سورة تحفظها آية بآية. يظهر في المتابعة لون خامس: «قيد الحفظ».'],['En cours','قيد الحفظ'],['Jusqu’à quel verset as-tu appris ?','إلى أي آية حفظت؟'],['sur {}','من {}'],['{} · page {}','{} · صفحة {}'],['Tout est appris ? Passer en Nouveau →','حفظتها كلها؟ انتقل إلى «جديد» ←'],['Sourate {} · verset {} sur {}','سورة {} · آية {} من {}'],['{} v. {}','{} آية {}'],['{} v. {}–{}','{} الآيات {}–{}'],['« En cours » se règle verset par verset : touche une page ou une sourate.','«قيد الحفظ» يُضبط آية بآية: المس صفحة أو سورة.'],['« En cours » se règle verset par verset : touche une sourate.','«قيد الحفظ» يُضبط آية بآية: المس سورة.'],['Partager l’appli','مشاركة التطبيق'],['Envoyer le lien à quelqu’un','أرسل الرابط إلى من تحب'],
 ['Signaler une erreur','الإبلاغ عن خطأ'],['Ouvre un petit formulaire','يفتح نموذجًا صغيرًا'],['Lien copié.','تم نسخ الرابط.'],['Impossible de copier le lien.','تعذّر نسخ الرابط.'],
 ['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],
 ];
