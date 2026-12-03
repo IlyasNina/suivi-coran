@@ -640,7 +640,7 @@ body.qwhite .credit{color:#767676}
 .btn.rb,.btn.rb.primary{border-width:1.5px;border-style:solid;border-radius:999px;font-weight:700;padding:7px 12px;min-height:36px;gap:5px}
 .btn.rb{background:#FDEBD2;border-color:#E39A3B;color:#8A4B0A}
 .btn.rb.primary{background:#E3F4E4;border-color:#4C9A57;color:#1F5E2A}
-.rst.v{background:#4C9A57;color:#fff}.rst.r{background:#FDEBD2;color:#8A4B0A;border:1.5px solid #E39A3B}
+.rst.v{background:#4C9A57;color:#fff}.rst.r{background:#E39A3B;color:#fff}
 .srow{margin:0;font-size:.95rem}.mute{color:var(--muted)}
 .rchk,.cchk{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);padding:2px 0;align-self:flex-start;min-height:32px}
 .rchk .bx,.cchk .bx,.mrow.chk .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;background:var(--bg);flex:none}
@@ -1755,7 +1755,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.12';
+const APP_VERSION='1.13.13';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2547,7 +2547,7 @@ function recitHTML(){
   const unit=(nxE[0]||all.find(i=>i.id===its[0])||nextItem(P,pk)||{}).kind==='b'?'pages':'sourates';
   const line=id=>{ const r=R[id];
     return `<li class="rrow"><span class="rl">${hz(id)}</span>${r?`<span class="rst ${r}">${r==='v'?'<span>✓</span> <span>Validé</span>':'<span>↻</span> <span>À revoir</span>'}</span><button class="link" data-act="recundo" data-id="${id}">Annuler</button>`
-      :`<span class="rbt"><button class="btn rb" data-act="recrep" data-id="${id}"><span>↻</span> <span>À revoir</span></button><button class="btn primary rb" data-act="recval" data-id="${id}"><span>✓</span> <span>Validé</span></button></span>`}</li>`; };
+      :`<span class="rbt"><button class="btn rb" data-act="recrep" data-id="${id}">À revoir</button><button class="btn primary rb" data-act="recval" data-id="${id}">Validé</button></span>`}</li>`; };
   let h=`${P.note?`<section class="card"><p class="note"><b>Note</b> · ${esc(P.note)}</p></section>`:''}
     <section class="card"><h4>À réciter aujourd’hui</h4>${its.length?`<ul class="rlist">${its.map(line).join('')}</ul>${pend.length>1?'<button class="btn" data-act="recall">Tout valider</button>':''}`
       :'<p class="note">Aucun travail en cours pour cet élève.</p><button class="btn primary" data-act="chgopen" data-id="">Choisir le travail</button>'}</section>`;
