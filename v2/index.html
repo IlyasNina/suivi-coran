@@ -660,6 +660,7 @@ body.qwhite .credit{color:#767676}
 .rchk[aria-pressed=true] .bx,.cchk[aria-pressed=true] .bx,.mrow.chk[aria-pressed=true] .bx{background:var(--accent);border-color:var(--accent)}
 .rchk[aria-pressed=true] .bx .sy,.cchk[aria-pressed=true] .bx .sy,.mrow.chk[aria-pressed=true] .bx .sy{opacity:1}
 .ctlbtn{width:100%;margin-top:16px}
+.sean{padding-bottom:84px}.ctlfab{position:fixed;inset-inline-end:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;align-items:center;gap:10px;border:0;border-radius:99px;padding:14px 20px;font:inherit;font-weight:800;font-size:1rem;background:var(--o-bg);color:var(--o-fg);box-shadow:0 8px 20px rgba(184,90,11,.4);cursor:pointer}.ctlfab svg{width:22px;height:22px;flex:none}.ctlfab:active{transform:scale(.97)}.ctlfab:disabled{opacity:.45;box-shadow:none;cursor:default}
 .rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rl{font-weight:700;min-width:0}
@@ -1782,7 +1783,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.14.4';
+const APP_VERSION='1.14.5';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2593,7 +2594,7 @@ function seanceHTML(){
     <div id="hchips" class="schips">${chipsHTML()}</div>
     ${list.length?`<p class="ssum"><b>${pres.length}</b> présents · <b>${rec}</b> ont récité</p>`:''}${hint}
     <ul class="slist">${list.map(scardHTML).join('')}</ul>
-    <button class="btn primary ctlbtn" data-act="ctlopen" ${pres.length?'':'disabled'}>Contrôle mouraja’a</button></div>`;
+    <button class="ctlfab" data-act="ctlopen" ${pres.length?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9 4.5h6v2.5H9z" fill="currentColor"/><path d="M8.5 13.5l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Contrôle mouraja’a</span></button></div>`;
 }
 /* ----- récitation d'un élève ----- */
 function recitHTML(){
