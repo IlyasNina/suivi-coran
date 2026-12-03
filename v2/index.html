@@ -827,6 +827,7 @@ function sanitize(o){
     if(typeof p.note==='string'&&p.note.trim()) q.note=p.note.slice(0,600);
     if(/^\d{4}-\d{2}-\d{2}$/.test(String(p.ls||''))) q.ls=p.ls;
     if(p.tmo&&typeof p.tmo==='object'){ const t={}; Object.keys(p.tmo).forEach(k=>{ if(valid.has(k)&&(p.tmo[k]==='o'||p.tmo[k]==='b')) t[k]=p.tmo[k]; }); if(Object.keys(t).length) q.tmo=t; }
+    if(Array.isArray(p.rv)){ const r=p.rv.filter((x,i,a)=>typeof x==='string'&&a.indexOf(x)===i&&((/^j(\d+)$/.test(x)&&+x.slice(1)>=1&&+x.slice(1)<=30)||(/^s(\d+)h(\d+)$/.test(x)&&+x.split('h')[0].slice(1)>=1&&+x.split('h')[0].slice(1)<=114&&+x.split('h')[1]>=1&&+x.split('h')[1]<=60))).slice(0,20); if(r.length) q.rv=r; }
     if(Math.round(+p.cnt)>=1&&Math.round(+p.cnt)<=10) q.cnt=Math.round(+p.cnt);
     if(Array.isArray(p.grp)){ const g=p.grp.filter((x,i,a)=>s.groups.some(y=>y.id===x)&&a.indexOf(x)===i); if(g.length) q.grp=g; }
     if(p.cur&&typeof p.cur==='object'){ for(const k of Object.keys(p.cur)){ const c=Math.round(+p.cur[k]); if(valid.has(k)&&c>=1&&c<=286) q.cur[k]=c; } }
@@ -869,7 +870,7 @@ function sanitize(o){
     s.profiles[id]=q; s.order.push(id);
   });
   if(o.seance&&typeof o.seance==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(String(o.seance.d||''))){
-    const z=o.seance, ok=k=>!!s.profiles[k], idr=/^[sb]\d+$/, S={d:z.d,abs:{},rec:{},q:{},r:{},ad:{}};
+    const z=o.seance, ok=k=>!!s.profiles[k], idr=/^(?:[sbj]\d+|s\d+h\d+)$/, S={d:z.d,abs:{},rec:{},q:{},r:{},ad:{}};
     ['abs','rec'].forEach(f=>{ if(z[f]&&typeof z[f]==='object') Object.keys(z[f]).forEach(k=>{ if(ok(k)&&z[f][k]) S[f][k]=1; }); });
     if(z.q&&typeof z.q==='object') Object.keys(z.q).forEach(k=>{ if(ok(k)&&Array.isArray(z.q[k])) S.q[k]=z.q[k].filter(i=>typeof i==='string'&&idr.test(i)).slice(0,40); });
     if(z.r&&typeof z.r==='object') Object.keys(z.r).forEach(k=>{ if(ok(k)&&z.r[k]&&typeof z.r[k]==='object'){ S.r[k]={}; Object.keys(z.r[k]).forEach(i=>{ if(idr.test(i)&&(z.r[k][i]==='v'||z.r[k][i]==='r')) S.r[k][i]=z.r[k][i]; }); } });
@@ -1753,7 +1754,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.10';
+const APP_VERSION='1.13.11';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2491,17 +2492,22 @@ function itH(it){ return it.kind==='b'?`<span>${esc(SUR[it.sn-1].fr)}</span> <sp
 function lblList(items){
   return runsOf(items).map(r=>r.items[0].kind==='b'?`<span>${esc(SUR[r.items[0].sn-1].fr)}</span> <span>p. ${ranges(r.items.map(i=>i.p))}</span>`:r.items.map(x=>`<span>${esc(x.fr)}</span>`).join(', ')).join(' · ');
 }
-function todayQ(k){ const S=seance(), P=state.profiles[k]; if(!S.q[k]){ const l=eList(P,k); if(!l.length) return []; S.q[k]=l.map(i=>i.id); } return S.q[k]; }
+function todayQ(k){ const S=seance(), P=state.profiles[k]; if(!S.q[k]){ const l=eList(P,k).map(i=>i.id).concat(P.rv||[]); if(!l.length) return []; S.q[k]=l; } return S.q[k]; }
+function isRv(id){ return /^j\d+$|^s\d+h\d+$/.test(id); }
+function rvZone(id){ let m=/^j(\d+)$/.exec(id); if(m) return {t:'j',j:+m[1]}; m=/^s(\d+)h(\d+)$/.exec(id); return m?{t:'s',n:+m[1],h:[+m[2]]}:null; }
+function rvH(id,short){ const z=rvZone(id); if(!z) return ''; return (short?'':'<span class="rvt">Réviser :</span> ')+(z.t==='j'?`<span>Juzz ${z.j} · ${esc(LANG==='ar'?JNA[z.j]:JN[z.j])}</span>`:`<span>${esc(SUR[z.n-1].fr)}</span> · <span>hizb ${z.h[0]}</span>`); }
 function recDo(k,id,res){
   const P=state.profiles[k], S=seance(); S.r[k]=S.r[k]||{};
   if(S.r[k][id]) return;
   S.r[k][id]=res; S.rec[k]=1; P.ls=todayStr();
+  if(isRv(id)){ if(res==='v') P.rv=(P.rv||[]).filter(x=>x!==id); if(P.rv&&!P.rv.length) delete P.rv; return; }
   if(res==='v'){ P.marks[id]='v'; if(P.cur) delete P.cur[id]; if(P.fresh) delete P.fresh[id]; S.ad[k]=S.ad[k]||{}; S.ad[k][id]=refill(P,k); }
 }
 function recUndo(k,id){
   const P=state.profiles[k], S=seance(), r=S.r[k]&&S.r[k][id]; if(!r) return;
   delete S.r[k][id];
-  if(r==='v'){ markE(P,id); ((S.ad[k]&&S.ad[k][id])||[]).forEach(a=>{ if(P.marks[a]==='e'){ delete P.marks[a]; if(P.cur) delete P.cur[a]; } }); if(S.ad[k]) delete S.ad[k][id]; }
+  if(isRv(id)){ if(r==='v'&&(P.rv||[]).indexOf(id)<0) P.rv=(P.rv||[]).concat(id); }
+  else if(r==='v'){ markE(P,id); ((S.ad[k]&&S.ad[k][id])||[]).forEach(a=>{ if(P.marks[a]==='e'){ delete P.marks[a]; if(P.cur) delete P.cur[a]; } }); if(S.ad[k]) delete S.ad[k][id]; }
   if(!Object.keys(S.r[k]).length) delete S.rec[k];
 }
 let chgFor=null, pickW=false;
@@ -2510,9 +2516,11 @@ function sList(){
   return state.order.filter(k=>{ const P=state.profiles[k]; return !hcls||P.cls===hcls; });
 }
 function scardHTML(k){
-  const P=state.profiles[k], S=seance(), abs=!!S.abs[k], q=todayQ(k).map(id=>itemsFor(k).find(i=>i.id===id)).filter(Boolean);
-  const todo=q.filter(i=>!(S.r[k]&&S.r[k][i.id]==='v'));
-  const line=abs?'':`<p class="srow">${q.length?`À réciter : ${lblList(todo.length?todo:q)}`:'<span class="mute">Pas de travail en cours</span>'}</p>`;
+  const P=state.profiles[k], S=seance(), abs=!!S.abs[k], ids=todayQ(k), R=S.r[k]||{};
+  const pend=ids.filter(id=>R[id]!=='v'), show=pend.length?pend:ids;
+  const its=show.filter(id=>!isRv(id)).map(id=>itemsFor(k).find(i=>i.id===id)).filter(Boolean), rvs=show.filter(isRv);
+  const txt=[its.length?lblList(its):'',...rvs.map(id=>rvH(id,1))].filter(Boolean).join(' · ');
+  const line=abs?'':`<p class="srow">${ids.length&&txt?`À réciter : ${txt}`:'<span class="mute">Pas de travail en cours</span>'}</p>`;
   return `<li class="scard${abs?' abs':''}" data-act="open" data-pk="${k}"><div class="stop"><button class="shead" data-act="open" data-pk="${k}">${avImg(P.avatar,'av sm')}<span class="nm">${pname(k)}</span></button>
     <button class="ppill${abs?'':' on'}" data-act="spres" data-pk="${k}" aria-pressed="${!abs}">${abs?'Absent':'Présent'}</button></div>
     ${line}${abs?'':`<button class="rchk" data-act="srec" data-pk="${k}" aria-pressed="${!!S.rec[k]}"><span class="bx" aria-hidden="true">${SYCHK}</span>A récité</button>`}</li>`;
@@ -2530,17 +2538,20 @@ function seanceHTML(){
 }
 /* ----- récitation d'un élève ----- */
 function recitHTML(){
-  const P=state.profiles[pk], S=seance(), q=todayQ(pk), all=itemsFor(pk), its=q.map(id=>all.find(i=>i.id===id)).filter(i=>i&&(P.marks[i.id]==='e'||(S.r[pk]&&S.r[pk][i.id])));
-  const nx=eList(P,pk).filter(i=>q.indexOf(i.id)<0), R=S.r[pk]||{}, pend=its.filter(i=>!R[i.id]);
-  const unit=(nx[0]||its[0]||nextItem(P,pk)||{}).kind==='b'?'pages':'sourates';
-  const line=i=>{ const r=R[i.id];
-    return `<li class="rrow"><span class="rl">${itH(i)}</span>${r?`<span class="rst ${r}">${r==='v'?'Validé':'À reprendre'}</span><button class="link" data-act="recundo" data-id="${i.id}">Annuler</button>`
-      :`<span class="rbt"><button class="btn rb" data-act="recrep" data-id="${i.id}">À reprendre</button><button class="btn primary rb" data-act="recval" data-id="${i.id}">Validé</button></span>`}</li>`; };
+  const P=state.profiles[pk], S=seance(), q=todayQ(pk), all=itemsFor(pk), R=S.r[pk]||{};
+  const keep=id=>isRv(id)?((P.rv||[]).indexOf(id)>=0||R[id]):(P.marks[id]==='e'||R[id]);
+  const its=q.filter(keep), nxE=eList(P,pk).filter(i=>q.indexOf(i.id)<0), nxR=(P.rv||[]).filter(id=>q.indexOf(id)<0);
+  const hz=id=>isRv(id)?rvH(id):itH(all.find(i=>i.id===id));
+  const pend=its.filter(id=>!R[id]);
+  const unit=(nxE[0]||all.find(i=>i.id===its[0])||nextItem(P,pk)||{}).kind==='b'?'pages':'sourates';
+  const line=id=>{ const r=R[id];
+    return `<li class="rrow"><span class="rl">${hz(id)}</span>${r?`<span class="rst ${r}">${r==='v'?'Validé':'À reprendre'}</span><button class="link" data-act="recundo" data-id="${id}">Annuler</button>`
+      :`<span class="rbt"><button class="btn rb" data-act="recrep" data-id="${id}">À reprendre</button><button class="btn primary rb" data-act="recval" data-id="${id}">Validé</button></span>`}</li>`; };
   let h=`${P.note?`<section class="card"><p class="note"><b>Note</b> · ${esc(P.note)}</p></section>`:''}
     <section class="card"><h4>À réciter aujourd’hui</h4>${its.length?`<ul class="rlist">${its.map(line).join('')}</ul>${pend.length>1?'<button class="btn" data-act="recall">Tout valider</button>':''}`
       :'<p class="note">Aucun travail en cours pour cet élève.</p><button class="btn primary" data-act="chgopen" data-id="">Choisir le travail</button>'}</section>`;
-  if(its.length||nx.length){
-    h+=`<section class="card"><h4>Pour la prochaine séance</h4>${nx.length?`<ul class="rlist">${nx.map(i=>`<li class="rrow"><span class="rl">${itH(i)}</span><button class="link" data-act="chgopen" data-id="${i.id}">Changer</button></li>`).join('')}</ul>`:'<p class="note">Rien de prévu pour l’instant.</p>'}
+  if(its.length||nxE.length||nxR.length){
+    h+=`<section class="card"><h4>Pour la prochaine séance</h4>${(nxE.length||nxR.length)?`<ul class="rlist">${nxE.map(i=>`<li class="rrow"><span class="rl">${itH(i)}</span><button class="link" data-act="chgopen" data-id="${i.id}">Changer</button></li>`).join('')}${nxR.map(id=>`<li class="rrow"><span class="rl">${rvH(id)}</span><button class="link" data-act="rvdel" data-id="${id}">Retirer</button></li>`).join('')}</ul>`:'<p class="note">Rien de prévu pour l’instant.</p>'}
       <div class="rate"><span>Quantité par séance <small>(<span>${unit}</span>)</small></span><span class="stepper"><button class="stp" data-act="cntm" aria-label="Moins">−</button><b>${cntOf(P,pk)}</b><button class="stp" data-act="cntp" aria-label="Plus">+</button></span></div>
       <button class="link" data-act="chgopen" data-id="">Ajouter un autre travail</button></section>`;
   }
@@ -2554,11 +2565,30 @@ function tSheet(html){
 }
 function tsHide(){ const el=document.getElementById('tsheet'), bd=document.getElementById('tbd'); if(el){ el.hidden=true; el.innerHTML=''; } if(bd) bd.hidden=true; chgFor=null; }
 function chgSheet(id){
-  chgFor=id; const P=state.profiles[pk], q=todayQ(pk);
+  chgFor=id; const P=state.profiles[pk];
   const cand=workOrder(P,pk).filter(i=>!P.marks[i.id]).slice(0,8);
-  tSheet(`<div class="vs"><h4>${id?'Changer le travail':'Choisir le travail'}</h4><p class="vsq">Touche ce que l’élève doit réciter.</p>
+  tSheet(`<div class="vs"><h4>${id?'Changer le travail':'Choisir le travail'}</h4>
+    <p class="mh">Suite à apprendre</p>
     <ul class="menu">${cand.map(i=>`<li><button class="mrow" data-act="chgpick" data-id="${i.id}">${itH(i)}</button></li>`).join('')||'<li class="mnone">Plus rien à proposer.</li>'}</ul>
-    <button class="btn" data-act="chgsuivi">Choisir dans le Suivi</button><button class="btn" data-act="tsclose">Fermer</button></div>`);
+    <p class="mh">Réviser ce qu’il connaît</p>
+    <ul class="menu"><li><button class="mrow" data-act="rvopen"><span class="jt">Un juzz ou un hizb</span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li></ul>
+    <button class="btn" data-act="tsclose">Fermer</button></div>`);
+}
+let rvx=0;
+function rvTog(id){ const P=state.profiles[pk], a=P.rv||[], i=a.indexOf(id); if(i>=0) a.splice(i,1); else if(a.length<20) a.push(id); if(a.length) P.rv=a; else delete P.rv; save(); rvSheet(); }
+function rvSheet(){
+  const P=state.profiles[pk], on=id=>(P.rv||[]).indexOf(id)>=0;
+  const js=[]; for(let j=1;j<=30;j++) if(knows(pk,{t:'j',j:j})) js.push(j);
+  const big=SUR.filter(s=>modeOf(s.n)==='pages'&&knows(pk,{t:'s',n:s.n,h:Array.from({length:60},(_,i)=>i+1)}));
+  const jr=j=>`<li><button class="mrow" data-act="rvj" data-j="${j}"><span class="jn">${j}</span><span class="jt">${esc(LANG==='ar'?JNA[j]:JN[j])}</span><span class="ck">${on('j'+j)?SYCHK:''}</span></button></li>`;
+  const srow=s=>{
+    const open=rvx===s.n; let h=`<li><button class="mrow" data-act="rvsur" data-n="${s.n}" aria-expanded="${open}"><span class="jt"><span>${esc(s.fr)}</span></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>`;
+    if(open){ const h1=hizbOfAyah(sFirst[s.n-1]), h2=hizbOfAyah(sFirst[s.n-1]+QDATA[s.n-1].length-1);
+      for(let hz=h1;hz<=h2;hz++) if(knows(pk,{t:'s',n:s.n,h:[hz]})) h+=`<li class="sub"><button class="mrow" data-act="rvh" data-n="${s.n}" data-h="${hz}"><span class="jt"><span>Hizb</span> <bdi>${hz}</bdi></span><span class="ck">${on('s'+s.n+'h'+hz)?SYCHK:''}</span></button></li>`; }
+    return h;
+  };
+  tSheet(`<div class="vs zs"><div class="zhead"><h4>Réviser ce qu’il connaît</h4><button class="link" data-act="rvok">OK</button></div>
+    <div class="zscroll">${(js.length||big.length)?`${js.length?`<p class="mh">Juzz entiers</p><ul class="menu">${js.map(jr).join('')}</ul>`:''}${big.length?`<p class="mh">Grandes sourates, par hizb</p><ul class="menu">${big.map(srow).join('')}</ul>`:''}`:'<p class="note">Rien d’acquis pour l’instant dans le Suivi.</p>'}</div></div>`);
 }
 /* ----- contrôle mouraja'a ----- */
 const ctl={on:false,step:'setup',zone:null,order:[],passed:{},zx:0,zall:0,inc:{}};
@@ -2687,8 +2717,12 @@ Object.assign(handlers,{
     markE(P,id); if(eList(P,pk).length>cntOf(P,pk)) P.cnt=Math.min(10,eList(P,pk).length);
     save(); tsHide(); render();
   },
-  chgsuivi(){ tsHide(); handlers.tab({dataset:{tab:'suivi'}}); pickW=true; render(); },
-  pickdone(){ go(()=>{ pickW=false; main='seance'; tab='plan'; resetUI(); }); }
+  rvopen(){ rvx=0; rvSheet(); },
+  rvsur(el){ const n=+el.dataset.n; rvx=(rvx===n)?0:n; rvSheet(); },
+  rvj(el){ rvTog('j'+el.dataset.j); },
+  rvh(el){ rvTog('s'+el.dataset.n+'h'+el.dataset.h); },
+  rvok(){ tsHide(); render(); },
+  rvdel(el){ const P=state.profiles[pk]; P.rv=(P.rv||[]).filter(x=>x!==el.dataset.id); if(!P.rv.length) delete P.rv; save(); render(); }
 });
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='tnote'){ const P=state.profiles[pk]; if(!P) return; const v=e.target.value.slice(0,600); if(v.trim()) P.note=v; else delete P.note; save(); } });
 
@@ -3827,7 +3861,7 @@ const G=[
 ['Suivi mouraja’a','متابعة المراجعة'],['Sauvegarde Suivi mouraja’a','نسخة احتياطية لمتابعة المراجعة'],
 ['Partager et signaler','مشاركة وإبلاغ'],['Terminé','تم'],['OK','حسنًا'],['Terminé','تم'],['Suivi par verset','المتابعة آية بآية'],['Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.','لمتابعة سورة تحفظها آية بآية. يظهر في المتابعة لون خامس: «قيد الحفظ».'],['En cours','قيد الحفظ'],['Jusqu’à quel verset as-tu appris ?','إلى أي آية حفظت؟'],['sur {}','من {}'],['{} · page {}','{} · صفحة {}'],['Tout est appris ? Passer en Nouveau →','حفظتها كلها؟ انتقل إلى «جديد» ←'],['Sourate {} · verset {} sur {}','سورة {} · آية {} من {}'],['{} v. {}','{} آية {}'],['{} v. {}–{}','{} الآيات {}–{}'],['« En cours » se règle verset par verset : touche une page ou une sourate.','«قيد الحفظ» يُضبط آية بآية: المس صفحة أو سورة.'],['« En cours » se règle verset par verset : touche une sourate.','«قيد الحفظ» يُضبط آية بآية: المس سورة.'],['Partager l’appli','مشاركة التطبيق'],['Mode enseignant(e)','وضع المعلّم(ة)'],['Avec le mode enseignant(e), puis-je avoir des classes avec des profils adultes ?','في وضع المعلّم(ة)، هل يمكنني إنشاء أقسام بملفات للكبار وليس للأطفال فقط؟'],['Oui. Les classes fonctionnent avec tous les profils, adultes comme enfants. Quand tu crées un profil adulte (« Ajouter un profil »), tu choisis sa classe, comme pour un profil enfant. Tu peux aussi changer sa classe dans ses Réglages.','نعم. تعمل الأقسام مع جميع الملفات، للكبار وللأطفال. عند إنشاء ملف للكبار («إضافة ملف»)، تختار قسمه كما تفعل مع ملف طفل. ويمكنك أيضًا تغيير قسمه من إعداداته.'],['Comment suivre mes sourates verset par verset ?','كيف أتابع سوري آيةً بآية؟'],['Dans les Réglages de ton profil, active « Suivi par verset ».','في إعدادات ملفك، فعِّل «المتابعة آية بآية».'],['Dans le Suivi, touche la 5ᵉ couleur, « En cours », puis touche la sourate.','في المتابعة، المس اللون الخامس «قيد الحفظ»، ثم المس السورة.'],['Indique jusqu’à quel verset tu as appris, puis touche « OK ».','حدِّد إلى أي آية حفظت، ثم المس «حسنًا».'],['Les versets déjà appris entrent dans ta révision jadida.','تدخل الآيات التي حفظتها في مراجعة جديدة.'],['Pour les enseignants','للمعلّمين والمعلّمات'],['J’enseigne le Coran à plusieurs élèves : comment faire ?','أُعلِّم القرآن لعدد من الطلاب: كيف أفعل؟'],['Tout en bas de l’écran d’accueil, active « Mode enseignant(e) ». Une barre de recherche et des classes apparaissent. Ensuite, crée un profil par élève.','في أسفل الشاشة الرئيسية، فعِّل «وضع المعلّم(ة)». يظهر شريط بحث وأقسام. بعد ذلك، أنشئ ملفًا لكل طالب.'],['Comment ranger mes élèves par classe ?','كيف أرتِّب طلابي حسب القسم؟'],['Touche « + » à côté des classes pour en créer une.','المس «+» بجانب الأقسام لإنشاء قسم.'],['Quand tu ajoutes un élève, choisis sa classe. Pour un élève déjà créé, ouvre ses Réglages et choisis sa classe.','عند إضافة طالب، اختر قسمه. أما لطالب أُنشئ من قبل، فافتح إعداداته واختر قسمه.'],['Touche une classe pour ne voir que ses élèves.','المس قسمًا لتظهر طلابه فقط.'],['Appuie longtemps sur une classe pour la renommer ou la supprimer. Les élèves ne sont pas supprimés.','اضغط مطولًا على قسم لإعادة تسميته أو حذفه. لا يُحذف الطلاب.'],['Combien d’élèves puis-je ajouter ?','كم طالبًا يمكنني إضافة؟'],['Jusqu’à 50 profils et 20 classes.','حتى 50 ملفًا و20 قسمًا.'],['Mes élèves peuvent-ils suivre leur mémorisation eux-mêmes ?','هل يستطيع طلابي متابعة حفظهم بأنفسهم؟'],['Le suivi reste sur l’appareil où il est créé. Un élève qui utilise l’appli sur son propre téléphone a son propre suivi, que tu ne vois pas. Pour les suivre tous, crée leurs profils sur ton appareil.','تبقى المتابعة على الجهاز الذي أُنشئت عليه. الطالب الذي يستخدم التطبيق على هاتفه له متابعته الخاصة التي لا تراها. لمتابعتهم جميعًا، أنشئ ملفاتهم على جهازك.'],['Rechercher un prénom','ابحث عن اسم'],['Toutes','الكل'],['Classe','القسم'],['Classes','الأقسام'],['Nouvelle classe','قسم جديد'],['Modifier la classe','تعديل القسم'],['Donne un nom à ta classe ou à ton groupe.','أعطِ اسمًا لقسمك أو مجموعتك.'],['Nom de la classe','اسم القسم'],['Créer','إنشاء'],['Annuler','إلغاء'],['Supprimer la classe','حذف القسم'],['Aucun profil trouvé.','لم يتم العثور على أي ملف.'],['Écris un nom de classe.','اكتب اسم القسم.'],['Ce nom existe déjà.','هذا الاسم موجود مسبقًا.'],['Aucune','بدون'],['Envoyer le lien à quelqu’un','أرسل الرابط إلى من تحب'],
 ['Signaler une erreur','الإبلاغ عن خطأ'],['Ouvre un petit formulaire','يفتح نموذجًا صغيرًا'],['Lien copié.','تم نسخ الرابط.'],['Impossible de copier le lien.','تعذّر نسخ الرابط.'],
-['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],['Travail pour la prochaine séance','عمل الحصة القادمة'],['Touche une page ou une sourate pour l’ajouter ou la retirer.','المس صفحة أو سورة لإضافتها أو إزالتها.'],['Touche la page ou la sourate que l’élève doit réciter.','المس الصفحة أو السورة التي يجب أن يسمّعها الطالب.'],['Crée d’abord tes élèves dans l’onglet Suivi (un profil par élève).','أنشئ أولًا طلابك في تبويب المتابعة (ملف لكل طالب).'],
+['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],['Suite à apprendre','المتابعة في الحفظ'],['Réviser ce qu’il connaît','مراجعة ما يعرفه'],['Un juzz ou un hizb','جزء أو حزب'],['Réviser :','مراجعة:'],['Retirer','إزالة'],['Rien d’acquis pour l’instant dans le Suivi.','لا شيء محفوظ حتى الآن في المتابعة.'],['Travail pour la prochaine séance','عمل الحصة القادمة'],['Touche une page ou une sourate pour l’ajouter ou la retirer.','المس صفحة أو سورة لإضافتها أو إزالتها.'],['Touche la page ou la sourate que l’élève doit réciter.','المس الصفحة أو السورة التي يجب أن يسمّعها الطالب.'],['Crée d’abord tes élèves dans l’onglet Suivi (un profil par élève).','أنشئ أولًا طلابك في تبويب المتابعة (ملف لكل طالب).'],
 ['Présent','حاضر'],['Absent','غائب'],['{} présents · {} ont récité','{} حاضرون · {} سمّعوا'],['présents · ','حاضرون · '],['Élèves présents','الطلاب الحاضرون'],['Passé','انتهى'],['Sélectionner sourate ou hizb','اختر سورة أو حزبًا'],['Choisir','اختر'],['Aucun élève présent ne connaît cette zone.','لا يوجد حاضر يعرف هذه المنطقة.'],['Ne connaissent pas encore cette zone','لا يعرفون هذه المنطقة بعد'],['Ajouter','إضافة'],
 ['Séance','الحصة'],['Note sur l’élève','ملاحظة عن الطالب'],['Ex. : révise bien, à encourager','مثال: يراجع جيدًا، يحتاج تشجيعًا'],['Dernière séance : {}','آخر حصة: {}'],['Dernière séance :','آخر حصة:'],['Touche une page ou une sourate pour la colorer.','المس صفحة أو سورة لتلوينها.'],['Présent(e)','حاضر(ة)'],['Absent(e)','غائب(ة)'],['A récité','سمّع'],['À réciter : {}','للتسميع: {}'],['À réciter :','للتسميع:'],['Pas de travail en cours','لا يوجد عمل حالي'],['Tous','الكل'],['Groupes','المجموعات'],['Nouveau groupe','مجموعة جديدة'],['Modifier le groupe','تعديل المجموعة'],['Nom du groupe','اسم المجموعة'],['Élèves du groupe','طلاب المجموعة'],['Proposer d’après le Suivi','اقتراح حسب المتابعة'],['Supprimer le groupe','حذف المجموعة'],['Écris un nom de groupe.','اكتب اسم المجموعة.'],['Aucun élève pour l’instant.','لا يوجد طلاب حتى الآن.'],['Aucun élève dans cette sélection.','لا يوجد طلاب في هذا الاختيار.'],['Crée une classe avec « + », puis choisis la classe de chaque élève (dans ses Réglages ou à sa création).','أنشئ قسمًا بالزر «+»، ثم اختر قسم كل طالب (في إعداداته أو عند إنشائه).'],['{} présent(e)s · {} ont récité','{} حاضرون · {} سمّعوا'],['présent(e)s · ','حاضرون · '],['ont récité','سمّعوا'],['Contrôle mouraja’a','مراجعة جماعية'],['Zone','المنطقة'],['Choisir la zone','اختر المنطقة'],['Zone du contrôle','منطقة المراجعة'],['Élèves présents','الطلاب الحاضرون'],['Aucun élève présent.','لا يوجد طلاب حاضرون.'],['Commencer le contrôle','ابدأ المراجعة'],['Contrôle en cours','المراجعة جارية'],['Terminer','إنهاء'],['Déplacer','نقل'],['Échanger','تبديل'],['Passé(e)','انتهى'],['Juzz entiers','أجزاء كاملة'],['Grandes sourates, par hizb','السور الطويلة، حسب الحزب'],['Voir les 30 juzz','عرض الأجزاء الثلاثين'],['Hizb','الحزب'],['hizb {}','الحزب {}'],['Juzz {} · {}','الجزء {} · {}'],['À réciter aujourd’hui','للتسميع اليوم'],['Aucun travail en cours pour cet élève.','لا يوجد عمل حالي لهذا الطالب.'],['Choisir le travail','اختر العمل'],['Tout valider','تأكيد الكل'],['Validé','تم'],['À reprendre','للإعادة'],['Annuler','إلغاء'],['Pour la prochaine séance','للحصة القادمة'],['Rien de prévu pour l’instant.','لا شيء مقرر حاليًا.'],['Changer','تغيير'],['Quantité par séance','الكمية لكل حصة'],['Quantité par séance ({})','الكمية لكل حصة ({})'],['pages','صفحات'],['sourates','سور'],['Moins','أقل'],['Plus','أكثر'],['Ajouter un autre travail','إضافة عمل آخر'],['Changer le travail','تغيير العمل'],['Touche ce que l’élève doit réciter.','المس ما يجب أن يسمّعه الطالب.'],['Plus rien à proposer.','لا شيء آخر للاقتراح.'],['Choisir dans le Suivi','اختر من المتابعة'],['Note','ملاحظة'],['p. {}','ص {}'],['Retour','رجوع'],
 ];
