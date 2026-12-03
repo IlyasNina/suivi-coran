@@ -631,10 +631,10 @@ body.qwhite .credit{color:#767676}
 .stop{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .shead{display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;font-weight:700;font-size:1.05rem;color:var(--ink);padding:0;min-width:0;text-align:start}
 .shead .av.sm{width:40px;height:40px;border-radius:50%}
-.ppill{border:1.5px solid #D9CFB6;background:#F1EBDD;color:#6B6455;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:.88rem;min-height:36px;flex:none}
-.ppill.on{background:#E3F1EC;border-color:var(--accent);color:var(--accent)}
-.btn.rb{background:#F1EBDD;border-color:#D9CFB6;color:var(--ink)}
-.btn.rb.primary{background:#E3F1EC;border-color:var(--accent);color:var(--accent)}
+.ppill{border:1.5px solid var(--n-bg);background:var(--n-bg);color:var(--n-fg);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:.88rem;min-height:36px;flex:none}
+.ppill.on{background:color-mix(in srgb,var(--v-bg) 14%,var(--surface));border-color:var(--v-bg);color:var(--v-ink)}
+.btn.rb{background:var(--n-bg);border-color:var(--n-bg);color:var(--n-fg)}
+.btn.rb.primary{background:color-mix(in srgb,var(--v-bg) 14%,var(--surface));border-color:var(--v-bg);color:var(--v-ink)}
 .srow{margin:0;font-size:.95rem}.mute{color:var(--muted)}
 .rchk,.cchk{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);padding:2px 0;align-self:flex-start;min-height:32px}
 .rchk .bx,.cchk .bx,.mrow.chk .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;background:var(--bg);flex:none}
@@ -648,7 +648,7 @@ body.qwhite .credit{color:#767676}
 .rl{font-weight:700;min-width:0}
 .rbt{display:flex;gap:8px}.rb{padding:6px 14px;min-height:40px;font-size:.92rem}
 .rst{font-weight:700;font-size:.9rem;padding:4px 10px;border-radius:999px;background:var(--soft,#eee)}
-.rst.v{color:var(--accent)}
+.rst.v{color:var(--v-ink)}
 .rate{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .stepper{display:inline-flex;align-items:center;gap:12px}
 .stp{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);font:inherit;font-size:1.2rem;font-weight:700;color:var(--ink)}
@@ -1415,9 +1415,9 @@ function navHTML(){
     <button role="menuitem" class="qpopi" data-act="qmuta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/><path d="M5.5 9h2.5M5.5 12h2.5M16 9h2.5M16 12h2.5"/></svg><span class="t"><b>Mutashabihat</b><small>Les versets qui se ressemblent</small></span></button></div>`:'';
   return pop+`<div class="in" role="tablist">
     ${t('suivi','Suivi','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10"/></svg>')}
-    ${t('plan',state.teacher?'Séance':"Mouraja’a",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>')}
+    ${t('plan',"Mouraja’a",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>')}
     ${t('quran','Coran','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-8-1.5v13c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5v-13C17 4 14 4.4 12 6z"/><path d="M12 6v13"/></svg>')}
-    ${t('test','Test','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5V19.5"/><path d="M12 5.5a2.7 2.7 0 0 0-5.2-.9 3 3 0 0 0-2.3 3.9 3.2 3.2 0 0 0-.6 4.5 3.1 3.1 0 0 0 1.5 4.2A3 3 0 0 0 12 17.8"/><path d="M12 5.5a2.7 2.7 0 0 1 5.2-.9 3 3 0 0 1 2.3 3.9 3.2 3.2 0 0 1 .6 4.5 3.1 3.1 0 0 1-1.5 4.2A3 3 0 0 1 12 17.8"/><path d="M8 10.2a2.6 2.6 0 0 0 2.4 1.4M16 10.2a2.6 2.6 0 0 1-2.4 1.4M7.4 15a2.5 2.5 0 0 1 2.2-2M16.6 15a2.5 2.5 0 0 0-2.2-2"/></svg>')}
+    ${state.teacher?t('seance','Séance','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><path d="M16 6.2a3 3 0 0 1 0 5.6M18 14.3c1.7.6 2.8 2.3 3 4.7"/></svg>'):t('test','Test','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5V19.5"/><path d="M12 5.5a2.7 2.7 0 0 0-5.2-.9 3 3 0 0 0-2.3 3.9 3.2 3.2 0 0 0-.6 4.5 3.1 3.1 0 0 0 1.5 4.2A3 3 0 0 0 12 17.8"/><path d="M12 5.5a2.7 2.7 0 0 1 5.2-.9 3 3 0 0 1 2.3 3.9 3.2 3.2 0 0 1 .6 4.5 3.1 3.1 0 0 1-1.5 4.2A3 3 0 0 1 12 17.8"/><path d="M8 10.2a2.6 2.6 0 0 0 2.4 1.4M16 10.2a2.6 2.6 0 0 1-2.4 1.4M7.4 15a2.5 2.5 0 0 1 2.2-2M16.6 15a2.5 2.5 0 0 0-2.2-2"/></svg>')}
   </div>`;
 }
 
@@ -1740,12 +1740,12 @@ function loopHTML(){
   return h;
 }
 function profileHTML(){
-  const body=tab==='suivi'?suiviHTML():tab==='plan'?(tmS()?recitHTML():planHTML()):tab==='loop'?loopHTML():reglagesHTML();
+  const body=tab==='suivi'?suiviHTML():tab==='plan'?(main==='seance'&&tmS()?recitHTML():planHTML()):tab==='loop'?loopHTML():reglagesHTML();
   const gear=tab==='reglages'?'':`<button class="gear" data-act="tab" data-tab="reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>`;
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.1';
+const APP_VERSION='1.13.2';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1774,7 +1774,7 @@ function render(){
   if(tAud&&(main!=='test'||TS.step!=='ask'||tAudFor!==TS.id)) tAudStop();
   if(LP.on&&!(main==='quran'&&qv==='listen')) lStop();
   if(screen==='profile'&&!state.profiles[pk]) screen='home';
-  if(main!=='suivi'&&main!=='plan') helpOpen=false;
+  if(main!=='suivi'&&main!=='plan'&&main!=='seance') helpOpen=false;
   const y=window.scrollY;
   if(typeof qSelClear==='function') qSelClear(true);
   if(settleBlue()) save();
@@ -1786,7 +1786,7 @@ function render(){
   if(main==='muta'){ app.hidden=true; mutaHost.hidden=false; ensureMuta(); }
   else if(main==='quran'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=quranHTML(); afterQuran(); }
   else if(main==='test'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=testHTML(); }
-  else { mutaHost.hidden=true; app.hidden=false; app.innerHTML=helpOpen?helpHTML():(screen==='home'?((main==='plan'&&state.teacher)?seanceHTML():homeHTML()):profileHTML())+creditHTML(); }
+  else { mutaHost.hidden=true; app.hidden=false; app.innerHTML=helpOpen?helpHTML():(screen==='home'?((main==='seance'&&state.teacher)?seanceHTML():homeHTML()):profileHTML())+creditHTML(); }
   navEl.innerHTML=navHTML();
   window.scrollTo(0,y);
 }
@@ -1973,13 +1973,13 @@ const handlers={
   qsur(el){ go(()=>{ qp=pageOfAyah(sFirst[+el.dataset.n-1]); qPos={p:qp,t:Date.now()}; saveReadNow(); qv='read'; }); },
   qstep(el){ qTurn(+el.dataset.d); },
   qgoto(){ const i=document.getElementById('qpg'); const v=parseInt(i&&i.value,10); if(v>=1&&v<=604) go(()=>{ qv='read'; qp=v; qPos={p:qp,t:Date.now()}; saveReadNow(); }); },
-  open(el){ go(()=>{ pk=el.dataset.pk; screen='profile'; tab=(main==='plan')?'plan':'suivi'; history=[]; resetUI(); selDay=todayWd(); openAcc=new Set(state.profiles[pk].extra.length?[]:['juz30']); }); },
+  open(el){ go(()=>{ pk=el.dataset.pk; screen='profile'; tab=(main==='plan'||main==='seance')?'plan':'suivi'; history=[]; resetUI(); selDay=todayWd(); openAcc=new Set(state.profiles[pk].extra.length?[]:['juz30']); }); },
   acc(el){ const k=el.dataset.k; if(openAcc.has(k)) openAcc.delete(k); else openAcc.add(k); render(); },
   help(){ helpOpen=true; render(); window.scrollTo(0,0); },
   vplay(el){ vclose(); const d=document.createElement('div'); d.className='vplayer'; d.id='vplayer'; d.innerHTML='<button class="vclose" data-act="vclose" aria-label="Fermer">×</button><video controls autoplay playsinline></video>'; const v=d.querySelector('video'); v.poster=el.dataset.poster; v.src=el.dataset.src; document.body.appendChild(d); const p=v.play(); if(p&&p.catch) p.catch(()=>{}); },
   vclose(){ vclose(); },
   back(){ if(helpOpen){ helpOpen=false; render(); window.scrollTo(0,0); return; } hidePicker(); hideCreator(); go(()=>{ if(tab==='reglages'&&screen==='profile'){ tab='suivi'; resetUI(); return; } if(tab==='loop'&&screen==='profile'){ tab='plan'; resetUI(); return; } screen='home'; history=[]; resetUI(); }); },
-  tab(el){ go(()=>{ const t=el.dataset.tab; helpOpen=false; resetUI(); if(t==='quran'){ qPop=!qPop; return; } qPop=false; if(t==='test'){ main='test'; return; } if(t==='plan'){ main='plan'; tab='plan'; } else if(t==='reglages'){ main='suivi'; tab='reglages'; } else { main='suivi'; tab='suivi'; } }); },
+  tab(el){ go(()=>{ const t=el.dataset.tab; helpOpen=false; resetUI(); if(t==='quran'){ qPop=!qPop; return; } qPop=false; if(t==='test'){ main='test'; return; } if(t==='seance'){ main='seance'; tab='plan'; screen='home'; return; } if(t==='plan'){ main='plan'; tab='plan'; } else if(t==='reglages'){ main='suivi'; tab='reglages'; } else { main='suivi'; tab='suivi'; } }); },
   brush(el){ brush=el.dataset.st; render(); },
   loop(){ go(()=>{ tab='loop'; resetUI(); }); },
   info(el){ const p=document.getElementById(el.dataset.t); if(!p) return; p.hidden=!p.hidden; el.setAttribute('aria-expanded',String(!p.hidden)); },
