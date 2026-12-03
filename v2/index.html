@@ -753,7 +753,7 @@ const SYCHK='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 
 const SYCUR='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:currentColor;stroke-width:2.4"><circle cx="12" cy="12" r="8" fill="none"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg>';
 const ST={v:{label:'Acquis',sym:SYCHK},o:{label:'Fragile',sym:SYCRS},b:{label:'Nouveau',sym:SYNEW},e:{label:'En cours',sym:SYCUR},n:{label:'Pas appris',sym:'–'}};
 function tmS(P){ P=P||state.profiles[pk]; return !!(state.teacher&&P); }
-function tmPlain(P){ P=P||state.profiles[pk]; return tmS(P)&&!P.vopt&&!state.tverse; }
+function tmPlain(P){ return false; }   /* mode enseignant : « En cours » toujours verset par verset */
 function showE(P){ return !!P&&(tmS(P)||!!P.vopt||Object.keys(P.marks).some(k=>P.marks[k]==='e')); }
 function brushOrder(P){ if(tmS(P)) return ['v','e','n']; return showE(P)?['v','o','b','e','n']:['v','o','b','n']; }
 const LOOP_START='2024-01-01';   // un lundi : repère fixe des boucles
@@ -1408,7 +1408,6 @@ function homeHTML(){
     <div class="brand"><img class="brandlogo" src="${BRAND_ICON}" width="104" height="104" alt="Logo">${BRAND_NAME}${none?'<p class="lead">Crée un profil pour suivre ta mémorisation et ta révision, et celles de tes enfants.</p>':''}</div>
     ${teacherTop()}<div class="profiles"><div id="hlist" class="hlist">${cards}</div>${adds}</div>
     <div class="teachrow"><span>Mode enseignant(e)</span><button class="swt" role="switch" aria-checked="${state.teacher?'true':'false'}" aria-label="Mode enseignant(e)" data-act="teacher"><i></i></button></div>
-    ${state.teacher?`<div class="teachrow"><span>Suivi par verset</span><button class="swt" role="switch" aria-checked="${state.tverse?'true':'false'}" aria-label="Suivi par verset" data-act="tverse"><i></i></button></div>`:''}
     ${noticesHTML()}
   </div>`;
 }
@@ -1752,7 +1751,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.7';
+const APP_VERSION='1.13.8';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
