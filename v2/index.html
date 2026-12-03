@@ -752,7 +752,8 @@ function avImg(k,cls){ return AVATARS[k]?'<img class="'+(cls||'av')+'" src="'+AV
 const SYCHK='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>', SYCRS='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', SYNEW='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 5 3.8 8 9 9-5.2 1-8.2 4-9 9-.8-5-3.8-8-9-9 5.2-1 8.2-4 9-9z"/></svg>';
 const SYCUR='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:currentColor;stroke-width:2.4"><circle cx="12" cy="12" r="8" fill="none"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg>';
 const ST={v:{label:'Acquis',sym:SYCHK},o:{label:'Fragile',sym:SYCRS},b:{label:'Nouveau',sym:SYNEW},e:{label:'En cours',sym:SYCUR},n:{label:'Pas appris',sym:'–'}};
-function tmS(P){ P=P||state.profiles[pk]; return !!(state.teacher&&P&&P.cls); }
+function tmS(P){ P=P||state.profiles[pk]; return !!(state.teacher&&P); }
+function tmPlain(P){ P=P||state.profiles[pk]; return tmS(P)&&!P.vopt; }
 function showE(P){ return !!P&&(tmS(P)||!!P.vopt||Object.keys(P.marks).some(k=>P.marks[k]==='e')); }
 function brushOrder(P){ if(tmS(P)) return ['v','e','n']; return showE(P)?['v','o','b','e','n']:['v','o','b','n']; }
 const LOOP_START='2024-01-01';   // un lundi : repère fixe des boucles
@@ -784,7 +785,7 @@ function itemsFor(pk){
 function vRange(it,P){ const r=itemRange(it), x=r[0]-suraStart(it.sn)+1, len=r[1]-r[0]+1, c=Math.max(1,Math.min((P&&P.cur&&P.cur[it.id])||1,len)); return {x:x,len:len,c:c,last:x+c-1}; }
 function itemLabel(it){
   const P=state.profiles[pk], nm=it.kind==='b'?SUR[it.sn-1].fr:it.fr;
-  if(P&&P.marks&&P.marks[it.id]==='e'&&!tmS(P)){ const v=vRange(it,P); return nm+' v. '+v.x+(v.last>v.x?'–'+v.last:''); }
+  if(P&&P.marks&&P.marks[it.id]==='e'&&!tmPlain(P)){ const v=vRange(it,P); return nm+' v. '+v.x+(v.last>v.x?'–'+v.last:''); }
   return it.kind==='b' ? nm+' p. '+it.p : it.fr;
 }
 
@@ -822,6 +823,7 @@ function sanitize(o){
     if(typeof p.cls==='string'&&s.classes.some(c=>c.id===p.cls)) q.cls=p.cls;
     if(typeof p.note==='string'&&p.note.trim()) q.note=p.note.slice(0,600);
     if(/^\d{4}-\d{2}-\d{2}$/.test(String(p.ls||''))) q.ls=p.ls;
+    if(p.tmo&&typeof p.tmo==='object'){ const t={}; Object.keys(p.tmo).forEach(k=>{ if(valid.has(k)&&(p.tmo[k]==='o'||p.tmo[k]==='b')) t[k]=p.tmo[k]; }); if(Object.keys(t).length) q.tmo=t; }
     if(Math.round(+p.cnt)>=1&&Math.round(+p.cnt)<=10) q.cnt=Math.round(+p.cnt);
     if(Array.isArray(p.grp)){ const g=p.grp.filter((x,i,a)=>s.groups.some(y=>y.id===x)&&a.indexOf(x)===i); if(g.length) q.grp=g; }
     if(p.cur&&typeof p.cur==='object'){ for(const k of Object.keys(p.cur)){ const c=Math.round(+p.cur[k]); if(valid.has(k)&&c>=1&&c<=286) q.cur[k]=c; } }
@@ -1458,7 +1460,7 @@ function rowItem(it,marks,withRemove,compact){
   const rem=withRemove?removeControl(it.n):'';
   return `<li class="rowwrap"><button class="row${compact?' fat':''}" data-act="paint" data-id="${it.id}" aria-label="${esc(it.fr)}, ${ST[st].label}">
       <span class="sw st-${st}" aria-hidden="true">${ST[st].sym}</span>
-      <span class="tx"><b>${esc(it.fr)}</b>${st==='e'&&!tmS()?(()=>{ const v=vRange(it,state.profiles[pk]); return `<span>Sourate ${it.n} · verset ${v.last} sur ${v.x+v.len-1}</span><span class="vbar" aria-hidden="true"><i style="width:${Math.round(v.c/v.len*100)}%"></i></span>`; })():`<span>Sourate ${it.n} · page ${it.p}</span>`}</span>
+      <span class="tx"><b>${esc(it.fr)}</b>${st==='e'&&!tmPlain()?(()=>{ const v=vRange(it,state.profiles[pk]); return `<span>Sourate ${it.n} · verset ${v.last} sur ${v.x+v.len-1}</span><span class="vbar" aria-hidden="true"><i style="width:${Math.round(v.c/v.len*100)}%"></i></span>`; })():`<span>Sourate ${it.n} · page ${it.p}</span>`}</span>
       ${compact?'':`<span class="ar" lang="ar">${it.ar}</span>`}</button>${rem?`<span class="remline">${rem}</span>`:''}</li>`;
 }
 function juzRemove(j){
@@ -1748,7 +1750,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.5';
+const APP_VERSION='1.13.6';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2026,7 +2028,7 @@ const handlers={
     save(); render();
   },
   paint(el){ flash=''; const id=el.dataset.id, P=state.profiles[pk];
-    if(brush==='e'&&!tmS(P)){ if(P.marks[id]!=='e') paint([id]); vsId=id; render(); vsShow(); return; }
+    if(brush==='e'&&!tmPlain(P)){ if(P.marks[id]!=='e') paint([id]); vsId=id; render(); vsShow(); return; }
     paint([id]); render(); },
   vsminus(){ vsStep(-1); }, vsplus(){ vsStep(1); },
   vsok(el){ const i=document.getElementById('vsin'); if(i&&/^\d+$/.test(i.value.trim())) vsSet(+i.value); if(!el||el.classList.contains('go')) return; el.classList.add('go'); setTimeout(()=>{ vsHide(); render(); },560); },
@@ -2041,7 +2043,7 @@ const handlers={
     save(); render();
   },
   range(el){
-    if(brush==='e'&&!tmS()){ flash='« En cours » se règle verset par verset : touche une page ou une sourate.'; render(); return; }
+    if(brush==='e'&&!tmPlain()){ flash='« En cours » se règle verset par verset : touche une page ou une sourate.'; render(); return; }
     const n=+el.dataset.n, s=SUR[n-1], lo0=s.p, hi0=lastPage(n);
     const f=document.getElementById('rf'+n).value, t=document.getElementById('rt'+n).value;
     rng[n]={f:f,t:t}; openRange=n;
@@ -2053,7 +2055,7 @@ const handlers={
     flash=cnt?('Pages '+lo+' à '+hi+' : '+ST[brush].label.toLowerCase()+(brush==='o'?'s':'')+'.'):'Ces pages avaient déjà cette couleur.';
     render();
   },
-  alljuz(el){ const j=JUZ.find(x=>x.id===el.dataset.j); if(!j) return; flash=''; if(brush==='e'&&!tmS()){ flash='« En cours » se règle verset par verset : touche une sourate.'; render(); return; } paint(itemsFor(pk).filter(i=>i.kind==='s'&&i.n>=j.from&&i.n<=j.to).map(i=>i.id)); render(); },
+  alljuz(el){ const j=JUZ.find(x=>x.id===el.dataset.j); if(!j) return; flash=''; if(brush==='e'&&!tmPlain()){ flash='« En cours » se règle verset par verset : touche une sourate.'; render(); return; } paint(itemsFor(pk).filter(i=>i.kind==='s'&&i.n>=j.from&&i.n<=j.to).map(i=>i.id)); render(); },
   day(el){ selDay=+el.dataset.d; render(); if(el.classList.contains('ov')) window.scrollTo(0,0); },
   done(el){ toggleDone(el.dataset.sec); render(); },
   freq(el){
@@ -2118,7 +2120,7 @@ const handlers={
   teacher(el){
     const on=!state.teacher; if(el) el.setAttribute('aria-checked',String(on));
     const fb=document.documentElement.scrollHeight-window.scrollY;
-    setTimeout(()=>{ if(on) state.teacher=1; else { delete state.teacher; hq=''; hcls=''; ctl.on=false; } save(); render(); window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-fb)); },230);
+    setTimeout(()=>{ if(on) state.teacher=1; else { delete state.teacher; hq=''; hcls=''; ctl.on=false; state.order.forEach(k=>{ const P=state.profiles[k]; if(P.tmo){ Object.keys(P.tmo).forEach(id=>{ if(P.marks[id]==='v') P.marks[id]=P.tmo[id]; }); delete P.tmo; } }); } save(); render(); window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-fb)); },230);
   },
   clsfilter(el){ hcls=el.dataset.c; if(clsLP) return; render(); },
   newcls(){ clsSheet(''); },
@@ -2461,7 +2463,7 @@ Object.assign(handlers,{
 /* ---------- Mode enseignant : séance, récitation, contrôle mouraja'a ---------- */
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function seance(){ const t=todayStr(); if(!state.seance||state.seance.d!==t) state.seance={d:t,abs:{},rec:{},q:{},r:{},ad:{}}; return state.seance; }
-function tmFix(P){ let ch=0; Object.keys(P.marks).forEach(k=>{ if(P.marks[k]==='o'||P.marks[k]==='b'){ P.marks[k]='v'; ch=1; } }); if(P.fresh&&Object.keys(P.fresh).length){ P.fresh={}; ch=1; } return ch; }
+function tmFix(P){ let ch=0; Object.keys(P.marks).forEach(k=>{ if(P.marks[k]==='o'||P.marks[k]==='b'){ P.tmo=P.tmo||{}; P.tmo[k]=P.marks[k]; P.marks[k]='v'; ch=1; } }); if(P.fresh&&Object.keys(P.fresh).length){ P.fresh={}; ch=1; } return ch; }
 function dateFr(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!m) return ''; const M=LANG==='ar'?['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']:['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.']; return (+m[3])+' '+M[+m[2]-1]; }
 function noteCard(P){
   return `<section class="card tnote"><h4>Note sur l’élève</h4>
@@ -2500,7 +2502,7 @@ function recUndo(k,id){
 let chgFor=null;
 function sList(){
   if(hcls&&!state.classes.some(c=>c.id===hcls)) hcls='';
-  return state.order.filter(k=>{ const P=state.profiles[k]; return P.cls&&(!hcls||P.cls===hcls); });
+  return state.order.filter(k=>{ const P=state.profiles[k]; return !hcls||P.cls===hcls; });
 }
 function scardHTML(k){
   const P=state.profiles[k], S=seance(), abs=!!S.abs[k], q=todayQ(k).map(id=>itemsFor(k).find(i=>i.id===id)).filter(Boolean);
@@ -2513,8 +2515,8 @@ function scardHTML(k){
 function seanceHTML(){
   if(ctl.on) return controlHTML();
   const S=seance(), list=sList(), pres=list.filter(k=>!S.abs[k]), rec=pres.filter(k=>S.rec[k]).length;
-  const none=!state.order.some(k=>state.profiles[k].cls);
-  const hint=none?'<p class="note hnone">Crée une classe avec « + », puis choisis la classe de chaque élève (dans ses Réglages ou à sa création).</p>':(!list.length?'<p class="note hnone">Aucun élève dans cette sélection.</p>':'');
+  const none=!state.order.length;
+  const hint=none?'<p class="note hnone">Crée d’abord tes élèves dans l’onglet Suivi (un profil par élève).</p>':(!list.length?'<p class="note hnone">Aucun élève dans cette sélection.</p>':'');
   return `<div class="home sean"><header class="top"><h2>Séance</h2><button class="helpbtn" data-act="help">${HELPIC}Aide</button></header>
     <div id="hchips" class="schips">${chipsHTML()}</div>
     ${list.length?`<p class="ssum"><b>${pres.length}</b> présents · <b>${rec}</b> ont récité</p>`:''}${hint}
@@ -3819,7 +3821,7 @@ const G=[
 ['Suivi mouraja’a','متابعة المراجعة'],['Sauvegarde Suivi mouraja’a','نسخة احتياطية لمتابعة المراجعة'],
 ['Partager et signaler','مشاركة وإبلاغ'],['Terminé','تم'],['OK','حسنًا'],['Terminé','تم'],['Suivi par verset','المتابعة آية بآية'],['Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.','لمتابعة سورة تحفظها آية بآية. يظهر في المتابعة لون خامس: «قيد الحفظ».'],['En cours','قيد الحفظ'],['Jusqu’à quel verset as-tu appris ?','إلى أي آية حفظت؟'],['sur {}','من {}'],['{} · page {}','{} · صفحة {}'],['Tout est appris ? Passer en Nouveau →','حفظتها كلها؟ انتقل إلى «جديد» ←'],['Sourate {} · verset {} sur {}','سورة {} · آية {} من {}'],['{} v. {}','{} آية {}'],['{} v. {}–{}','{} الآيات {}–{}'],['« En cours » se règle verset par verset : touche une page ou une sourate.','«قيد الحفظ» يُضبط آية بآية: المس صفحة أو سورة.'],['« En cours » se règle verset par verset : touche une sourate.','«قيد الحفظ» يُضبط آية بآية: المس سورة.'],['Partager l’appli','مشاركة التطبيق'],['Mode enseignant(e)','وضع المعلّم(ة)'],['Avec le mode enseignant(e), puis-je avoir des classes avec des profils adultes ?','في وضع المعلّم(ة)، هل يمكنني إنشاء أقسام بملفات للكبار وليس للأطفال فقط؟'],['Oui. Les classes fonctionnent avec tous les profils, adultes comme enfants. Quand tu crées un profil adulte (« Ajouter un profil »), tu choisis sa classe, comme pour un profil enfant. Tu peux aussi changer sa classe dans ses Réglages.','نعم. تعمل الأقسام مع جميع الملفات، للكبار وللأطفال. عند إنشاء ملف للكبار («إضافة ملف»)، تختار قسمه كما تفعل مع ملف طفل. ويمكنك أيضًا تغيير قسمه من إعداداته.'],['Comment suivre mes sourates verset par verset ?','كيف أتابع سوري آيةً بآية؟'],['Dans les Réglages de ton profil, active « Suivi par verset ».','في إعدادات ملفك، فعِّل «المتابعة آية بآية».'],['Dans le Suivi, touche la 5ᵉ couleur, « En cours », puis touche la sourate.','في المتابعة، المس اللون الخامس «قيد الحفظ»، ثم المس السورة.'],['Indique jusqu’à quel verset tu as appris, puis touche « OK ».','حدِّد إلى أي آية حفظت، ثم المس «حسنًا».'],['Les versets déjà appris entrent dans ta révision jadida.','تدخل الآيات التي حفظتها في مراجعة جديدة.'],['Pour les enseignants','للمعلّمين والمعلّمات'],['J’enseigne le Coran à plusieurs élèves : comment faire ?','أُعلِّم القرآن لعدد من الطلاب: كيف أفعل؟'],['Tout en bas de l’écran d’accueil, active « Mode enseignant(e) ». Une barre de recherche et des classes apparaissent. Ensuite, crée un profil par élève.','في أسفل الشاشة الرئيسية، فعِّل «وضع المعلّم(ة)». يظهر شريط بحث وأقسام. بعد ذلك، أنشئ ملفًا لكل طالب.'],['Comment ranger mes élèves par classe ?','كيف أرتِّب طلابي حسب القسم؟'],['Touche « + » à côté des classes pour en créer une.','المس «+» بجانب الأقسام لإنشاء قسم.'],['Quand tu ajoutes un élève, choisis sa classe. Pour un élève déjà créé, ouvre ses Réglages et choisis sa classe.','عند إضافة طالب، اختر قسمه. أما لطالب أُنشئ من قبل، فافتح إعداداته واختر قسمه.'],['Touche une classe pour ne voir que ses élèves.','المس قسمًا لتظهر طلابه فقط.'],['Appuie longtemps sur une classe pour la renommer ou la supprimer. Les élèves ne sont pas supprimés.','اضغط مطولًا على قسم لإعادة تسميته أو حذفه. لا يُحذف الطلاب.'],['Combien d’élèves puis-je ajouter ?','كم طالبًا يمكنني إضافة؟'],['Jusqu’à 50 profils et 20 classes.','حتى 50 ملفًا و20 قسمًا.'],['Mes élèves peuvent-ils suivre leur mémorisation eux-mêmes ?','هل يستطيع طلابي متابعة حفظهم بأنفسهم؟'],['Le suivi reste sur l’appareil où il est créé. Un élève qui utilise l’appli sur son propre téléphone a son propre suivi, que tu ne vois pas. Pour les suivre tous, crée leurs profils sur ton appareil.','تبقى المتابعة على الجهاز الذي أُنشئت عليه. الطالب الذي يستخدم التطبيق على هاتفه له متابعته الخاصة التي لا تراها. لمتابعتهم جميعًا، أنشئ ملفاتهم على جهازك.'],['Rechercher un prénom','ابحث عن اسم'],['Toutes','الكل'],['Classe','القسم'],['Classes','الأقسام'],['Nouvelle classe','قسم جديد'],['Modifier la classe','تعديل القسم'],['Donne un nom à ta classe ou à ton groupe.','أعطِ اسمًا لقسمك أو مجموعتك.'],['Nom de la classe','اسم القسم'],['Créer','إنشاء'],['Annuler','إلغاء'],['Supprimer la classe','حذف القسم'],['Aucun profil trouvé.','لم يتم العثور على أي ملف.'],['Écris un nom de classe.','اكتب اسم القسم.'],['Ce nom existe déjà.','هذا الاسم موجود مسبقًا.'],['Aucune','بدون'],['Envoyer le lien à quelqu’un','أرسل الرابط إلى من تحب'],
 ['Signaler une erreur','الإبلاغ عن خطأ'],['Ouvre un petit formulaire','يفتح نموذجًا صغيرًا'],['Lien copié.','تم نسخ الرابط.'],['Impossible de copier le lien.','تعذّر نسخ الرابط.'],
-['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],
+['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],['Crée d’abord tes élèves dans l’onglet Suivi (un profil par élève).','أنشئ أولًا طلابك في تبويب المتابعة (ملف لكل طالب).'],
 ['Présent','حاضر'],['Absent','غائب'],['{} présents · {} ont récité','{} حاضرون · {} سمّعوا'],['présents · ','حاضرون · '],['Élèves présents','الطلاب الحاضرون'],['Passé','انتهى'],['Sélectionner sourate ou hizb','اختر سورة أو حزبًا'],['Choisir','اختر'],['Aucun élève présent ne connaît cette zone.','لا يوجد حاضر يعرف هذه المنطقة.'],['Ne connaissent pas encore cette zone','لا يعرفون هذه المنطقة بعد'],['Ajouter','إضافة'],
 ['Séance','الحصة'],['Note sur l’élève','ملاحظة عن الطالب'],['Ex. : révise bien, à encourager','مثال: يراجع جيدًا، يحتاج تشجيعًا'],['Dernière séance : {}','آخر حصة: {}'],['Dernière séance :','آخر حصة:'],['Touche une page ou une sourate pour la colorer.','المس صفحة أو سورة لتلوينها.'],['Présent(e)','حاضر(ة)'],['Absent(e)','غائب(ة)'],['A récité','سمّع'],['À réciter : {}','للتسميع: {}'],['À réciter :','للتسميع:'],['Pas de travail en cours','لا يوجد عمل حالي'],['Tous','الكل'],['Groupes','المجموعات'],['Nouveau groupe','مجموعة جديدة'],['Modifier le groupe','تعديل المجموعة'],['Nom du groupe','اسم المجموعة'],['Élèves du groupe','طلاب المجموعة'],['Proposer d’après le Suivi','اقتراح حسب المتابعة'],['Supprimer le groupe','حذف المجموعة'],['Écris un nom de groupe.','اكتب اسم المجموعة.'],['Aucun élève pour l’instant.','لا يوجد طلاب حتى الآن.'],['Aucun élève dans cette sélection.','لا يوجد طلاب في هذا الاختيار.'],['Crée une classe avec « + », puis choisis la classe de chaque élève (dans ses Réglages ou à sa création).','أنشئ قسمًا بالزر «+»، ثم اختر قسم كل طالب (في إعداداته أو عند إنشائه).'],['{} présent(e)s · {} ont récité','{} حاضرون · {} سمّعوا'],['présent(e)s · ','حاضرون · '],['ont récité','سمّعوا'],['Contrôle mouraja’a','مراجعة جماعية'],['Zone','المنطقة'],['Choisir la zone','اختر المنطقة'],['Zone du contrôle','منطقة المراجعة'],['Élèves présents','الطلاب الحاضرون'],['Aucun élève présent.','لا يوجد طلاب حاضرون.'],['Commencer le contrôle','ابدأ المراجعة'],['Contrôle en cours','المراجعة جارية'],['Terminer','إنهاء'],['Déplacer','نقل'],['Échanger','تبديل'],['Passé(e)','انتهى'],['Juzz entiers','أجزاء كاملة'],['Grandes sourates, par hizb','السور الطويلة، حسب الحزب'],['Voir les 30 juzz','عرض الأجزاء الثلاثين'],['Hizb','الحزب'],['hizb {}','الحزب {}'],['Juzz {} · {}','الجزء {} · {}'],['À réciter aujourd’hui','للتسميع اليوم'],['Aucun travail en cours pour cet élève.','لا يوجد عمل حالي لهذا الطالب.'],['Choisir le travail','اختر العمل'],['Tout valider','تأكيد الكل'],['Validé','تم'],['À reprendre','للإعادة'],['Annuler','إلغاء'],['Pour la prochaine séance','للحصة القادمة'],['Rien de prévu pour l’instant.','لا شيء مقرر حاليًا.'],['Changer','تغيير'],['Quantité par séance','الكمية لكل حصة'],['Quantité par séance ({})','الكمية لكل حصة ({})'],['pages','صفحات'],['sourates','سور'],['Moins','أقل'],['Plus','أكثر'],['Ajouter un autre travail','إضافة عمل آخر'],['Changer le travail','تغيير العمل'],['Touche ce que l’élève doit réciter.','المس ما يجب أن يسمّعه الطالب.'],['Plus rien à proposer.','لا شيء آخر للاقتراح.'],['Choisir dans le Suivi','اختر من المتابعة'],['Note','ملاحظة'],['p. {}','ص {}'],['Retour','رجوع'],
 ];
