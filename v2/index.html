@@ -1774,7 +1774,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.14.0';
+const APP_VERSION='1.14.2';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2702,7 +2702,14 @@ function knows(k,z){
 function ctlPeople(){ const S=seance(); return sList().filter(k=>!S.abs[k]); }
 function ctlIn(){ return ctlPeople().filter(k=>knows(k,ctl.zone)||ctl.inc[k]); }
 function ctlSync(){ const ppl=ctlIn(); ctl.order=ctl.order.filter(k=>ppl.indexOf(k)>=0).concat(ppl.filter(k=>ctl.order.indexOf(k)<0)); }
-function ctlParts(){ const N=ctl.order.length; if(!ctl.zone||!N) return null; const u=zoneUnits(ctl.zone,N); if(!u.length) return null; return splitParts(u,N); }
+function ctlParts(){ const N=ctl.order.length; if(!ctl.zone||!N) return null; const u=zoneUnits(ctl.zone,N); if(!u.length) return null;
+  const known=ctl.order.map(k=>{ if(ctl.inc[k]&&!knows(k,ctl.zone)) return ()=>true; const P=state.profiles[k], rs=itemsFor(k).filter(it=>P.marks[it.id]==='v').map(itemRange); return x=>rs.some(r=>r[0]<=x.b&&r[1]>=x.a); });
+  const use=u.filter(x=>known.some(f=>f(x))), W=use.reduce((t,x)=>t+x.w,0), tg=Math.max(1,W/N), load=ctl.order.map(()=>0), out=ctl.order.map(()=>[]); let prev=-1;
+  use.forEach(x=>{ let pick=-1; if(prev>=0&&known[prev](x)&&load[prev]+x.w/2<=tg) pick=prev; else ctl.order.forEach((_,i)=>{ if(known[i](x)&&(pick<0||load[i]<load[pick])) pick=i; });
+    out[pick].push(x); load[pick]+=x.w; prev=pick; });
+  out.forEach((o,i)=>{ if(o.length) return; let best=null; use.forEach(x=>{ if(!known[i](x)) return; const ow=out.findIndex(q=>q.indexOf(x)>=0); if(ow>=0&&out[ow].length>1&&(!best||load[ow]>load[best.ow])) best={x:x,ow:ow}; });
+    if(best){ out[best.ow].splice(out[best.ow].indexOf(best.x),1); load[best.ow]-=best.x.w; o.push(best.x); load[i]+=best.x.w; } });
+  return out; }
 function zoneText(z){
   if(!z) return '<span class="mute">Choisir</span>';
   if(z.t==='j') return `<span>Juzz ${z.j} · ${esc(LANG==='ar'?JNA[z.j]:JN[z.j])}</span>`;
@@ -2711,7 +2718,8 @@ function zoneText(z){
 function clistHTML(go){
   const parts=ctlParts(), last=ctl.order.length-1;
   return ctl.order.map((k,i)=>{
-    const p=parts&&parts[i]&&parts[i].length?rngHTML(parts[i][0].a,parts[i][parts[i].length-1].b):'<span class="mute">—</span>';
+    const runs=[]; ((parts&&parts[i])||[]).forEach(x=>{ const l=runs[runs.length-1]; if(l&&x.a===l.b+1) l.b=x.b; else runs.push({a:x.a,b:x.b}); });
+    const p=runs.length?runs.map(r=>rngHTML(r.a,r.b)).join(' · '):'<span class="mute">—</span>';
     const done=!!ctl.passed[k];
     return `<li class="crow${done?' passed':''}${(!go&&cdrag&&cdrag.k===k)?' drag':''}" data-pk="${k}"><span class="cn">${i+1}</span>
       <span class="cm"><b>${pname(k)}</b><span class="cp">${p}</span></span>
