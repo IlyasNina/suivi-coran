@@ -641,6 +641,16 @@ body.qwhite .credit{color:#767676}
 .btn.rb{background:#FDEBD2;border-color:#E39A3B;color:#8A4B0A}
 .btn.rb.primary{background:#E3F4E4;border-color:#4C9A57;color:#1F5E2A}
 .rst.v{background:#4C9A57;color:#fff}.rst.r{background:#E39A3B;color:#fff}
+.card.rc{padding:0;gap:0;overflow:hidden}
+.rc .hd{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:.95rem}
+.rc .hd.g{background:#E3F4E4;color:#1F5E2A}.rc .hd.n{background:#F3EFE2;color:#5B594D}
+.rc .hd em{margin-inline-start:auto;font-style:normal;font-weight:600;font-size:.78rem;opacity:.8}
+.rc .rlist{gap:0}.rc .rrow{padding:12px 14px;border-top:1px solid var(--line);flex-wrap:nowrap}.rc .rlist .rrow:first-child{border-top:0}
+.rc .nm{flex:1;min-width:0}.rc .nm b{display:block;font-size:1.05rem;line-height:1.25}.rc .nm small{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
+.rc .link.gray{color:var(--muted);text-decoration:none;font-weight:600;font-size:.9rem;min-height:0;padding:6px 0}
+.rc .rate.rq{padding:12px 14px;background:#F3EFE2;border-top:1px solid var(--line)}
+.rc .rpad,.rc .rall{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.radd{display:flex;gap:8px;margin-top:12px}.radd .btn{flex:1;font-size:.88rem;border:1.5px dashed #9CC3B9;background:var(--surface);color:var(--accent);font-weight:700}
 .srow{margin:0;font-size:.95rem}.mute{color:var(--muted)}
 .rchk,.cchk{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);padding:2px 0;align-self:flex-start;min-height:32px}
 .rchk .bx,.cchk .bx,.mrow.chk .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;background:var(--bg);flex:none}
@@ -1755,7 +1765,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.13';
+const APP_VERSION='1.13.14';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2545,16 +2555,20 @@ function recitHTML(){
   const hz=id=>isRv(id)?rvH(id):itH(all.find(i=>i.id===id));
   const pend=its.filter(id=>!R[id]);
   const unit=(nxE[0]||all.find(i=>i.id===its[0])||nextItem(P,pk)||{}).kind==='b'?'pages':'sourates';
+  const sub=id=>{ if(isRv(id)) return ''; const it=all.find(i=>i.id===id); return it&&it.kind==='s'?`<small><span>Sourate</span> ${it.sn}</small>`:''; };
+  const nm=id=>`<div class="nm"><b>${hz(id)}</b>${sub(id)}</div>`;
+  const cnt=(n,k)=>`<em><span>${n}</span> <span>${n>1?k:(k==='pages'?'page':'sourate')}</span></em>`;
   const line=id=>{ const r=R[id];
-    return `<li class="rrow"><span class="rl">${hz(id)}</span>${r?`<span class="rst ${r}">${r==='v'?'<span>✓</span> <span>Validé</span>':'<span>↻</span> <span>À revoir</span>'}</span><button class="link" data-act="recundo" data-id="${id}">Annuler</button>`
+    return `<li class="rrow">${nm(id)}${r?`<span class="rst ${r}">${r==='v'?'<span>✓</span> <span>Validé</span>':'<span>↻</span> <span>À revoir</span>'}</span><button class="link gray" data-act="recundo" data-id="${id}">Annuler</button>`
       :`<span class="rbt"><button class="btn rb" data-act="recrep" data-id="${id}">À revoir</button><button class="btn primary rb" data-act="recval" data-id="${id}">Validé</button></span>`}</li>`; };
+  if((P.cnt||0)<nxE.length) P.cnt=nxE.length;
   let h=`${P.note?`<section class="card"><p class="note"><b>Note</b> · ${esc(P.note)}</p></section>`:''}
-    <section class="card"><h4>À réciter aujourd’hui</h4>${its.length?`<ul class="rlist">${its.map(line).join('')}</ul>${pend.length>1?'<button class="btn" data-act="recall">Tout valider</button>':''}`
-      :'<p class="note">Aucun travail en cours pour cet élève.</p><button class="btn primary" data-act="chgopen" data-id="">Choisir le travail</button>'}</section>`;
+    <section class="card rc"><div class="hd g"><span>À réciter aujourd’hui</span>${its.length?cnt(its.length,unit):''}</div>${its.length?`<ul class="rlist">${its.map(line).join('')}</ul>${pend.length>1?'<div class="rall"><button class="btn" data-act="recall">Tout valider</button></div>':''}`
+      :'<div class="rpad"><p class="note">Aucun travail en cours pour cet élève.</p><button class="btn primary" data-act="chgopen" data-id="">Choisir le travail</button></div>'}</section>`;
   if(its.length||nxE.length||nxR.length){
-    h+=`<section class="card"><h4>Pour la prochaine séance</h4>${(nxE.length||nxR.length)?`<ul class="rlist">${nxE.map(i=>`<li class="rrow"><span class="rl">${itH(i)}</span><button class="link" data-act="chgopen" data-id="${i.id}">Changer</button></li>`).join('')}${nxR.map(id=>`<li class="rrow"><span class="rl">${rvH(id)}</span><button class="link" data-act="rvdel" data-id="${id}">Retirer</button></li>`).join('')}</ul>`:'<p class="note">Rien de prévu pour l’instant.</p>'}
-      <div class="rate"><span>Quantité par séance <small>(<span>${unit}</span>)</small></span><span class="stepper"><button class="stp" data-act="cntm" aria-label="Moins">−</button><b>${cntOf(P,pk)}</b><button class="stp" data-act="cntp" aria-label="Plus">+</button></span></div>
-      <button class="link" data-act="chgopen" data-id="">Ajouter un autre travail</button></section>`;
+    h+=`<section class="card rc"><div class="hd n"><span>Pour la prochaine séance</span>${nxE.length?cnt(nxE.length,unit):''}</div>${(nxE.length||nxR.length)?`<ul class="rlist">${nxE.map(i=>`<li class="rrow">${nm(i.id)}<button class="link gray" data-act="chgopen" data-id="${i.id}">Changer</button></li>`).join('')}${nxR.map(id=>`<li class="rrow">${nm(id)}<button class="link gray" data-act="rvdel" data-id="${id}">Retirer</button></li>`).join('')}</ul>`:'<div class="rpad"><p class="note">Rien de prévu pour l’instant.</p></div>'}
+      <div class="rate rq"><span>Par séance</span><span class="stepper"><button class="stp" data-act="cntm" aria-label="Moins">−</button><b>${cntOf(P,pk)}</b><button class="stp" data-act="cntp" aria-label="Plus">+</button></span></div></section>
+    <div class="radd"><button class="btn" data-act="cntp"><span>+</span> <span>${unit==='pages'?'Page suivante':'Sourate suivante'}</span></button><button class="btn" data-act="rvopen"><span>Réviser un hizb</span></button></div>`;
   }
   return h;
 }
@@ -3712,7 +3726,7 @@ const G=[
 ['Page {}, {}','صفحة {}، {}'],['Page {}','صفحة {}'],['Pages {} à {}','الصفحات {} إلى {}'],
 ['{} pages sur {}','{} صفحة من {}'],['{} sourates sur {}','{} سورة من {}'],['{} page sur {}','{} صفحة من {}'],
 ['Retirer cette sourate ?','إزالة هذه السورة؟'],['Retirer cette sourate','إزالة هذه السورة'],['Retirer ce juzz ?','إزالة هذا الجزء؟'],['Retirer ce juzz','إزالة هذا الجزء'],
-['Oui','نعم'],['Non','لا'],['Annuler','إلغاء'],['Fermer','إغلاق'],['‹ Fermer','› إغلاق'],['Retour','رجوع'],
+['Oui','نعم'],['Non','لا'],['Annuler','إلغاء'],['Sourate suivante','السورة التالية'],['Page suivante','الصفحة التالية'],['Réviser un hizb','مراجعة حزب'],['Par séance','لكل حصة'],['sourate','سورة'],['page','صفحة'],['Fermer','إغلاق'],['‹ Fermer','› إغلاق'],['Retour','رجوع'],
 ['Appliquer la couleur à tout le juzz','تطبيق اللون على الجزء كله'],
 ['Sourate {} · page {}','سورة {} · صفحة {}'],['{} p. {}','{} ص {}'],
 ['Touche une page pour la colorer. Pour une sourate entière, choisis une couleur puis touche-la.','المس صفحة لتلوينها. ولسورة كاملة، اختر لونًا ثم المس السورة.'],
