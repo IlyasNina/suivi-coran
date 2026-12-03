@@ -1539,7 +1539,7 @@ function vcard(k,t,p,poster,src,dur){
 }
 function helpHTML(){
   return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Aide</h2></header>`+
-  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.','aide-poster.jpg','aide.mp4?v=16','3 min 30')+
+  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.','aide-poster.jpg','aide.mp4?v=17','3 min 30')+
   vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.','aide-enseignant-poster.jpg','aide-enseignant.mp4?v=13','1 min')+
   `<div class="faqsep"><h3>Questions fréquentes</h3></div>${FAQHTML()}`;
 }
@@ -1635,7 +1635,7 @@ function loopHTML(){
   let modeHTML=seg('Je révise par…','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
   if(!hst.ok) modeHTML+='<p class="shint">Hizb : disponible à partir de 3 hizb à réviser.</p>';
   if(hon) modeHTML+=seg('Je révise en fonction de…','hzset',[['n','La durée',!byQ],['q','La quantité par jour',byQ]]);
-  if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+(C.some(c=>!c.ok)?'<p class="shint">Grisé : moins de 3 jours, plus de 40 jours, ou même programme qu’un autre choix.</p>':'')+'<div class="lgrp">'+`<div class="hzbox">${loopBox(pk,N)}</div>`; }
+  if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+(C.some(c=>!c.ok)?'<p class="shint">Quantités grisées : indisponibles, car la boucle doit durer entre 3 et 40 jours.</p>':'')+'<div class="lgrp">'+`<div class="hzbox">${loopBox(pk,N)}</div>`; }
   else { const bx=loopBox(pk,N); modeHTML+='<div class="lgrp">'+durRow+(bx?`<div class="hzbox" id="hzlive">${bx}</div>`:''); }
   let h=`<section class="blk">
     <h3 class="rh">Réglages principaux</h3>
@@ -1668,7 +1668,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.11.20';
+const APP_VERSION='1.11.21';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -3439,7 +3439,7 @@ const G=[
 ['Plus d’information','مزيد من المعلومات'],
 ['Combien de fois par semaine une page fragile revient-elle ?','كم مرة في الأسبوع تعود الصفحة الضعيفة؟'],['fois / semaine','مرات / أسبوع'],['jours','أيام'],['jour','يوم'],
 ['Au bout de combien de temps passe-t-elle en révision qadima (vert) ?','بعد كم من الوقت تنتقل إلى المراجعة القديمة (الأخضر)؟'],
-['Réglages principaux','الإعدادات الأساسية'],['{} pages par jour','{} صفحات في اليوم'],['{} page par jour','صفحة في اليوم'],['{} hizb par jour','{} حزب في اليوم'],['Moins d’une page par jour','أقل من صفحة في اليوم'],['Ta boucle dure {} jours','مدة دورتك {} أيام'],['Je révise par…','أراجع حسب…'],['Je révise en fonction de…','أراجع بحسب…'],['La durée','المدة'],['La quantité par jour','الكمية في اليوم'],['Chaque jour, en hizb','كل يوم، بالحزب'],['Grisé : moins de 3 jours, plus de 40 jours, ou même programme qu’un autre choix.','باهت: أقل من 3 أيام، أو أكثر من 40 يومًا، أو برنامج مماثل لخيار آخر.'],['Enregistre ici le jour. Les autres réglages s’enregistrent tout seuls.','سجّل هنا اليوم. أما بقية الإعدادات فتُحفظ تلقائيًا.'],['Durée de la boucle','مدة الدورة'],['Tout ce que tu as appris est révisé dans ce délai.','كل ما حفظته يُراجَع خلال هذه المدة.'],
+['Réglages principaux','الإعدادات الأساسية'],['{} pages par jour','{} صفحات في اليوم'],['{} page par jour','صفحة في اليوم'],['{} hizb par jour','{} حزب في اليوم'],['Moins d’une page par jour','أقل من صفحة في اليوم'],['Ta boucle dure {} jours','مدة دورتك {} أيام'],['Je révise par…','أراجع حسب…'],['Je révise en fonction de…','أراجع بحسب…'],['La durée','المدة'],['La quantité par jour','الكمية في اليوم'],['Chaque jour, en hizb','كل يوم، بالحزب'],['Quantités grisées : indisponibles, car la boucle doit durer entre 3 et 40 jours.','الكميات الباهتة غير متاحة، لأن مدة الدورة يجب أن تكون بين 3 و40 يومًا.'],['Enregistre ici le jour. Les autres réglages s’enregistrent tout seuls.','سجّل هنا اليوم. أما بقية الإعدادات فتُحفظ تلقائيًا.'],['Durée de la boucle','مدة الدورة'],['Tout ce que tu as appris est révisé dans ce délai.','كل ما حفظته يُراجَع خلال هذه المدة.'],
 ['Aujourd’hui, c’est le jour {} de ta boucle de {} jours.','اليوم هو اليوم {} من دورتك البالغة {} أيام.'],['Changer','تغيير'],
 ['Aujourd’hui, c’est le jour','اليوم هو اليوم'],['Pour recommencer ta boucle, choisis le jour 1.','لإعادة بدء دورتك، اختر اليوم 1.'],['de ma boucle','من دورتي'],
 ['Une page jadida reste bleue pendant :','تبقى الصفحة الجديدة زرقاء لمدة:'],['Une page fragile revient…','تعود الصفحة الضعيفة…'],['Une page jadida reste bleue :','تبقى الصفحة الجديدة زرقاء:'],['Une page fragile revient :','تعود الصفحة الضعيفة:'],
