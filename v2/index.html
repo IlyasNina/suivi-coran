@@ -629,6 +629,7 @@ body.qwhite .credit{color:#767676}
 .slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .scard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .scard.abs{opacity:.6}
+.scard{cursor:pointer}
 .stop{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .shead{display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;font-weight:700;font-size:1.05rem;color:var(--ink);padding:0;min-width:0;text-align:start}
 .shead .av.sm{width:40px;height:40px;border-radius:50%}
@@ -1747,7 +1748,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.4';
+const APP_VERSION='1.13.5';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2505,7 +2506,7 @@ function scardHTML(k){
   const P=state.profiles[k], S=seance(), abs=!!S.abs[k], q=todayQ(k).map(id=>itemsFor(k).find(i=>i.id===id)).filter(Boolean);
   const todo=q.filter(i=>!(S.r[k]&&S.r[k][i.id]==='v'));
   const line=abs?'':`<p class="srow">${q.length?`À réciter : ${lblList(todo.length?todo:q)}`:'<span class="mute">Pas de travail en cours</span>'}</p>`;
-  return `<li class="scard${abs?' abs':''}"><div class="stop"><button class="shead" data-act="open" data-pk="${k}">${avImg(P.avatar,'av sm')}<span class="nm">${pname(k)}</span></button>
+  return `<li class="scard${abs?' abs':''}" data-act="open" data-pk="${k}"><div class="stop"><button class="shead" data-act="open" data-pk="${k}">${avImg(P.avatar,'av sm')}<span class="nm">${pname(k)}</span></button>
     <button class="ppill${abs?'':' on'}" data-act="spres" data-pk="${k}" aria-pressed="${!abs}">${abs?'Absent':'Présent'}</button></div>
     ${line}${abs?'':`<button class="rchk" data-act="srec" data-pk="${k}" aria-pressed="${!!S.rec[k]}"><span class="bx" aria-hidden="true">${SYCHK}</span>A récité</button>`}</li>`;
 }
