@@ -1774,7 +1774,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.21';
+const APP_VERSION='1.13.22';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2569,7 +2569,7 @@ function seanceHTML(){
 function recitHTML(){
   const P=state.profiles[pk], S=seance(), q=todayQ(pk), all=itemsFor(pk), R=S.r[pk]||{};
   const keep=id=>isRv(id)?((P.rv||[]).indexOf(id)>=0||R[id]):(P.marks[id]==='e'||R[id]);
-  const its=q.filter(keep), nxE=eList(P,pk).filter(i=>q.indexOf(i.id)<0), cont=q.filter(id=>!isRv(id)&&R[id]==='v'&&P.marks[id]==='e'), nxR=(P.rv||[]).filter(id=>q.indexOf(id)<0);
+  const its=q.filter(keep), nxE=eList(P,pk).filter(i=>q.indexOf(i.id)<0), cont=q.filter(id=>!isRv(id)&&(R[id]==='v'||R[id]==='r')&&P.marks[id]==='e'), nxR=(P.rv||[]).filter(id=>q.indexOf(id)<0);
   const hz=id=>isRv(id)?rvH(id):itH(all.find(i=>i.id===id));
   const pend=its.filter(id=>!R[id]);
   const unit=(nxE[0]||all.find(i=>i.id===its[0])||nextItem(P,pk)||{}).kind==='b'?'pages':'sourates';
