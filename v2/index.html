@@ -643,12 +643,12 @@ body.qwhite .credit{color:#767676}
 .rst.v{background:#4C9A57;color:#fff}.rst.r{background:#E39A3B;color:#fff}
 .card.rc{padding:0;gap:0;overflow:hidden}
 .rc .hd{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:.95rem}
-.rc .hd.g{background:#E3F4E4;color:#1F5E2A}.rc .hd.n{background:#F3EFE2;color:#5B594D}
+.rc .hd.g{background:#DCE7EE;color:#2F4A5A}.rc .hd.n{background:#EAF0F4;color:#44586A}
 .rc .hd em{margin-inline-start:auto;font-style:normal;font-weight:600;font-size:.78rem;opacity:.8}
 .rc .rlist{gap:0}.rc .rrow{padding:12px 14px;border-top:1px solid var(--line);flex-wrap:nowrap}.rc .rlist .rrow:first-child{border-top:0}
 .rc .nm{flex:1;min-width:0}.rc .nm b{display:block;font-size:1.05rem;line-height:1.25}.rc .nm small{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
 .rc .link.gray{color:var(--muted);text-decoration:none;font-weight:600;font-size:.9rem;min-height:0;padding:6px 0}
-.rc .rate.rq{padding:12px 14px;background:#F3EFE2;border-top:1px solid var(--line)}
+.rc .rate.rq{padding:12px 14px;background:#EAF0F4;border-top:1px solid var(--line)}
 .rc .rpad,.rc .rall{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .radd{display:flex;gap:8px;margin-top:12px}.radd .btn{flex:1;font-size:.88rem;border:1.5px dashed #9CC3B9;background:var(--surface);color:var(--accent);font-weight:700}
 .srow{margin:0;font-size:.95rem}.mute{color:var(--muted)}
@@ -1490,8 +1490,9 @@ function juzBlock(j,items,marks){
     <p class="remrow"><button class="link" data-act="alljuz" data-j="${j.id}">Appliquer la couleur à tout le juzz</button>${rem?` &nbsp; ${rem}`:''}</p>`;
   return accHTML(j.id,esc(j.fr),(c.v+c.o+c.b+c.e)+' sourates sur '+items.length,c,items.length,body);
 }
+function viewMarks(k){ const P=state.profiles[k]; if(!tmS(P)) return P.marks; const q=seance().q[k]; if(!q) return P.marks; const m=Object.assign({},P.marks); Object.keys(m).forEach(id=>{ if(m[id]==='e'&&q.indexOf(id)<0) delete m[id]; }); return m; }
 function suiviHTML(){
-  const marks=state.profiles[pk].marks;
+  const marks=viewMarks(pk);
   const tr=trackedFor(pk,state.profiles[pk].extra), trSet=new Set(tr);
   const items=itemsFor(pk);
   const pageSur=tr.filter(n=>modeOf(n)==='pages');
@@ -1765,7 +1766,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.14';
+const APP_VERSION='1.13.15';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
