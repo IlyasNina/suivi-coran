@@ -651,7 +651,7 @@ body.qwhite .credit{color:#767676}
 .rc .rate.rq{padding:12px 14px;background:#EAF0F4;border-top:1px solid var(--line)}
 .rc .rpad,.rc .rall{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .rc .vend{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.8rem;color:var(--muted)}.rc .vend b{min-width:22px;text-align:center;color:var(--ink);font-size:.95rem}.stp.sm{width:28px;height:28px;font-size:1rem}
-.radd{display:flex;gap:8px;margin-top:12px}.radd .btn{flex:1;font-size:.88rem;border:1.5px dashed #9CC3B9;background:var(--surface);color:var(--accent);font-weight:700}
+.radd{display:grid;gap:10px;margin-top:12px}.radd .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border-radius:14px;font-size:1rem}.radd .btn svg{width:20px;height:20px;flex:none}.radd .btn.primary{box-shadow:0 2px 0 #14503f,0 6px 14px rgba(31,107,88,.25)}.radd .btn.sec{background:#E3F0EB;color:var(--accent);border:1.5px solid #B9D9CE;box-shadow:0 2px 0 #cfe3db}
 .srow{margin:0;font-size:.95rem}.mute{color:var(--muted)}
 .rchk,.cchk{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);padding:2px 0;align-self:flex-start;min-height:32px}
 .rchk .bx,.cchk .bx,.mrow.chk .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;background:var(--bg);flex:none}
@@ -1774,7 +1774,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.20';
+const APP_VERSION='1.13.21';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2591,9 +2591,9 @@ function recitHTML(){
     <section class="card rc"><div class="hd g"><span>À réciter aujourd’hui</span>${its.length?cnt(its.length,unit):''}</div>${its.length?`<ul class="rlist">${its.map(line).join('')}</ul>${pend.length>1?'<div class="rall"><button class="btn" data-act="recall">Tout valider</button></div>':''}`
       :'<div class="rpad"><p class="note">Aucun travail en cours pour cet élève.</p><button class="btn primary" data-act="chgopen" data-id="">Choisir le travail</button></div>'}</section>`;
   if(its.length||nxE.length||nxR.length||cont.length){
-    h+=`<section class="card rc"><div class="hd n"><span>Pour la prochaine séance</span>${(nxE.length+cont.length)?cnt(nxE.length+cont.length,unit):''}</div>${(nxE.length||nxR.length||cont.length)?`<ul class="rlist">${cont.map(id=>`<li class="rrow">${nm(id,1)}</li>`).join('')}${nxE.map(i=>`<li class="rrow">${nm(i.id,1)}<button class="link gray" data-act="chgopen" data-id="${i.id}">Modifier</button></li>`).join('')}${nxR.map(id=>`<li class="rrow">${nm(id)}<button class="link gray" data-act="rvdel" data-id="${id}">Retirer</button></li>`).join('')}</ul>`:'<div class="rpad"><p class="note">Rien de prévu pour l’instant.</p></div>'}
-      <div class="rate rq"><span>Par séance</span><span class="stepper"><button class="stp" data-act="cntm" aria-label="Moins">−</button><b>${cntOf(P,pk)}</b><button class="stp" data-act="cntp" aria-label="Plus">+</button></span></div></section>
-    <div class="radd"><button class="btn" data-act="cntp"><span>+</span> <span>${unit==='pages'?'Page suivante':'Sourate suivante'}</span></button><button class="btn" data-act="rvopen"><span>Réviser un hizb</span></button></div>`;
+    h+=`<section class="card rc"><div class="hd n"><span><span aria-hidden="true">🗓️</span> <span>Pour la prochaine séance</span></span>${(nxE.length+cont.length)?cnt(nxE.length+cont.length,unit):''}</div>${(nxE.length||nxR.length||cont.length)?`<ul class="rlist">${cont.map(id=>`<li class="rrow">${nm(id,1)}</li>`).join('')}${nxE.map(i=>`<li class="rrow">${nm(i.id,1)}<button class="link gray" data-act="chgopen" data-id="${i.id}">Modifier</button></li>`).join('')}${nxR.map(id=>`<li class="rrow">${nm(id)}<button class="link gray" data-act="rvdel" data-id="${id}">Retirer</button></li>`).join('')}</ul>`:'<div class="rpad"><p class="note">Rien de prévu pour l’instant.</p></div>'}
+      </section>
+    <div class="radd"><button class="btn primary" data-act="cntp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg><span>${unit==='pages'?'Ajouter la page suivante':'Ajouter la sourate suivante'}</span></button><button class="btn sec" data-act="rvopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z M12 6v13.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg><span>Réviser un hizb</span></button></div>`;
   }
   return h;
 }
@@ -3758,7 +3758,7 @@ const G=[
 ['Page {}, {}','صفحة {}، {}'],['Page {}','صفحة {}'],['Pages {} à {}','الصفحات {} إلى {}'],
 ['{} pages sur {}','{} صفحة من {}'],['{} sourates sur {}','{} سورة من {}'],['{} page sur {}','{} صفحة من {}'],
 ['Retirer cette sourate ?','إزالة هذه السورة؟'],['Retirer cette sourate','إزالة هذه السورة'],['Retirer ce juzz ?','إزالة هذا الجزء؟'],['Retirer ce juzz','إزالة هذا الجزء'],
-['Oui','نعم'],['Non','لا'],['Annuler','إلغاء'],['Sourate suivante','السورة التالية'],['Page suivante','الصفحة التالية'],['Réviser un hizb','مراجعة حزب'],['Par séance','لكل حصة'],['sourate','سورة'],['page','صفحة'],['verset','آية'],['versets','آيات'],['à','إلى'],['jusqu’au verset','حتى الآية'],['Élève (visible seulement en mode enseignant)','طالب (يظهر فقط في وضع المعلّم)'],['Choisis ou crée une classe.','اختر قسمًا أو أنشئ قسمًا.'],['Ou une nouvelle classe','أو قسم جديد'],['Nom de la classe','اسم القسم'],['Cette classe a encore des élèves. Change d’abord leur classe.','لا يزال في هذا القسم طلاب. غيّر قسمهم أولًا.'],['Fermer','إغلاق'],['‹ Fermer','› إغلاق'],['Retour','رجوع'],
+['Oui','نعم'],['Non','لا'],['Annuler','إلغاء'],['Sourate suivante','السورة التالية'],['Page suivante','الصفحة التالية'],['Réviser un hizb','مراجعة حزب'],['Par séance','لكل حصة'],['Ajouter la page suivante','إضافة الصفحة التالية'],['Ajouter la sourate suivante','إضافة السورة التالية'],['sourate','سورة'],['page','صفحة'],['verset','آية'],['versets','آيات'],['à','إلى'],['jusqu’au verset','حتى الآية'],['Élève (visible seulement en mode enseignant)','طالب (يظهر فقط في وضع المعلّم)'],['Choisis ou crée une classe.','اختر قسمًا أو أنشئ قسمًا.'],['Ou une nouvelle classe','أو قسم جديد'],['Nom de la classe','اسم القسم'],['Cette classe a encore des élèves. Change d’abord leur classe.','لا يزال في هذا القسم طلاب. غيّر قسمهم أولًا.'],['Fermer','إغلاق'],['‹ Fermer','› إغلاق'],['Retour','رجوع'],
 ['Appliquer la couleur à tout le juzz','تطبيق اللون على الجزء كله'],
 ['Sourate {} · page {}','سورة {} · صفحة {}'],['{} p. {}','{} ص {}'],
 ['Touche une page pour la colorer. Pour une sourate entière, choisis une couleur puis touche-la.','المس صفحة لتلوينها. ولسورة كاملة، اختر لونًا ثم المس السورة.'],
