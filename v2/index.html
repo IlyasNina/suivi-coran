@@ -631,8 +631,10 @@ body.qwhite .credit{color:#767676}
 .stop{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .shead{display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;font-weight:700;font-size:1.05rem;color:var(--ink);padding:0;min-width:0;text-align:start}
 .shead .av.sm{width:40px;height:40px;border-radius:50%}
-.ppill{border:1.5px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:.88rem;min-height:36px;flex:none}
-.ppill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+.ppill{border:1.5px solid #D9CFB6;background:#F1EBDD;color:#6B6455;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:.88rem;min-height:36px;flex:none}
+.ppill.on{background:#E3F1EC;border-color:var(--accent);color:var(--accent)}
+.btn.rb{background:#F1EBDD;border-color:#D9CFB6;color:var(--ink)}
+.btn.rb.primary{background:#E3F1EC;border-color:var(--accent);color:var(--accent)}
 .srow{margin:0;font-size:.95rem}.mute{color:var(--muted)}
 .rchk,.cchk{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);padding:2px 0;align-self:flex-start;min-height:32px}
 .rchk .bx,.cchk .bx,.mrow.chk .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;background:var(--bg);flex:none}
@@ -1743,7 +1745,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.0';
+const APP_VERSION='1.13.1';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2113,7 +2115,7 @@ const handlers={
   teacher(el){
     const on=!state.teacher; if(el) el.setAttribute('aria-checked',String(on));
     const fb=document.documentElement.scrollHeight-window.scrollY;
-    setTimeout(()=>{ if(on) state.teacher=1; else { delete state.teacher; hq=''; hcls=''; sgrp=''; ctl.on=false; } save(); render(); window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-fb)); },230);
+    setTimeout(()=>{ if(on) state.teacher=1; else { delete state.teacher; hq=''; hcls=''; ctl.on=false; } save(); render(); window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-fb)); },230);
   },
   clsfilter(el){ hcls=el.dataset.c; if(clsLP) return; render(); },
   newcls(){ clsSheet(''); },
@@ -2492,31 +2494,27 @@ function recUndo(k,id){
   if(r==='v'){ markE(P,id); ((S.ad[k]&&S.ad[k][id])||[]).forEach(a=>{ if(P.marks[a]==='e'){ delete P.marks[a]; if(P.cur) delete P.cur[a]; } }); if(S.ad[k]) delete S.ad[k][id]; }
   if(!Object.keys(S.r[k]).length) delete S.rec[k];
 }
-let sgrp='', gLP=0, gT=null, grpEdit='', grpSel=null, chgFor=null;
+let chgFor=null;
 function sList(){
-  if(sgrp&&!state.groups.some(g=>g.id===sgrp)) sgrp='';
   if(hcls&&!state.classes.some(c=>c.id===hcls)) hcls='';
-  return state.order.filter(k=>{ const P=state.profiles[k]; return P.cls&&(!hcls||P.cls===hcls)&&(!sgrp||(P.grp||[]).indexOf(sgrp)>=0); });
+  return state.order.filter(k=>{ const P=state.profiles[k]; return P.cls&&(!hcls||P.cls===hcls); });
 }
 function scardHTML(k){
   const P=state.profiles[k], S=seance(), abs=!!S.abs[k], q=todayQ(k).map(id=>itemsFor(k).find(i=>i.id===id)).filter(Boolean);
   const todo=q.filter(i=>!(S.r[k]&&S.r[k][i.id]==='v'));
   const line=abs?'':`<p class="srow">${q.length?`À réciter : ${lblList(todo.length?todo:q)}`:'<span class="mute">Pas de travail en cours</span>'}</p>`;
   return `<li class="scard${abs?' abs':''}"><div class="stop"><button class="shead" data-act="open" data-pk="${k}">${avImg(P.avatar,'av sm')}<span class="nm">${pname(k)}</span></button>
-    <button class="ppill${abs?'':' on'}" data-act="spres" data-pk="${k}" aria-pressed="${!abs}">${abs?'Absent(e)':'Présent(e)'}</button></div>
+    <button class="ppill${abs?'':' on'}" data-act="spres" data-pk="${k}" aria-pressed="${!abs}">${abs?'Absent':'Présent'}</button></div>
     ${line}${abs?'':`<button class="rchk" data-act="srec" data-pk="${k}" aria-pressed="${!!S.rec[k]}"><span class="bx" aria-hidden="true">${SYCHK}</span>A récité</button>`}</li>`;
 }
 function seanceHTML(){
   if(ctl.on) return controlHTML();
-  if(!state.gseed&&!state.groups.length){ state.gseed=1; state.groups=[{id:'gamma1',name:'Juzz Amma',k:'amma'},{id:'gtabk1',name:'Juzz Tabarak',k:'tabarak'},{id:'gbaqa1',name:'Al Baqara',k:'baqara'},{id:'gimra1',name:'Al Imran',k:'imran'}]; save(); }
   const S=seance(), list=sList(), pres=list.filter(k=>!S.abs[k]), rec=pres.filter(k=>S.rec[k]).length;
-  const gch=(id,label)=>`<button class="clschip" data-act="grpfilter" data-g="${id}" ${id?`data-gid="${id}"`:''} aria-pressed="${sgrp===id}"><span>${esc(label)}</span></button>`;
-  const grp=`<div class="clsbar" role="group" aria-label="Groupes">${gch('','Tous')}${state.groups.map(g=>gch(g.id,g.name)).join('')}<button class="clschip plus" data-act="grpnew" aria-label="Nouveau groupe">+</button></div>`;
   const none=!state.order.some(k=>state.profiles[k].cls);
   const hint=none?'<p class="note hnone">Crée une classe avec « + », puis choisis la classe de chaque élève (dans ses Réglages ou à sa création).</p>':(!list.length?'<p class="note hnone">Aucun élève dans cette sélection.</p>':'');
   return `<div class="home sean"><header class="top"><h2>Séance</h2><button class="helpbtn" data-act="help">${HELPIC}Aide</button></header>
-    <div id="hchips" class="schips">${chipsHTML()}${grp}</div>
-    ${list.length?`<p class="ssum"><b>${pres.length}</b> présent(e)s · <b>${rec}</b> ont récité</p>`:''}${hint}
+    <div id="hchips" class="schips">${chipsHTML()}</div>
+    ${list.length?`<p class="ssum"><b>${pres.length}</b> présents · <b>${rec}</b> ont récité</p>`:''}${hint}
     <ul class="slist">${list.map(scardHTML).join('')}</ul>
     <button class="btn primary ctlbtn" data-act="ctlopen" ${pres.length?'':'disabled'}>Contrôle mouraja’a</button></div>`;
 }
@@ -2544,7 +2542,7 @@ function tSheet(html){
   let el=document.getElementById('tsheet'); if(!el){ el=document.createElement('div'); el.id='tsheet'; el.className='vsheet tsh'; document.body.appendChild(el); }
   el.innerHTML=html; el.hidden=false; bd.hidden=false;
 }
-function tsHide(){ const el=document.getElementById('tsheet'), bd=document.getElementById('tbd'); if(el){ el.hidden=true; el.innerHTML=''; } if(bd) bd.hidden=true; grpEdit=''; chgFor=null; }
+function tsHide(){ const el=document.getElementById('tsheet'), bd=document.getElementById('tbd'); if(el){ el.hidden=true; el.innerHTML=''; } if(bd) bd.hidden=true; chgFor=null; }
 function chgSheet(id){
   chgFor=id; const P=state.profiles[pk], q=todayQ(pk);
   const cand=workOrder(P,pk).filter(i=>!P.marks[i.id]).slice(0,8);
@@ -2552,28 +2550,8 @@ function chgSheet(id){
     <ul class="menu">${cand.map(i=>`<li><button class="mrow" data-act="chgpick" data-id="${i.id}">${itH(i)}</button></li>`).join('')||'<li class="mnone">Plus rien à proposer.</li>'}</ul>
     <button class="btn" data-act="chgsuivi">Choisir dans le Suivi</button><button class="btn" data-act="tsclose">Fermer</button></div>`);
 }
-const GSUG={amma:[78,114],tabarak:[67,77],baqara:[2,2],imran:[3,3]};
-function memRows(){ return state.order.filter(k=>state.profiles[k].cls).map(k=>`<button class="mrow chk" data-act="grpmem" data-pk="${k}" aria-pressed="${grpSel.has(k)}"><span class="bx" aria-hidden="true">${SYCHK}</span>${pname(k)}</button>`).join('')||'<p class="note">Aucun élève pour l’instant.</p>'; }
-function groupSheet(id){
-  grpEdit=id; const g=id&&state.groups.find(x=>x.id===id);
-  grpSel=new Set(g?state.order.filter(k=>(state.profiles[k].grp||[]).indexOf(id)>=0):[]);
-  tSheet(`<div class="vs"><h4>${g?'Modifier le groupe':'Nouveau groupe'}</h4>
-    <input id="grn" class="field" type="text" maxlength="24" autocomplete="off" value="${g?esc(g.name):''}" placeholder="Nom du groupe" aria-label="Nom du groupe">
-    <h4>Élèves du groupe</h4><div class="menu mem" id="grmem">${memRows()}</div>
-    ${g&&g.k?'<button class="btn" data-act="grpsug">Proposer d’après le Suivi</button>':''}
-    <p class="flash" id="grerr" role="alert"></p>
-    <div class="row2"><button class="btn" data-act="tsclose">Annuler</button><button class="btn primary" data-act="grpsave">${g?'Enregistrer':'Créer'}</button></div>
-    ${g?'<button class="btn warn" data-act="grpdel">Supprimer le groupe</button>':''}</div>`);
-  setTimeout(()=>{ const i=document.getElementById('grn'); if(i&&!g) i.focus(); },60);
-}
-document.addEventListener('pointerdown',e=>{
-  const b=e.target.closest&&e.target.closest('.clschip[data-gid]'); if(!b||!b.dataset.gid) return;
-  gLP=0; clearTimeout(gT); gT=setTimeout(()=>{ gLP=1; groupSheet(b.dataset.gid); },650);
-});
-['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{ if(t==='pointermove'&&e.pressure===0) return; clearTimeout(gT); if(t==='pointerup') setTimeout(()=>{ gLP=0; },50); }));
-document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('.clschip[data-gid]')) e.preventDefault(); });
 /* ----- contrôle mouraja'a ----- */
-const ctl={on:false,step:'setup',zone:null,order:[],passed:{},zx:0,zall:0};
+const ctl={on:false,step:'setup',zone:null,order:[],passed:{},zx:0,zall:0,inc:{}};
 const JN=[null,'Alif Lam Mim','Sayaqul','Tilka ar-rusul','Lan tanalu','Wal-muhsanat','La yuhibbu Allah','Wa idha sami’u','Wa law annana','Qala al-mala’u','Wa’lamu','Ya’tadhiruna','Wa ma min dabbah','Wa ma ubarri’u','Rubama','Subhana alladhi','Qala alam','Iqtaraba','Qad aflaha','Wa qala alladhina','Amman khalaqa','Utlu ma uhiya','Wa man yaqnut','Wa mali','Fa man azlamu','Ilayhi yuraddu','Ha Mim','Qala fa-ma khatbukum','Qad Sami’a','Tabarak','Amma'];
 const JNA=[null,'ألم','سيقول','تلك الرسل','لن تنالوا','والمحصنات','لا يحب الله','وإذا سمعوا','ولو أننا','قال الملأ','واعلموا','يعتذرون','وما من دابة','وما أبرئ','ربما','سبحان الذي','قال ألم','اقترب','قد أفلح','وقال الذين','أمن خلق','اتل ما أوحي','ومن يقنت','وما لي','فمن أظلم','إليه يرد','حم','قال فما خطبكم','قد سمع','تبارك','عم'];
 function zoneRanges(z){
@@ -2611,11 +2589,16 @@ function rngHTML(a,b){
   if(whole&&xa===1) return `${nm(sa)} → ${nm(sb)}`;
   return `${nm(sa)} <bdi>${xa}</bdi> → ${nm(sb)} <bdi>${xb}</bdi>`;
 }
+function knows(k,z){
+  if(!z) return true; const P=state.profiles[k], R=zoneRanges(z);
+  return itemsFor(k).some(it=>{ if(P.marks[it.id]!=='v') return false; const r=itemRange(it); return R.some(x=>r[0]<=x[1]&&r[1]>=x[0]); });
+}
 function ctlPeople(){ const S=seance(); return sList().filter(k=>!S.abs[k]); }
-function ctlSync(){ const ppl=ctlPeople(); ctl.order=ctl.order.filter(k=>ppl.indexOf(k)>=0).concat(ppl.filter(k=>ctl.order.indexOf(k)<0)); }
+function ctlIn(){ return ctlPeople().filter(k=>knows(k,ctl.zone)||ctl.inc[k]); }
+function ctlSync(){ const ppl=ctlIn(); ctl.order=ctl.order.filter(k=>ppl.indexOf(k)>=0).concat(ppl.filter(k=>ctl.order.indexOf(k)<0)); }
 function ctlParts(){ const N=ctl.order.length; if(!ctl.zone||!N) return null; const u=zoneUnits(ctl.zone,N); if(!u.length) return null; return splitParts(u,N); }
 function zoneText(z){
-  if(!z) return '<span class="mute">Choisir la zone</span>';
+  if(!z) return '<span class="mute">Choisir</span>';
   if(z.t==='j') return `<span>Juzz ${z.j} · ${esc(LANG==='ar'?JNA[z.j]:JN[z.j])}</span>`;
   return `<span>${esc(SUR[z.n-1].fr)}</span> · <span>hizb ${z.h.slice().sort((a,b)=>a-b).join(', ')}</span>`;
 }
@@ -2626,17 +2609,18 @@ function clistHTML(go){
     const done=!!ctl.passed[k];
     return `<li class="crow${done?' passed':''}${(!go&&cdrag&&cdrag.k===k)?' drag':''}" data-pk="${k}"><span class="cn">${i+1}</span>
       <span class="cm"><b>${pname(k)}</b><span class="cp">${p}</span></span>
-      ${go?`<button class="cchk" data-act="cpass" data-pk="${k}" aria-pressed="${done}" aria-label="Passé(e)"><span class="bx" aria-hidden="true">${SYCHK}</span></button>`
+      ${go?`<button class="cchk" data-act="cpass" data-pk="${k}" aria-pressed="${done}" aria-label="Passé"><span class="bx" aria-hidden="true">${SYCHK}</span></button>`
       :`<span class="cctl"><button class="chandle" data-pk="${k}" aria-label="Déplacer" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button></span>`}
       </li>${(!go&&i<last)?`<li class="cswrow"><button class="cswap" data-act="cswap" data-i="${i}" aria-label="Échanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M8 4L4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5"/></svg></button></li>`:''}`;
   }).join('');
 }
 function controlHTML(){
-  ctlSync(); const go=ctl.step==='go';
+  ctlSync(); const go=ctl.step==='go', exc=ctlPeople().filter(k=>ctl.order.indexOf(k)<0);
   return `<div class="home sean"><header class="top"><button class="back" data-act="ctlclose" aria-label="Retour">‹</button><h2>Contrôle mouraja’a</h2></header>
-    ${go?'':`<section class="card"><h4>Zone</h4><button class="zfield" data-act="zoneopen"><span class="zt">${zoneText(ctl.zone)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></section>`}
-    <section class="card"><h4>${go?'Contrôle en cours':'Élèves présent(e)s'} <small>${ctl.order.length}</small></h4>
-      ${ctl.order.length?'':'<p class="note">Aucun élève présent.</p>'}<ul class="clist" id="clist">${clistHTML(go)}</ul></section>
+    ${go?'':`<section class="card"><h4>Sélectionner sourate ou hizb</h4><button class="zfield" data-act="zoneopen"><span class="zt">${zoneText(ctl.zone)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></section>`}
+    <section class="card"><h4>${go?'Contrôle en cours':'Élèves présents'} <small>${ctl.order.length}</small></h4>
+      ${ctl.order.length?'':'<p class="note">Aucun élève présent ne connaît cette zone.</p>'}<ul class="clist" id="clist">${clistHTML(go)}</ul></section>
+    ${(!go&&exc.length)?`<section class="card"><h4>Ne connaissent pas encore cette zone</h4><ul class="clist">${exc.map(k=>`<li class="crow exc"><span class="cm"><b>${pname(k)}</b></span><button class="btn rb" data-act="cinc" data-pk="${k}">Ajouter</button></li>`).join('')}</ul></section>`:''}
     ${go?'<button class="btn primary ctlbtn" data-act="ctlend">Terminer</button>':`<button class="btn primary ctlbtn" data-act="ctlstart" ${ctl.zone&&ctl.order.length?'':'disabled'}>Commencer le contrôle</button>`}</div>`;
 }
 let cdrag=null;
@@ -2659,39 +2643,21 @@ function zoneSheet(){
       for(let hz=h1;hz<=h2;hz++) h+=`<li class="sub"><button class="mrow" data-act="zoneh" data-n="${s.n}" data-h="${hz}"><span class="jt"><span>Hizb</span> <bdi>${hz}</bdi></span><span class="ck">${sel&&z.h.indexOf(hz)>=0?SYCHK:''}</span></button></li>`; }
     return h;
   };
-  tSheet(`<div class="vs zs"><div class="zhead"><h4>Zone du contrôle</h4><button class="link" data-act="zoneok">OK</button></div>
+  tSheet(`<div class="vs zs"><div class="zhead"><h4>Sélectionner sourate ou hizb</h4><button class="link" data-act="zoneok">OK</button></div>
     <div class="zscroll"><p class="mh">Juzz entiers</p><ul class="menu">${js.map(jr).join('')}${ctl.zall?'':'<li><button class="mrow more" data-act="zoneall">Voir les 30 juzz</button></li>'}</ul>
     <p class="mh">Grandes sourates, par hizb</p><ul class="menu">${big.map(srow).join('')}</ul></div></div>`);
 }
 Object.assign(handlers,{
   spres(el){ const S=seance(), k=el.dataset.pk; if(S.abs[k]) delete S.abs[k]; else S.abs[k]=1; save(); render(); },
   srec(el){ const S=seance(), k=el.dataset.pk; if(S.rec[k]) delete S.rec[k]; else S.rec[k]=1; save(); render(); },
-  grpfilter(el){ if(gLP) return; sgrp=el.dataset.g; render(); },
-  grpnew(){ if(state.groups.length>=MAX_GROUPS) return; groupSheet(''); },
-  grpmem(el){ const k=el.dataset.pk; if(grpSel.has(k)) grpSel.delete(k); else grpSel.add(k); el.setAttribute('aria-pressed',String(grpSel.has(k))); },
-  grpsug(){
-    const g=state.groups.find(x=>x.id===grpEdit); if(!g||!g.k) return; const r=GSUG[g.k];
-    state.order.forEach(k=>{ const P=state.profiles[k]; if(!P.cls) return; if(itemsFor(k).some(i=>i.sn>=r[0]&&i.sn<=r[1]&&(P.marks[i.id]==='v'||P.marks[i.id]==='e'))) grpSel.add(k); });
-    const m=document.getElementById('grmem'); if(m) m.innerHTML=memRows();
-  },
-  grpsave(){
-    const inp=document.getElementById('grn'), e=document.getElementById('grerr'); const name=String(inp?inp.value:'').replace(/\s+/g,' ').trim().slice(0,24);
-    if(!name){ if(e) e.textContent='Écris un nom de groupe.'; return; }
-    if(state.groups.some(g=>g.id!==grpEdit&&normQ(g.name)===normQ(name))){ if(e) e.textContent='Ce nom existe déjà.'; return; }
-    let id=grpEdit;
-    if(id){ state.groups.find(g=>g.id===id).name=name; }
-    else { id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); state.groups.push({id,name}); sgrp=id; }
-    state.order.forEach(k=>{ const P=state.profiles[k], has=(P.grp||[]).indexOf(id)>=0, want=grpSel.has(k); if(want&&!has) P.grp=(P.grp||[]).concat(id); else if(!want&&has){ P.grp=P.grp.filter(x=>x!==id); if(!P.grp.length) delete P.grp; } });
-    save(); tsHide(); render();
-  },
-  grpdel(){ const id=grpEdit; if(!id) return; state.groups=state.groups.filter(g=>g.id!==id); state.order.forEach(k=>{ const P=state.profiles[k]; if(P.grp){ P.grp=P.grp.filter(x=>x!==id); if(!P.grp.length) delete P.grp; } }); if(sgrp===id) sgrp=''; save(); tsHide(); render(); },
   tsclose(){ tsHide(); },
-  ctlopen(){ ctl.on=true; ctl.step='setup'; ctl.passed={}; ctl.zx=0; ctl.zall=0; const g=state.groups.find(x=>x.id===sgrp); if(!ctl.zone&&g&&g.k==='amma') ctl.zone={t:'j',j:30}; else if(!ctl.zone&&g&&g.k==='tabarak') ctl.zone={t:'j',j:29}; render(); window.scrollTo(0,0); },
+  ctlopen(){ ctl.on=true; ctl.step='setup'; ctl.passed={}; ctl.inc={}; ctl.zx=0; ctl.zall=0; render(); window.scrollTo(0,0); },
   ctlclose(){ ctl.on=false; ctl.step='setup'; tsHide(); render(); window.scrollTo(0,0); },
   ctlstart(){ if(!ctl.zone||!ctl.order.length) return; ctl.step='go'; ctl.passed={}; render(); window.scrollTo(0,0); },
   ctlend(){ ctl.on=false; ctl.step='setup'; render(); window.scrollTo(0,0); },
   cswap(el){ const i=+el.dataset.i; if(i>=0&&i<ctl.order.length-1){ const t=ctl.order[i]; ctl.order[i]=ctl.order[i+1]; ctl.order[i+1]=t; const l=document.getElementById('clist'); if(l) l.innerHTML=clistHTML(false); } },
   cpass(el){ const k=el.dataset.pk; if(ctl.passed[k]) delete ctl.passed[k]; else ctl.passed[k]=1; const l=document.getElementById('clist'); if(l) l.innerHTML=clistHTML(true); },
+  cinc(el){ ctl.inc[el.dataset.pk]=1; render(); },
   zoneopen(){ zoneSheet(); },
   zoneall(){ ctl.zall=1; zoneSheet(); },
   zonej(el){ ctl.zone={t:'j',j:+el.dataset.j}; tsHide(); render(); },
@@ -3851,7 +3817,8 @@ const G=[
 ['Partager et signaler','مشاركة وإبلاغ'],['Terminé','تم'],['OK','حسنًا'],['Terminé','تم'],['Suivi par verset','المتابعة آية بآية'],['Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.','لمتابعة سورة تحفظها آية بآية. يظهر في المتابعة لون خامس: «قيد الحفظ».'],['En cours','قيد الحفظ'],['Jusqu’à quel verset as-tu appris ?','إلى أي آية حفظت؟'],['sur {}','من {}'],['{} · page {}','{} · صفحة {}'],['Tout est appris ? Passer en Nouveau →','حفظتها كلها؟ انتقل إلى «جديد» ←'],['Sourate {} · verset {} sur {}','سورة {} · آية {} من {}'],['{} v. {}','{} آية {}'],['{} v. {}–{}','{} الآيات {}–{}'],['« En cours » se règle verset par verset : touche une page ou une sourate.','«قيد الحفظ» يُضبط آية بآية: المس صفحة أو سورة.'],['« En cours » se règle verset par verset : touche une sourate.','«قيد الحفظ» يُضبط آية بآية: المس سورة.'],['Partager l’appli','مشاركة التطبيق'],['Mode enseignant(e)','وضع المعلّم(ة)'],['Avec le mode enseignant(e), puis-je avoir des classes avec des profils adultes ?','في وضع المعلّم(ة)، هل يمكنني إنشاء أقسام بملفات للكبار وليس للأطفال فقط؟'],['Oui. Les classes fonctionnent avec tous les profils, adultes comme enfants. Quand tu crées un profil adulte (« Ajouter un profil »), tu choisis sa classe, comme pour un profil enfant. Tu peux aussi changer sa classe dans ses Réglages.','نعم. تعمل الأقسام مع جميع الملفات، للكبار وللأطفال. عند إنشاء ملف للكبار («إضافة ملف»)، تختار قسمه كما تفعل مع ملف طفل. ويمكنك أيضًا تغيير قسمه من إعداداته.'],['Comment suivre mes sourates verset par verset ?','كيف أتابع سوري آيةً بآية؟'],['Dans les Réglages de ton profil, active « Suivi par verset ».','في إعدادات ملفك، فعِّل «المتابعة آية بآية».'],['Dans le Suivi, touche la 5ᵉ couleur, « En cours », puis touche la sourate.','في المتابعة، المس اللون الخامس «قيد الحفظ»، ثم المس السورة.'],['Indique jusqu’à quel verset tu as appris, puis touche « OK ».','حدِّد إلى أي آية حفظت، ثم المس «حسنًا».'],['Les versets déjà appris entrent dans ta révision jadida.','تدخل الآيات التي حفظتها في مراجعة جديدة.'],['Pour les enseignants','للمعلّمين والمعلّمات'],['J’enseigne le Coran à plusieurs élèves : comment faire ?','أُعلِّم القرآن لعدد من الطلاب: كيف أفعل؟'],['Tout en bas de l’écran d’accueil, active « Mode enseignant(e) ». Une barre de recherche et des classes apparaissent. Ensuite, crée un profil par élève.','في أسفل الشاشة الرئيسية، فعِّل «وضع المعلّم(ة)». يظهر شريط بحث وأقسام. بعد ذلك، أنشئ ملفًا لكل طالب.'],['Comment ranger mes élèves par classe ?','كيف أرتِّب طلابي حسب القسم؟'],['Touche « + » à côté des classes pour en créer une.','المس «+» بجانب الأقسام لإنشاء قسم.'],['Quand tu ajoutes un élève, choisis sa classe. Pour un élève déjà créé, ouvre ses Réglages et choisis sa classe.','عند إضافة طالب، اختر قسمه. أما لطالب أُنشئ من قبل، فافتح إعداداته واختر قسمه.'],['Touche une classe pour ne voir que ses élèves.','المس قسمًا لتظهر طلابه فقط.'],['Appuie longtemps sur une classe pour la renommer ou la supprimer. Les élèves ne sont pas supprimés.','اضغط مطولًا على قسم لإعادة تسميته أو حذفه. لا يُحذف الطلاب.'],['Combien d’élèves puis-je ajouter ?','كم طالبًا يمكنني إضافة؟'],['Jusqu’à 50 profils et 20 classes.','حتى 50 ملفًا و20 قسمًا.'],['Mes élèves peuvent-ils suivre leur mémorisation eux-mêmes ?','هل يستطيع طلابي متابعة حفظهم بأنفسهم؟'],['Le suivi reste sur l’appareil où il est créé. Un élève qui utilise l’appli sur son propre téléphone a son propre suivi, que tu ne vois pas. Pour les suivre tous, crée leurs profils sur ton appareil.','تبقى المتابعة على الجهاز الذي أُنشئت عليه. الطالب الذي يستخدم التطبيق على هاتفه له متابعته الخاصة التي لا تراها. لمتابعتهم جميعًا، أنشئ ملفاتهم على جهازك.'],['Rechercher un prénom','ابحث عن اسم'],['Toutes','الكل'],['Classe','القسم'],['Classes','الأقسام'],['Nouvelle classe','قسم جديد'],['Modifier la classe','تعديل القسم'],['Donne un nom à ta classe ou à ton groupe.','أعطِ اسمًا لقسمك أو مجموعتك.'],['Nom de la classe','اسم القسم'],['Créer','إنشاء'],['Annuler','إلغاء'],['Supprimer la classe','حذف القسم'],['Aucun profil trouvé.','لم يتم العثور على أي ملف.'],['Écris un nom de classe.','اكتب اسم القسم.'],['Ce nom existe déjà.','هذا الاسم موجود مسبقًا.'],['Aucune','بدون'],['Envoyer le lien à quelqu’un','أرسل الرابط إلى من تحب'],
 ['Signaler une erreur','الإبلاغ عن خطأ'],['Ouvre un petit formulaire','يفتح نموذجًا صغيرًا'],['Lien copié.','تم نسخ الرابط.'],['Impossible de copier le lien.','تعذّر نسخ الرابط.'],
 ['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],
-['Séance','الحصة'],['Note sur l’élève','ملاحظة عن الطالب'],['Ex. : révise bien, à encourager','مثال: يراجع جيدًا، يحتاج تشجيعًا'],['Dernière séance : {}','آخر حصة: {}'],['Dernière séance :','آخر حصة:'],['Touche une page ou une sourate pour la colorer.','المس صفحة أو سورة لتلوينها.'],['Présent(e)','حاضر(ة)'],['Absent(e)','غائب(ة)'],['A récité','سمّع'],['À réciter : {}','للتسميع: {}'],['À réciter :','للتسميع:'],['Pas de travail en cours','لا يوجد عمل حالي'],['Tous','الكل'],['Groupes','المجموعات'],['Nouveau groupe','مجموعة جديدة'],['Modifier le groupe','تعديل المجموعة'],['Nom du groupe','اسم المجموعة'],['Élèves du groupe','طلاب المجموعة'],['Proposer d’après le Suivi','اقتراح حسب المتابعة'],['Supprimer le groupe','حذف المجموعة'],['Écris un nom de groupe.','اكتب اسم المجموعة.'],['Aucun élève pour l’instant.','لا يوجد طلاب حتى الآن.'],['Aucun élève dans cette sélection.','لا يوجد طلاب في هذا الاختيار.'],['Crée une classe avec « + », puis choisis la classe de chaque élève (dans ses Réglages ou à sa création).','أنشئ قسمًا بالزر «+»، ثم اختر قسم كل طالب (في إعداداته أو عند إنشائه).'],['{} présent(e)s · {} ont récité','{} حاضرون · {} سمّعوا'],['présent(e)s · ','حاضرون · '],['ont récité','سمّعوا'],['Contrôle mouraja’a','مراجعة جماعية'],['Zone','المنطقة'],['Choisir la zone','اختر المنطقة'],['Zone du contrôle','منطقة المراجعة'],['Élèves présent(e)s','الطلاب الحاضرون'],['Aucun élève présent.','لا يوجد طلاب حاضرون.'],['Commencer le contrôle','ابدأ المراجعة'],['Contrôle en cours','المراجعة جارية'],['Terminer','إنهاء'],['Déplacer','نقل'],['Échanger','تبديل'],['Passé(e)','انتهى'],['Juzz entiers','أجزاء كاملة'],['Grandes sourates, par hizb','السور الطويلة، حسب الحزب'],['Voir les 30 juzz','عرض الأجزاء الثلاثين'],['Hizb','الحزب'],['hizb {}','الحزب {}'],['Juzz {} · {}','الجزء {} · {}'],['À réciter aujourd’hui','للتسميع اليوم'],['Aucun travail en cours pour cet élève.','لا يوجد عمل حالي لهذا الطالب.'],['Choisir le travail','اختر العمل'],['Tout valider','تأكيد الكل'],['Validé','تم'],['À reprendre','للإعادة'],['Annuler','إلغاء'],['Pour la prochaine séance','للحصة القادمة'],['Rien de prévu pour l’instant.','لا شيء مقرر حاليًا.'],['Changer','تغيير'],['Quantité par séance','الكمية لكل حصة'],['Quantité par séance ({})','الكمية لكل حصة ({})'],['pages','صفحات'],['sourates','سور'],['Moins','أقل'],['Plus','أكثر'],['Ajouter un autre travail','إضافة عمل آخر'],['Changer le travail','تغيير العمل'],['Touche ce que l’élève doit réciter.','المس ما يجب أن يسمّعه الطالب.'],['Plus rien à proposer.','لا شيء آخر للاقتراح.'],['Choisir dans le Suivi','اختر من المتابعة'],['Note','ملاحظة'],['p. {}','ص {}'],['Retour','رجوع'],
+['Présent','حاضر'],['Absent','غائب'],['{} présents · {} ont récité','{} حاضرون · {} سمّعوا'],['présents · ','حاضرون · '],['Élèves présents','الطلاب الحاضرون'],['Passé','انتهى'],['Sélectionner sourate ou hizb','اختر سورة أو حزبًا'],['Choisir','اختر'],['Aucun élève présent ne connaît cette zone.','لا يوجد حاضر يعرف هذه المنطقة.'],['Ne connaissent pas encore cette zone','لا يعرفون هذه المنطقة بعد'],['Ajouter','إضافة'],
+['Séance','الحصة'],['Note sur l’élève','ملاحظة عن الطالب'],['Ex. : révise bien, à encourager','مثال: يراجع جيدًا، يحتاج تشجيعًا'],['Dernière séance : {}','آخر حصة: {}'],['Dernière séance :','آخر حصة:'],['Touche une page ou une sourate pour la colorer.','المس صفحة أو سورة لتلوينها.'],['Présent(e)','حاضر(ة)'],['Absent(e)','غائب(ة)'],['A récité','سمّع'],['À réciter : {}','للتسميع: {}'],['À réciter :','للتسميع:'],['Pas de travail en cours','لا يوجد عمل حالي'],['Tous','الكل'],['Groupes','المجموعات'],['Nouveau groupe','مجموعة جديدة'],['Modifier le groupe','تعديل المجموعة'],['Nom du groupe','اسم المجموعة'],['Élèves du groupe','طلاب المجموعة'],['Proposer d’après le Suivi','اقتراح حسب المتابعة'],['Supprimer le groupe','حذف المجموعة'],['Écris un nom de groupe.','اكتب اسم المجموعة.'],['Aucun élève pour l’instant.','لا يوجد طلاب حتى الآن.'],['Aucun élève dans cette sélection.','لا يوجد طلاب في هذا الاختيار.'],['Crée une classe avec « + », puis choisis la classe de chaque élève (dans ses Réglages ou à sa création).','أنشئ قسمًا بالزر «+»، ثم اختر قسم كل طالب (في إعداداته أو عند إنشائه).'],['{} présent(e)s · {} ont récité','{} حاضرون · {} سمّعوا'],['présent(e)s · ','حاضرون · '],['ont récité','سمّعوا'],['Contrôle mouraja’a','مراجعة جماعية'],['Zone','المنطقة'],['Choisir la zone','اختر المنطقة'],['Zone du contrôle','منطقة المراجعة'],['Élèves présents','الطلاب الحاضرون'],['Aucun élève présent.','لا يوجد طلاب حاضرون.'],['Commencer le contrôle','ابدأ المراجعة'],['Contrôle en cours','المراجعة جارية'],['Terminer','إنهاء'],['Déplacer','نقل'],['Échanger','تبديل'],['Passé(e)','انتهى'],['Juzz entiers','أجزاء كاملة'],['Grandes sourates, par hizb','السور الطويلة، حسب الحزب'],['Voir les 30 juzz','عرض الأجزاء الثلاثين'],['Hizb','الحزب'],['hizb {}','الحزب {}'],['Juzz {} · {}','الجزء {} · {}'],['À réciter aujourd’hui','للتسميع اليوم'],['Aucun travail en cours pour cet élève.','لا يوجد عمل حالي لهذا الطالب.'],['Choisir le travail','اختر العمل'],['Tout valider','تأكيد الكل'],['Validé','تم'],['À reprendre','للإعادة'],['Annuler','إلغاء'],['Pour la prochaine séance','للحصة القادمة'],['Rien de prévu pour l’instant.','لا شيء مقرر حاليًا.'],['Changer','تغيير'],['Quantité par séance','الكمية لكل حصة'],['Quantité par séance ({})','الكمية لكل حصة ({})'],['pages','صفحات'],['sourates','سور'],['Moins','أقل'],['Plus','أكثر'],['Ajouter un autre travail','إضافة عمل آخر'],['Changer le travail','تغيير العمل'],['Touche ce que l’élève doit réciter.','المس ما يجب أن يسمّعه الطالب.'],['Plus rien à proposer.','لا شيء آخر للاقتراح.'],['Choisir dans le Suivi','اختر من المتابعة'],['Note','ملاحظة'],['p. {}','ص {}'],['Retour','رجوع'],
 ];
 /* — moteur — */
 const nrm=s=>s.replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim();
