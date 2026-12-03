@@ -843,6 +843,7 @@ function sanitize(o){
     if(typeof p.note==='string'&&p.note.trim()) q.note=p.note.slice(0,600);
     if(/^\d{4}-\d{2}-\d{2}$/.test(String(p.ls||''))) q.ls=p.ls;
     if(p.tmo&&typeof p.tmo==='object'){ const t={}; Object.keys(p.tmo).forEach(k=>{ if(valid.has(k)&&(p.tmo[k]==='o'||p.tmo[k]==='b')) t[k]=p.tmo[k]; }); if(Object.keys(t).length) q.tmo=t; }
+    if(p.pn&&typeof p.pn==='object'){ const t={}; Object.keys(p.pn).forEach(k=>{ if(valid.has(k)) t[k]=1; }); if(Object.keys(t).length) q.pn=t; }
     ['lv','vt','vq'].forEach(f=>{ if(p[f]&&typeof p[f]==='object'){ const t={}; Object.keys(p[f]).forEach(k=>{ const n=Math.floor(+p[f][k]); if(valid.has(k)&&n>=0&&n<=400) t[k]=n; }); if(Object.keys(t).length) q[f]=t; } });
     if(Array.isArray(p.rv)){ const r=p.rv.filter((x,i,a)=>typeof x==='string'&&a.indexOf(x)===i&&((/^j(\d+)$/.test(x)&&+x.slice(1)>=1&&+x.slice(1)<=30)||(/^s(\d+)h(\d+)$/.test(x)&&+x.split('h')[0].slice(1)>=1&&+x.split('h')[0].slice(1)<=114&&+x.split('h')[1]>=1&&+x.split('h')[1]<=60))).slice(0,20); if(r.length) q.rv=r; }
     if(Math.round(+p.cnt)>=1&&Math.round(+p.cnt)<=10) q.cnt=Math.round(+p.cnt);
@@ -1497,7 +1498,7 @@ function juzBlock(j,items,marks){
     <p class="remrow"><button class="link" data-act="alljuz" data-j="${j.id}">Appliquer la couleur à tout le juzz</button>${rem?` &nbsp; ${rem}`:''}</p>`;
   return accHTML(j.id,esc(j.fr),(c.v+c.o+c.b+c.e)+' sourates sur '+items.length,c,items.length,body);
 }
-function viewMarks(k){ const P=state.profiles[k]; if(!tmS(P)) return P.marks; const q=seance().q[k]; if(!q) return P.marks; const m=Object.assign({},P.marks); Object.keys(m).forEach(id=>{ if(m[id]==='e'&&q.indexOf(id)<0) delete m[id]; }); return m; }
+function viewMarks(k){ const P=state.profiles[k]; if(!tmS(P)||!P.pn) return P.marks; const m=Object.assign({},P.marks); Object.keys(P.pn).forEach(id=>{ if(m[id]==='e') delete m[id]; }); return m; }
 function suiviHTML(){
   const marks=viewMarks(pk);
   const tr=trackedFor(pk,state.profiles[pk].extra), trSet=new Set(tr);
@@ -1773,7 +1774,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.18';
+const APP_VERSION='1.13.19';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1956,7 +1957,7 @@ function paint(ids,st){
     ch.push([id,prev,P.fresh[id]||0,P.cur[id]||0]);
     if(st==='n') delete marks[id]; else marks[id]=st;
     if(st==='b') P.fresh[id]=Date.now(); else delete P.fresh[id];
-    if(st==='e'){ if(!P.cur[id]) P.cur[id]=1; } else delete P.cur[id];
+    if(st==='e'){ if(!P.cur[id]) P.cur[id]=1; if(P.pn) delete P.pn[id]; } else delete P.cur[id];
   });
   if(ch.length){ history.push({pk:pk,ch:ch}); if(history.length>60) history.shift(); save(); }
   return ch.length;
@@ -2511,14 +2512,14 @@ function workOrder(P,k){
 }
 function eList(P,k){ return workOrder(P,k).filter(i=>P.marks[i.id]==='e'); }
 function nextItem(P,k){ return workOrder(P,k).find(i=>!P.marks[i.id]); }
-function markE(P,id){ P.marks[id]='e'; P.cur=P.cur||{}; P.cur[id]=1; if(P.lv) delete P.lv[id]; if(P.vt) delete P.vt[id]; if(P.fresh) delete P.fresh[id]; }
+function markE(P,id,plan){ if(plan){ P.pn=P.pn||{}; P.pn[id]=1; } else if(P.pn) delete P.pn[id]; P.marks[id]='e'; P.cur=P.cur||{}; P.cur[id]=1; if(P.lv) delete P.lv[id]; if(P.vt) delete P.vt[id]; if(P.fresh) delete P.fresh[id]; }
 function cntOf(P,k){ return P.cnt||Math.max(1,eList(P,k).length); }
-function refill(P,k){ const c=cntOf(P,k), add=[]; let g=0; while(eList(P,k).length<c&&g++<12){ const n=nextItem(P,k); if(!n) break; markE(P,n.id); add.push(n.id); } return add; }
+function refill(P,k){ const c=cntOf(P,k), add=[]; let g=0; while(eList(P,k).length<c&&g++<12){ const n=nextItem(P,k); if(!n) break; markE(P,n.id,1); add.push(n.id); } return add; }
 function itH(it){ return it.kind==='b'?`<span>${esc(SUR[it.sn-1].fr)}</span> <span>p. ${it.p}</span>`:`<span>${esc(it.fr)}</span>`; }
 function lblList(items){
   return runsOf(items).map(r=>r.items[0].kind==='b'?`<span>${esc(SUR[r.items[0].sn-1].fr)}</span> <span>p. ${ranges(r.items.map(i=>i.p))}</span>`:r.items.map(x=>`<span>${esc(x.fr)}</span>`).join(', ')).join(' · ');
 }
-function todayQ(k){ const S=seance(), P=state.profiles[k]; if(!S.q[k]){ const l=eList(P,k).map(i=>i.id).concat(P.rv||[]); if(!l.length) return []; S.q[k]=l; } return S.q[k]; }
+function todayQ(k){ const S=seance(), P=state.profiles[k]; if(!S.q[k]){ const l=eList(P,k).map(i=>i.id).concat(P.rv||[]); if(!l.length) return []; S.q[k]=l; if(P.pn) l.forEach(id=>{ delete P.pn[id]; }); } return S.q[k]; }
 function isRv(id){ return /^j\d+$|^s\d+h\d+$/.test(id); }
 function rvZone(id){ let m=/^j(\d+)$/.exec(id); if(m) return {t:'j',j:+m[1]}; m=/^s(\d+)h(\d+)$/.exec(id); return m?{t:'s',n:+m[1],h:[+m[2]]}:null; }
 function rvH(id,short){ const z=rvZone(id); if(!z) return ''; return (short?'':'<span class="rvt">Réviser :</span> ')+(z.t==='j'?`<span>Juzz ${z.j} · ${esc(LANG==='ar'?JNA[z.j]:JN[z.j])}</span>`:`<span>${esc(SUR[z.n-1].fr)}</span> · <span>hizb ${z.h[0]}</span>`); }
@@ -2754,7 +2755,7 @@ Object.assign(handlers,{
   chgpick(el){
     const P=state.profiles[pk], id=el.dataset.id, old=chgFor;
     if(old&&P.marks[old]==='e'){ delete P.marks[old]; if(P.cur) delete P.cur[old]; const q=seance().q[pk]; if(q){ const i=q.indexOf(old); if(i>=0) q[i]=id; } }
-    markE(P,id); if(eList(P,pk).length>cntOf(P,pk)) P.cnt=Math.min(10,eList(P,pk).length);
+    { const q0=seance().q[pk]; markE(P,id,!!(q0&&q0.indexOf(id)<0)); } if(eList(P,pk).length>cntOf(P,pk)) P.cnt=Math.min(10,eList(P,pk).length);
     save(); tsHide(); render();
   },
   rvopen(){ rvx=0; rvSheet(); },
