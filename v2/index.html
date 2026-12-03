@@ -650,6 +650,7 @@ body.qwhite .credit{color:#767676}
 .rc .link.gray{color:var(--muted);text-decoration:none;font-weight:600;font-size:.9rem;min-height:0;padding:6px 0}
 .rc .rate.rq{padding:12px 14px;background:#EAF0F4;border-top:1px solid var(--line)}
 .rc .rpad,.rc .rall{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.rc .vend{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.8rem;color:var(--muted)}.rc .vend b{min-width:22px;text-align:center;color:var(--ink);font-size:.95rem}.stp.sm{width:28px;height:28px;font-size:1rem}
 .radd{display:flex;gap:8px;margin-top:12px}.radd .btn{flex:1;font-size:.88rem;border:1.5px dashed #9CC3B9;background:var(--surface);color:var(--accent);font-weight:700}
 .srow{margin:0;font-size:.95rem}.mute{color:var(--muted)}
 .rchk,.cchk{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);padding:2px 0;align-self:flex-start;min-height:32px}
@@ -796,6 +797,9 @@ function itemsFor(pk){
   return itemCache[key]||(itemCache[key]=buildItems(pk,ex));
 }
 function vRange(it,P){ const r=itemRange(it), x=r[0]-suraStart(it.sn)+1, len=r[1]-r[0]+1, c=Math.max(1,Math.min((P&&P.cur&&P.cur[it.id])||1,len)); return {x:x,len:len,c:c,last:x+c-1}; }
+function vtStep(id,d){ const P=state.profiles[pk], it=itemsFor(pk).find(i=>i.id===id); if(!it) return; const p=portion(P,it); P.vt=P.vt||{}; P.vt[id]=Math.max(p.from,Math.min(p.len,p.to+d)); save(); render(); }
+function portion(P,it){ const v=vRange(it,P), learned=Math.min(v.len,(P.lv&&P.lv[it.id])||0), from=learned+1, to=Math.max(from,Math.min(v.len,(P.vt&&P.vt[it.id])||v.len)); return {x:v.x,len:v.len,learned:learned,from:from,to:to,whole:learned===0&&to>=v.len}; }
+function vrTxt(it,x,a,b){ const fa=x+a-1, ta=x+b-1; return fa===ta?`<span>verset</span> ${fa}`:`<span>versets</span> ${fa} <span>à</span> ${ta}`; }
 function itemLabel(it){
   const P=state.profiles[pk], nm=it.kind==='b'?SUR[it.sn-1].fr:it.fr;
   if(P&&P.marks&&P.marks[it.id]==='e'&&!tmPlain(P)){ const v=vRange(it,P); return nm+' v. '+v.x+(v.last>v.x?'–'+v.last:''); }
@@ -838,6 +842,7 @@ function sanitize(o){
     if(typeof p.note==='string'&&p.note.trim()) q.note=p.note.slice(0,600);
     if(/^\d{4}-\d{2}-\d{2}$/.test(String(p.ls||''))) q.ls=p.ls;
     if(p.tmo&&typeof p.tmo==='object'){ const t={}; Object.keys(p.tmo).forEach(k=>{ if(valid.has(k)&&(p.tmo[k]==='o'||p.tmo[k]==='b')) t[k]=p.tmo[k]; }); if(Object.keys(t).length) q.tmo=t; }
+    ['lv','vt','vq'].forEach(f=>{ if(p[f]&&typeof p[f]==='object'){ const t={}; Object.keys(p[f]).forEach(k=>{ const n=Math.floor(+p[f][k]); if(valid.has(k)&&n>=0&&n<=400) t[k]=n; }); if(Object.keys(t).length) q[f]=t; } });
     if(Array.isArray(p.rv)){ const r=p.rv.filter((x,i,a)=>typeof x==='string'&&a.indexOf(x)===i&&((/^j(\d+)$/.test(x)&&+x.slice(1)>=1&&+x.slice(1)<=30)||(/^s(\d+)h(\d+)$/.test(x)&&+x.split('h')[0].slice(1)>=1&&+x.split('h')[0].slice(1)<=114&&+x.split('h')[1]>=1&&+x.split('h')[1]<=60))).slice(0,20); if(r.length) q.rv=r; }
     if(Math.round(+p.cnt)>=1&&Math.round(+p.cnt)<=10) q.cnt=Math.round(+p.cnt);
     if(Array.isArray(p.grp)){ const g=p.grp.filter((x,i,a)=>s.groups.some(y=>y.id===x)&&a.indexOf(x)===i); if(g.length) q.grp=g; }
@@ -1766,7 +1771,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.15';
+const APP_VERSION='1.13.16';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1932,7 +1937,7 @@ function vsHide(){ vsId=''; const el=document.getElementById('vsheet'); if(el){ 
 function vsSet(val){
   const it=vsItem(), P=state.profiles[pk]; if(!it||P.marks[it.id]!=='e') return;
   const v=vRange(it,P), mx=v.x+v.len-1, x=clamp(Math.round(val)||v.x,v.x,mx);
-  P.cur[it.id]=x-v.x+1; save(); render(); const inp=document.getElementById('vsin'); if(inp) inp.value=x;
+  P.cur[it.id]=x-v.x+1; P.lv=P.lv||{}; P.lv[it.id]=P.cur[it.id]; save(); render(); const inp=document.getElementById('vsin'); if(inp) inp.value=x;
 }
 function vsStep(d){ const it=vsItem(), P=state.profiles[pk]; if(!it) return; const v=vRange(it,P); vsSet(v.last+d); }
 
@@ -2497,7 +2502,7 @@ function workOrder(P,k){
 }
 function eList(P,k){ return workOrder(P,k).filter(i=>P.marks[i.id]==='e'); }
 function nextItem(P,k){ return workOrder(P,k).find(i=>!P.marks[i.id]); }
-function markE(P,id){ P.marks[id]='e'; P.cur=P.cur||{}; P.cur[id]=1; if(P.fresh) delete P.fresh[id]; }
+function markE(P,id){ P.marks[id]='e'; P.cur=P.cur||{}; P.cur[id]=1; if(P.lv) delete P.lv[id]; if(P.vt) delete P.vt[id]; if(P.fresh) delete P.fresh[id]; }
 function cntOf(P,k){ return P.cnt||Math.max(1,eList(P,k).length); }
 function refill(P,k){ const c=cntOf(P,k), add=[]; let g=0; while(eList(P,k).length<c&&g++<12){ const n=nextItem(P,k); if(!n) break; markE(P,n.id); add.push(n.id); } return add; }
 function itH(it){ return it.kind==='b'?`<span>${esc(SUR[it.sn-1].fr)}</span> <span>p. ${it.p}</span>`:`<span>${esc(it.fr)}</span>`; }
@@ -2513,13 +2518,15 @@ function recDo(k,id,res){
   if(S.r[k][id]) return;
   S.r[k][id]=res; S.rec[k]=1; P.ls=todayStr();
   if(isRv(id)){ if(res==='v') P.rv=(P.rv||[]).filter(x=>x!==id); if(P.rv&&!P.rv.length) delete P.rv; return; }
+  if(res==='v'){ const it=itemsFor(k).find(i=>i.id===id), pt=it&&portion(P,it); P.vq=P.vq||{}; P.vq[id]=pt?pt.learned:0;
+    if(pt&&pt.to<pt.len){ P.lv=P.lv||{}; P.lv[id]=pt.to; P.cur=P.cur||{}; P.cur[id]=pt.to; if(P.vt) delete P.vt[id]; return; } }
   if(res==='v'){ P.marks[id]='v'; if(P.cur) delete P.cur[id]; if(P.fresh) delete P.fresh[id]; S.ad[k]=S.ad[k]||{}; S.ad[k][id]=refill(P,k); }
 }
 function recUndo(k,id){
   const P=state.profiles[k], S=seance(), r=S.r[k]&&S.r[k][id]; if(!r) return;
   delete S.r[k][id];
   if(isRv(id)){ if(r==='v'&&(P.rv||[]).indexOf(id)<0) P.rv=(P.rv||[]).concat(id); }
-  else if(r==='v'){ markE(P,id); ((S.ad[k]&&S.ad[k][id])||[]).forEach(a=>{ if(P.marks[a]==='e'){ delete P.marks[a]; if(P.cur) delete P.cur[a]; } }); if(S.ad[k]) delete S.ad[k][id]; }
+  else if(r==='v'){ markE(P,id); if(P.vq&&P.vq[id]!==undefined){ const pv=P.vq[id]; if(pv>0){ P.lv=P.lv||{}; P.lv[id]=pv; } P.cur[id]=Math.max(1,pv); delete P.vq[id]; } ((S.ad[k]&&S.ad[k][id])||[]).forEach(a=>{ if(P.marks[a]==='e'){ delete P.marks[a]; if(P.cur) delete P.cur[a]; } }); if(S.ad[k]) delete S.ad[k][id]; }
   if(!Object.keys(S.r[k]).length) delete S.rec[k];
 }
 let chgFor=null, pickW=false;
@@ -2552,12 +2559,19 @@ function seanceHTML(){
 function recitHTML(){
   const P=state.profiles[pk], S=seance(), q=todayQ(pk), all=itemsFor(pk), R=S.r[pk]||{};
   const keep=id=>isRv(id)?((P.rv||[]).indexOf(id)>=0||R[id]):(P.marks[id]==='e'||R[id]);
-  const its=q.filter(keep), nxE=eList(P,pk).filter(i=>q.indexOf(i.id)<0), nxR=(P.rv||[]).filter(id=>q.indexOf(id)<0);
+  const its=q.filter(keep), nxE=eList(P,pk).filter(i=>q.indexOf(i.id)<0), cont=q.filter(id=>!isRv(id)&&R[id]==='v'&&P.marks[id]==='e'), nxR=(P.rv||[]).filter(id=>q.indexOf(id)<0);
   const hz=id=>isRv(id)?rvH(id):itH(all.find(i=>i.id===id));
   const pend=its.filter(id=>!R[id]);
   const unit=(nxE[0]||all.find(i=>i.id===its[0])||nextItem(P,pk)||{}).kind==='b'?'pages':'sourates';
-  const sub=id=>{ if(isRv(id)) return ''; const it=all.find(i=>i.id===id); return it&&it.kind==='s'?`<small><span>Sourate</span> ${it.sn}</small>`:''; };
-  const nm=id=>`<div class="nm"><b>${hz(id)}</b>${sub(id)}</div>`;
+  const sub=(id,nx)=>{ if(isRv(id)) return ''; const it=all.find(i=>i.id===id); if(!it) return ''; let a,b,x=vRange(it,P).x, len=vRange(it,P).len, whole;
+    if(!nx&&R[id]==='v'&&P.marks[id]==='e'&&P.vq&&P.vq[id]!==undefined){ a=P.vq[id]+1; b=(P.lv&&P.lv[id])||a; whole=false; }
+    else if(!nx&&R[id]==='v'){ a=1; b=len; whole=true; }
+    else { const p=portion(P,it); a=p.from; b=p.to; whole=p.whole; }
+    const head=it.kind==='s'?`<span>Sourate</span> ${it.sn}`:''; const vr=whole?'':vrTxt(it,x,a,b);
+    return (head||vr)?`<small>${head}${head&&vr?' · ':''}${vr}</small>`:''; };
+  const vend=(id,nx)=>{ if(isRv(id)||(R[id]&&!nx)) return ''; const it=all.find(i=>i.id===id); if(!it) return ''; const p=portion(P,it); if(p.len-p.learned<2) return '';
+    return `<span class="vend"><span>jusqu’au verset</span> <button class="stp sm" data-act="vtm" data-id="${id}" aria-label="Moins">−</button><b>${p.x+p.to-1}</b><button class="stp sm" data-act="vtp" data-id="${id}" aria-label="Plus">+</button></span>`; };
+  const nm=(id,nx)=>`<div class="nm"><b>${hz(id)}</b>${sub(id,nx)}${vend(id,nx)}</div>`;
   const cnt=(n,k)=>`<em><span>${n}</span> <span>${n>1?k:(k==='pages'?'page':'sourate')}</span></em>`;
   const line=id=>{ const r=R[id];
     return `<li class="rrow">${nm(id)}${r?`<span class="rst ${r}">${r==='v'?'<span>✓</span> <span>Validé</span>':'<span>↻</span> <span>À revoir</span>'}</span><button class="link gray" data-act="recundo" data-id="${id}">Annuler</button>`
@@ -2566,8 +2580,8 @@ function recitHTML(){
   let h=`${P.note?`<section class="card"><p class="note"><b>Note</b> · ${esc(P.note)}</p></section>`:''}
     <section class="card rc"><div class="hd g"><span>À réciter aujourd’hui</span>${its.length?cnt(its.length,unit):''}</div>${its.length?`<ul class="rlist">${its.map(line).join('')}</ul>${pend.length>1?'<div class="rall"><button class="btn" data-act="recall">Tout valider</button></div>':''}`
       :'<div class="rpad"><p class="note">Aucun travail en cours pour cet élève.</p><button class="btn primary" data-act="chgopen" data-id="">Choisir le travail</button></div>'}</section>`;
-  if(its.length||nxE.length||nxR.length){
-    h+=`<section class="card rc"><div class="hd n"><span>Pour la prochaine séance</span>${nxE.length?cnt(nxE.length,unit):''}</div>${(nxE.length||nxR.length)?`<ul class="rlist">${nxE.map(i=>`<li class="rrow">${nm(i.id)}<button class="link gray" data-act="chgopen" data-id="${i.id}">Changer</button></li>`).join('')}${nxR.map(id=>`<li class="rrow">${nm(id)}<button class="link gray" data-act="rvdel" data-id="${id}">Retirer</button></li>`).join('')}</ul>`:'<div class="rpad"><p class="note">Rien de prévu pour l’instant.</p></div>'}
+  if(its.length||nxE.length||nxR.length||cont.length){
+    h+=`<section class="card rc"><div class="hd n"><span>Pour la prochaine séance</span>${(nxE.length+cont.length)?cnt(nxE.length+cont.length,unit):''}</div>${(nxE.length||nxR.length||cont.length)?`<ul class="rlist">${cont.map(id=>`<li class="rrow">${nm(id,1)}</li>`).join('')}${nxE.map(i=>`<li class="rrow">${nm(i.id,1)}<button class="link gray" data-act="chgopen" data-id="${i.id}">Changer</button></li>`).join('')}${nxR.map(id=>`<li class="rrow">${nm(id)}<button class="link gray" data-act="rvdel" data-id="${id}">Retirer</button></li>`).join('')}</ul>`:'<div class="rpad"><p class="note">Rien de prévu pour l’instant.</p></div>'}
       <div class="rate rq"><span>Par séance</span><span class="stepper"><button class="stp" data-act="cntm" aria-label="Moins">−</button><b>${cntOf(P,pk)}</b><button class="stp" data-act="cntp" aria-label="Plus">+</button></span></div></section>
     <div class="radd"><button class="btn" data-act="cntp"><span>+</span> <span>${unit==='pages'?'Page suivante':'Sourate suivante'}</span></button><button class="btn" data-act="rvopen"><span>Réviser un hizb</span></button></div>`;
   }
@@ -2724,6 +2738,7 @@ Object.assign(handlers,{
   recrep(el){ recDo(pk,el.dataset.id,'r'); save(); render(); },
   recall(){ const q=todayQ(pk), R=seance().r[pk]||{}; q.filter(id=>!R[id]).forEach(id=>recDo(pk,id,'v')); save(); render(); },
   recundo(el){ recUndo(pk,el.dataset.id); save(); render(); },
+  vtm(el){ vtStep(el.dataset.id,-1); }, vtp(el){ vtStep(el.dataset.id,1); },
   cntm(){ const P=state.profiles[pk], q=todayQ(pk), nx=eList(P,pk).filter(i=>q.indexOf(i.id)<0); if(nx.length){ const l=nx[nx.length-1]; delete P.marks[l.id]; if(P.cur) delete P.cur[l.id]; } P.cnt=Math.max(1,cntOf(P,pk)-1); save(); render(); },
   cntp(){ const P=state.profiles[pk]; P.cnt=Math.min(10,cntOf(P,pk)+1); refill(P,pk); save(); render(); },
   chgopen(el){ chgSheet(el.dataset.id||''); },
@@ -3727,7 +3742,7 @@ const G=[
 ['Page {}, {}','صفحة {}، {}'],['Page {}','صفحة {}'],['Pages {} à {}','الصفحات {} إلى {}'],
 ['{} pages sur {}','{} صفحة من {}'],['{} sourates sur {}','{} سورة من {}'],['{} page sur {}','{} صفحة من {}'],
 ['Retirer cette sourate ?','إزالة هذه السورة؟'],['Retirer cette sourate','إزالة هذه السورة'],['Retirer ce juzz ?','إزالة هذا الجزء؟'],['Retirer ce juzz','إزالة هذا الجزء'],
-['Oui','نعم'],['Non','لا'],['Annuler','إلغاء'],['Sourate suivante','السورة التالية'],['Page suivante','الصفحة التالية'],['Réviser un hizb','مراجعة حزب'],['Par séance','لكل حصة'],['sourate','سورة'],['page','صفحة'],['Fermer','إغلاق'],['‹ Fermer','› إغلاق'],['Retour','رجوع'],
+['Oui','نعم'],['Non','لا'],['Annuler','إلغاء'],['Sourate suivante','السورة التالية'],['Page suivante','الصفحة التالية'],['Réviser un hizb','مراجعة حزب'],['Par séance','لكل حصة'],['sourate','سورة'],['page','صفحة'],['verset','آية'],['versets','آيات'],['à','إلى'],['jusqu’au verset','حتى الآية'],['Fermer','إغلاق'],['‹ Fermer','› إغلاق'],['Retour','رجوع'],
 ['Appliquer la couleur à tout le juzz','تطبيق اللون على الجزء كله'],
 ['Sourate {} · page {}','سورة {} · صفحة {}'],['{} p. {}','{} ص {}'],
 ['Touche une page pour la colorer. Pour une sourate entière, choisis une couleur puis touche-la.','المس صفحة لتلوينها. ولسورة كاملة، اختر لونًا ثم المس السورة.'],
