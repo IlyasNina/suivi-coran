@@ -651,7 +651,7 @@ body.qwhite .credit{color:#767676}
 .rc .rate.rq{padding:12px 14px;background:#EAF0F4;border-top:1px solid var(--line)}
 .rc .rpad,.rc .rall{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .rc .vend{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.8rem;color:var(--muted)}.rc .vend b{min-width:22px;text-align:center;color:var(--ink);font-size:.95rem}.stp.sm{width:28px;height:28px;font-size:1rem}
-.radd{display:grid;gap:10px;margin-top:12px}.radd .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border-radius:14px;font-size:1rem}.radd .btn svg{width:20px;height:20px;flex:none}.radd .btn.primary{box-shadow:0 2px 0 #14503f,0 6px 14px rgba(31,107,88,.25)}.radd .btn.sec{background:#E3F0EB;color:var(--accent);border:1.5px solid #B9D9CE;box-shadow:0 2px 0 #cfe3db}
+.xbtn{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--mute);display:inline-grid;place-items:center;padding:0;cursor:pointer}.xbtn svg{width:15px;height:15px}.rc{overflow:hidden}.rc .rrow[data-sw]{position:relative;background:#fff;touch-action:pan-y;user-select:none;-webkit-user-select:none}.rc .rrow[data-sw]::after{content:'Retirer';position:absolute;left:100%;top:0;bottom:0;width:420px;background:#D9534F;color:#fff;font-weight:700;display:flex;align-items:center;padding-left:18px}.rc .rrow.swp{transition:none}.radd{display:grid;gap:10px;margin-top:12px}.radd .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border-radius:14px;font-size:1rem}.radd .btn svg{width:20px;height:20px;flex:none}.radd .btn.primary{box-shadow:0 2px 0 #14503f,0 6px 14px rgba(31,107,88,.25)}.radd .btn.sec{background:#E3F0EB;color:var(--accent);border:1.5px solid #B9D9CE;box-shadow:0 2px 0 #cfe3db}
 .srow{margin:0;font-size:.95rem}.mute{color:var(--muted)}
 .rchk,.cchk{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);padding:2px 0;align-self:flex-start;min-height:32px}
 .rchk .bx,.cchk .bx,.mrow.chk .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;background:var(--bg);flex:none}
@@ -1774,7 +1774,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.23';
+const APP_VERSION='1.13.24';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2540,6 +2540,21 @@ function recUndo(k,id){
   if(!Object.keys(S.r[k]).length) delete S.rec[k];
 }
 let chgFor=null, pickW=false;
+function nxRemove(id){ const P=state.profiles[pk]; if(!P) return;
+  if(isRv(id)){ P.rv=(P.rv||[]).filter(x=>x!==id); if(!P.rv.length) delete P.rv; }
+  else { delete P.marks[id]; ['cur','lv','vt','vq','pn','fresh'].forEach(f=>{ if(P[f]) delete P[f][id]; }); P.cnt=Math.max(1,cntOf(P,pk)-1); }
+  save(); render(); }
+(function(){ let r=null,sx=0,sy=0,dx=0,drag=false,pid=null;
+  document.addEventListener('pointerdown',e=>{ const x=e.target.closest&&e.target.closest('.rrow[data-sw]'); if(!x||e.target.closest('button')) return; r=x; sx=e.clientX; sy=e.clientY; dx=0; drag=false; pid=e.pointerId; });
+  document.addEventListener('pointermove',e=>{ if(!r||e.pointerId!==pid) return; const mx=e.clientX-sx, my=e.clientY-sy;
+    if(!drag&&Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.4){ drag=true; r.classList.add('swp'); try{ r.setPointerCapture(e.pointerId); }catch(_){} }
+    if(drag){ dx=Math.min(0,mx); r.style.transform='translateX('+dx+'px)'; } });
+  const end=e=>{ if(!r||e.pointerId!==pid) return; const x=r, id=x.dataset.sw, w=x.offsetWidth; r=null;
+    if(!drag) return; x.classList.remove('swp');
+    if(dx<-Math.min(110,w*.35)){ x.style.transition='transform .18s'; x.style.transform='translateX(-'+w+'px)'; setTimeout(()=>nxRemove(id),170); }
+    else { x.style.transition='transform .18s'; x.style.transform=''; setTimeout(()=>{ x.style.transition=''; },200); } };
+  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+})();
 function sList(){
   if(hcls&&!state.classes.some(c=>c.id===hcls)) hcls='';
   return visIds().filter(k=>{ const P=state.profiles[k]; return !hcls||P.cls===hcls; });
@@ -2584,14 +2599,14 @@ function recitHTML(){
   const nm=(id,nx,ed)=>`<div class="nm"><b>${hz(id)}</b>${sub(id,nx)}${vend(id,nx)}${ed&&!isRv(id)?`<button class="link gray ed" data-act="chgopen" data-id="${id}">Modifier</button>`:''}</div>`;
   const cnt=(n,k)=>`<em><span>${n}</span> <span>${n>1?k:(k==='pages'?'page':'sourate')}</span></em>`;
   const line=id=>{ const r=R[id];
-    return `<li class="rrow">${nm(id,0,!r)}${r?`<span class="rst ${r}">${r==='v'?'<span>✓</span> <span>Validé</span>':'<span>↻</span> <span>À revoir</span>'}</span><button class="link gray" data-act="recundo" data-id="${id}">Annuler</button>`
+    return `<li class="rrow">${nm(id,0,!r)}${r?`<span class="rst ${r}">${r==='v'?'<span>✓</span> <span>Validé</span>':'<span>↻</span> <span>À revoir</span>'}</span><button class="xbtn" data-act="recundo" data-id="${id}" aria-label="Annuler" title="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>`
       :`<span class="rbt"><button class="btn rb" data-act="recrep" data-id="${id}">À revoir</button><button class="btn primary rb" data-act="recval" data-id="${id}">Validé</button></span>`}</li>`; };
   if((P.cnt||0)<nxE.length) P.cnt=nxE.length;
   let h=`${P.note?`<section class="card"><p class="note"><b>Note</b> · ${esc(P.note)}</p></section>`:''}
     <section class="card rc"><div class="hd g"><span>À réciter aujourd’hui</span>${its.length?cnt(its.length,unit):''}</div>${its.length?`<ul class="rlist">${its.map(line).join('')}</ul>${pend.length>1?'<div class="rall"><button class="btn" data-act="recall">Tout valider</button></div>':''}`
       :'<div class="rpad"><p class="note">Aucun travail en cours pour cet élève.</p><button class="btn primary" data-act="chgopen" data-id="">Choisir le travail</button></div>'}</section>`;
   if(its.length||nxE.length||nxR.length||cont.length){
-    h+=`<section class="card rc"><div class="hd n"><span><span aria-hidden="true">🗓️</span> <span>Pour la prochaine séance</span></span>${(nxE.length+cont.length)?cnt(nxE.length+cont.length,unit):''}</div>${(nxE.length||nxR.length||cont.length)?`<ul class="rlist">${cont.map(id=>`<li class="rrow">${nm(id,1)}</li>`).join('')}${nxE.map(i=>`<li class="rrow">${nm(i.id,1)}<button class="link gray" data-act="chgopen" data-id="${i.id}">Modifier</button></li>`).join('')}${nxR.map(id=>`<li class="rrow">${nm(id)}<button class="link gray" data-act="rvdel" data-id="${id}">Retirer</button></li>`).join('')}</ul>`:'<div class="rpad"><p class="note">Rien de prévu pour l’instant.</p></div>'}
+    h+=`<section class="card rc"><div class="hd n"><span><span aria-hidden="true">🗓️</span> <span>Pour la prochaine séance</span></span>${(nxE.length+cont.length)?cnt(nxE.length+cont.length,unit):''}</div>${(nxE.length||nxR.length||cont.length)?`<ul class="rlist">${cont.map(id=>`<li class="rrow">${nm(id,1)}</li>`).join('')}${nxE.map(i=>`<li class="rrow" data-sw="${i.id}">${nm(i.id,1)}<button class="link gray" data-act="chgopen" data-id="${i.id}">Modifier</button></li>`).join('')}${nxR.map(id=>`<li class="rrow" data-sw="${id}">${nm(id)}<button class="link gray" data-act="rvdel" data-id="${id}">Retirer</button></li>`).join('')}</ul>`:'<div class="rpad"><p class="note">Rien de prévu pour l’instant.</p></div>'}
       </section>
     <div class="radd"><button class="btn primary" data-act="cntp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg><span>${unit==='pages'?'Ajouter la page suivante':'Ajouter la sourate suivante'}</span></button><button class="btn sec" data-act="rvopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z M12 6v13.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg><span>Réviser un hizb</span></button></div>`;
   }
@@ -2769,6 +2784,7 @@ Object.assign(handlers,{
   rvj(el){ rvTog('j'+el.dataset.j); },
   rvh(el){ rvTog('s'+el.dataset.n+'h'+el.dataset.h); },
   rvok(){ tsHide(); render(); },
+  swdel(el){ nxRemove(el.dataset.id); },
   rvdel(el){ const P=state.profiles[pk]; P.rv=(P.rv||[]).filter(x=>x!==el.dataset.id); if(!P.rv.length) delete P.rv; save(); render(); }
 });
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='tnote'){ const P=state.profiles[pk]; if(!P) return; const v=e.target.value.slice(0,600); if(v.trim()) P.note=v; else delete P.note; save(); } });
