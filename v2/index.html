@@ -1774,7 +1774,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.13.22';
+const APP_VERSION='1.13.23';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2519,7 +2519,7 @@ function itH(it){ return it.kind==='b'?`<span>${esc(SUR[it.sn-1].fr)}</span> <sp
 function lblList(items){
   return runsOf(items).map(r=>r.items[0].kind==='b'?`<span>${esc(SUR[r.items[0].sn-1].fr)}</span> <span>p. ${ranges(r.items.map(i=>i.p))}</span>`:r.items.map(x=>`<span>${esc(x.fr)}</span>`).join(', ')).join(' · ');
 }
-function todayQ(k){ const S=seance(), P=state.profiles[k]; if(!S.q[k]){ const l=eList(P,k).map(i=>i.id).concat(P.rv||[]); if(!l.length) return []; S.q[k]=l; if(P.pn) l.forEach(id=>{ delete P.pn[id]; }); } return S.q[k]; }
+function todayQ(k){ const S=seance(), P=state.profiles[k]; if(S.q[k]&&!Object.keys(S.r[k]||{}).length){ const add=eList(P,k).filter(i=>(!P.pn||!P.pn[i.id])&&S.q[k].indexOf(i.id)<0).map(i=>i.id); if(add.length) S.q[k]=S.q[k].concat(add); } if(!S.q[k]){ const l=eList(P,k).map(i=>i.id).concat(P.rv||[]); if(!l.length) return []; S.q[k]=l; if(P.pn) l.forEach(id=>{ delete P.pn[id]; }); } return S.q[k]; }
 function isRv(id){ return /^j\d+$|^s\d+h\d+$/.test(id); }
 function rvZone(id){ let m=/^j(\d+)$/.exec(id); if(m) return {t:'j',j:+m[1]}; m=/^s(\d+)h(\d+)$/.exec(id); return m?{t:'s',n:+m[1],h:[+m[2]]}:null; }
 function rvH(id,short){ const z=rvZone(id); if(!z) return ''; return (short?'':'<span class="rvt">Réviser :</span> ')+(z.t==='j'?`<span>Juzz ${z.j} · ${esc(LANG==='ar'?JNA[z.j]:JN[z.j])}</span>`:`<span>${esc(SUR[z.n-1].fr)}</span> · <span>hizb ${z.h[0]}</span>`); }
