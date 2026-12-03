@@ -1651,7 +1651,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.11.12';
+const APP_VERSION='1.11.13';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1680,7 +1680,7 @@ function render(){
   if(tAud&&(main!=='test'||TS.step!=='ask'||tAudFor!==TS.id)) tAudStop();
   if(LP.on&&!(main==='quran'&&qv==='listen')) lStop();
   if(screen==='profile'&&!state.profiles[pk]) screen='home';
-  if(main!=='suivi') helpOpen=false;
+  if(main!=='suivi'&&main!=='plan') helpOpen=false;
   const y=window.scrollY;
   if(typeof qSelClear==='function') qSelClear(true);
   if(settleBlue()) save();
