@@ -221,7 +221,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .brushes.five{grid-template-columns:repeat(5,1fr);gap:5px}
 .brushes.five .brush{font-size:.7rem;min-height:62px;padding:4px 0;min-width:0;gap:3px}
 .brushes.five .brush b{font-size:1.05rem}
-.vbar{display:block;height:6px;border-radius:99px;background:#e6f49f;overflow:hidden;margin-top:6px}.vbar i{display:block;height:100%;background:#9bb81a;border-radius:99px}
+.vbar{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--v-bg) 28%,transparent);overflow:hidden;margin-top:7px}.vbar i{display:block;height:100%;background:var(--v-bg);border-radius:99px}.vleg{display:block;margin-top:5px;color:var(--muted);font-size:.9rem}.tx .vleg b,.vleg b{display:inline!important;font-size:inherit!important;font-weight:700;color:var(--v-ink)}.vleg span{display:inline!important}
 .vsheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);border-top:1.5px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .vsheet[hidden]{display:none}
 .hsearch{position:relative;margin-bottom:10px}.hsearch svg{position:absolute;left:12px;top:50%;margin-top:-11px;width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2;pointer-events:none}
@@ -1378,7 +1378,7 @@ function rowItem(it,marks,withRemove,compact){
   const rem=withRemove?removeControl(it.n):'';
   return `<li class="rowwrap"><button class="row${compact?' fat':''}" data-act="paint" data-id="${it.id}" aria-label="${esc(it.fr)}, ${ST[st].label}">
       <span class="sw st-${st}" aria-hidden="true">${ST[st].sym}</span>
-      <span class="tx"><b>${esc(it.fr)}</b>${st==='e'?(()=>{ const v=vRange(it,state.profiles[pk]); return `<span>Sourate ${it.n} · verset ${v.last} sur ${v.x+v.len-1}</span><span class="vbar" aria-hidden="true"><i style="width:${Math.round(v.c/v.len*100)}%"></i></span>`; })():`<span>Sourate ${it.n} · page ${it.p}</span>`}</span>
+      <span class="tx"><b>${esc(it.fr)}</b>${st==='e'?(()=>{ const v=vRange(it,state.profiles[pk]); const g=vProg(it,state.profiles[pk]); return `<span>Sourate ${it.n} · page ${it.p}</span><span class="vbar" aria-hidden="true"><i style="width:${Math.round(g.a/g.len*100)}%"></i></span><span class="vleg">${g.html}</span>`; })():`<span>Sourate ${it.n} · page ${it.p}</span>`}</span>
       ${compact?'':`<span class="ar" lang="ar">${it.ar}</span>`}</button>${rem?`<span class="remline">${rem}</span>`:''}</li>`;
 }
 function juzRemove(j){
@@ -1668,7 +1668,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.12.6';
+const APP_VERSION='1.12.7';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1823,6 +1823,7 @@ function vsShow(){
   el.hidden=false;
   const nm=it.kind==='b'?SUR[it.sn-1].fr+' · page '+it.p:it.fr;
   el.innerHTML=`<div class="vs"><h4>${esc(nm)}</h4><p class="vsq">Jusqu’à quel verset as-tu appris ?</p>
+    <div id="vspg"><span class="vbar" aria-hidden="true"><i style="width:${Math.round(vProg(it,P).a/v.len*100)}%"></i></span><span class="vleg">${vProg(it,P).html}</span></div>
     <div class="vsbox"><input id="vsin" type="text" inputmode="numeric" pattern="[0-9]*" value="${v.last}" aria-label="Dernier verset appris"><span class="vsarr"><button data-act="vsplus" aria-label="Un verset de plus"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 6.5 6 2.5l4 4"/></svg></button><button data-act="vsminus" aria-label="Un verset de moins"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5 6 5.5l4-4"/></svg></button></span></div>
     <button class="finish on vsfin" data-act="vsok"><span>OK</span><span class="fck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="chk" d="M5 12.5l4.5 4.5L19 7"/></svg></span></button></div>`;
   const inp=document.getElementById('vsin');
@@ -1834,7 +1835,9 @@ function vsSet(val){
   const it=vsItem(), P=state.profiles[pk]; if(!it||P.marks[it.id]!=='e') return;
   const v=vRange(it,P), mx=v.x+v.len-1, x=clamp(Math.round(val)||v.x,v.x,mx);
   P.cur[it.id]=x-v.x+1; save(); render(); const inp=document.getElementById('vsin'); if(inp) inp.value=x;
+  const pg=document.getElementById('vspg'); if(pg){ const g=vProg(it,P); pg.innerHTML=`<span class="vbar" aria-hidden="true"><i style="width:${Math.round(g.a/g.len*100)}%"></i></span><span class="vleg">${g.html}</span>`; }
 }
+function vProg(it,P){ const v=vRange(it,P), l=P.lv&&P.lv[it.id], c=(P.cur&&P.cur[it.id])||0, a=Math.min(v.len,l!=null?l:(c>1?c:0)); return {a:a,len:v.len,html:`<b>${a}/${v.len}</b> <span>${a>1?'versets acquis':'verset acquis'}</span>`}; }
 function vsStep(d){ const it=vsItem(), P=state.profiles[pk]; if(!it) return; const v=vRange(it,P); vsSet(v.last+d); }
 
 /* ---------- Actions ---------- */
@@ -3481,7 +3484,7 @@ const G=[
 ['SOURATE · {} VERSETS','السورة · {} آية'],['Sourate','السورة'],['DU VERSET','من الآية'],['AU VERSET','إلى الآية'],['DE LA PAGE','من الصفحة'],['À LA PAGE','إلى الصفحة'],
 ['Du verset','من الآية'],['Au verset','إلى الآية'],['De la page','من الصفحة'],['À la page','إلى الصفحة'],
 ['Chaque verset','كل آية'],['Toute la plage','المقطع كله'],['Pause entre deux','الاستراحة بين مرّتين'],['Vitesse','السرعة'],
-['Sourate suivante','السورة التالية'],['Pas disponible avec les pages.','غير متاح مع الصفحات.'],['Quand tous les tours sont finis.','عند انتهاء كل الدورات.'],['Choisis un nombre de tours, pas ∞.','اختر عددًا للدورات، وليس ∞.'],
+['Sourate suivante','السورة التالية'],['verset acquis','آية محفوظة'],['versets acquis','آيات محفوظة'],['Pas disponible avec les pages.','غير متاح مع الصفحات.'],['Quand tous les tours sont finis.','عند انتهاء كل الدورات.'],['Choisis un nombre de tours, pas ∞.','اختر عددًا للدورات، وليس ∞.'],
 ['Passer à la sourate suivante','الانتقال إلى السورة التالية'],['▶ Lancer l’écoute','▶ بدء الاستماع'],['Lancer l’écoute, {}','بدء الاستماع، {}'],
 ['Verset précédent','الآية السابقة'],['Verset suivant','الآية التالية'],['Pause','إيقاف مؤقت'],['Lecture','تشغيل'],
 ['Terminé. Touche ▶ pour recommencer.','انتهى. المس ▶ للإعادة.'],['Verset {} · tour {} · répétition {}','الآية {} · الدورة {} · التكرار {}'],

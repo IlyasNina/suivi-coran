@@ -798,7 +798,7 @@ function itemsFor(pk){
   return itemCache[key]||(itemCache[key]=buildItems(pk,ex));
 }
 function vRange(it,P){ const r=itemRange(it), x=r[0]-suraStart(it.sn)+1, len=r[1]-r[0]+1, c=Math.max(1,Math.min((P&&P.cur&&P.cur[it.id])||1,len)); return {x:x,len:len,c:c,last:x+c-1}; }
-function vProg(it,P){ const v=vRange(it,P), a=Math.min(v.len,(P.lv&&P.lv[it.id])||0); return {a:a,len:v.len,html:`<b>${a}/${v.len}</b> <span>${a>1?'versets acquis':'verset acquis'}</span>`}; }
+function vProg(it,P){ const v=vRange(it,P), l=P.lv&&P.lv[it.id], c=(P.cur&&P.cur[it.id])||0, a=Math.min(v.len,l!=null?l:(c>1?c:0)); return {a:a,len:v.len,html:`<b>${a}/${v.len}</b> <span>${a>1?'versets acquis':'verset acquis'}</span>`}; }
 function vtStep(id,d){ const P=state.profiles[pk], it=itemsFor(pk).find(i=>i.id===id); if(!it) return; const p=portion(P,it); P.vt=P.vt||{}; P.vt[id]=Math.max(p.from,Math.min(p.len,p.to+d)); save(); render(); }
 function portion(P,it){ const v=vRange(it,P), learned=Math.min(v.len,(P.lv&&P.lv[it.id])||0), from=learned+1, to=Math.max(from,Math.min(v.len,(P.vt&&P.vt[it.id])||v.len)); return {x:v.x,len:v.len,learned:learned,from:from,to:to,whole:learned===0&&to>=v.len}; }
 function vrTxt(it,x,a,b){ const fa=x+a-1, ta=x+b-1; return fa===ta?`<span>verset</span> ${fa}`:`<span>versets</span> ${fa} <span>à</span> ${ta}`; }
