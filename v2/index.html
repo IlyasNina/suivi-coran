@@ -1245,9 +1245,11 @@ function buildHizb(pk,k){
     const qw=days.map(d=>d.hz.reduce((a,z)=>a+z.w,0));
     const fr=L.filter(it=>marks[it.id]==='o'), need=it=>clamp(Math.round(clamp(fo+fragD(P,it.sn),1,7)*N/7),1,N);
     const seqF=[], km=fr.reduce((a,it)=>Math.max(a,need(it)),0); for(let j=0;j<km;j++) fr.filter(it=>need(it)>j).forEach(it=>seqF.push(it));
-    const FW=seqF.reduce((a,it)=>a+itemW(it),0); let lo=0,hi=700;
-    for(let t=0;t<60;t++){ const m=(lo+hi)/2, s=qw.reduce((a,v)=>a+Math.max(0,m-v),0); if(s>FW) hi=m; else lo=m; }
-    const cum=[]; qw.reduce((a,v,i)=>{ cum[i]=a+Math.max(0,lo-v); return cum[i]; },0);
+    /* Les pages fragiles sont réparties à peu près également chaque jour (comme en mode pages) : un jour de hizb long en reçoit un peu moins, un jour léger un peu plus, jamais zéro ni une pile.
+       Les tours se suivent bout à bout sur la boucle : une même page revient à environ une demi-boucle d'écart, jamais deux jours de suite. */
+    const FW=seqF.reduce((a,it)=>a+itemW(it),0), meanQ=qw.reduce((a,v)=>a+v,0)/N, avgF=FW/N;
+    let cp=qw.map(v=>clamp(avgF+0.25*(meanQ-v),0.75*avgF,1.25*avgF)); const csum=cp.reduce((a,v)=>a+v,0)||1; cp=cp.map(v=>v*FW/csum);
+    const cum=[]; cp.reduce((a,v,i)=>{ cum[i]=a+v; return cum[i]; },0);
     let acc=0; seqF.forEach(it=>{ const w=itemW(it); let d=cum.findIndex(v=>acc+w/2<v); if(d<0) d=N-1; for(let t=0;t<N&&days[d].reinf.some(x=>x.id===it.id);t++) d=(d+1)%N; if(!days[d].reinf.some(x=>x.id===it.id)) days[d].reinf.push(it); acc+=w; });
     L.filter(it=>marks[it.id]==='b').forEach(it=>days.forEach(d=>d.reinf.push(it)));
     days.forEach(d=>d.reinf.sort((a,b)=>(marks[a.id]==='o'?0:1)-(marks[b.id]==='o'?0:1)||order[a.id]-order[b.id]));
@@ -1786,7 +1788,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.14.11';
+const APP_VERSION='1.14.12';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
