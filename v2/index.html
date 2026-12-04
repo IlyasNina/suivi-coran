@@ -1163,7 +1163,9 @@ function hzStatsRaw(pk){
       pages+=w*mul; hz+=h*mul*(p.b-p.a+1)/z.v; zr=Math.max(zr,levelLaps(l)); });
     n+=zr; });
   const days=Math.round(hz*2), maxN=Math.min(40,n,days);
-  return {hizb:hz,pages:pages,learned:learned,maxN:maxN,ok:maxN>=3&&hz>=3};
+  /* Ce qui est appris compte, même coloré en fragile (une erreur de liaison ne retire pas le hifdh) : sourates entières fragiles comprises. */
+  let all=0; hzAtoms(cycleItems(pk,null)).forEach(z=>{ all+=Math.min(1,z.v/(halfEnd(z.r)-halfStart(z.r)+1))/2; });
+  return {hizb:hz,pages:pages,learned:learned,all:all,maxN:maxN,ok:maxN>=3&&Math.max(hz,all)>=3};
 }
 function hizbOn(P){ if(!P.loop||P.loop.mode!=='h') return false; const pk=state.order.find(k=>state.profiles[k]===P); return !!pk&&hzStats(pk).ok; }
 /* Quantités proposées : grisées si la boucle ferait moins de 3 jours, plus de 40, ou le même programme qu'un autre choix. */
@@ -1753,7 +1755,7 @@ function loopHTML(){
   const durRow=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle</label>
       <span class="rin"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span></span></div>`;
   let modeHTML=seg('Je révise par…','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
-  if(!hst.ok) modeHTML+='<p class="shint">Hizb : disponible à partir de 3 hizb à réviser.</p>';
+  if(!hst.ok) modeHTML+='<p class="shint">Hizb : disponible à partir de 3 hizb appris.</p>';
   if(hon) modeHTML+=seg('Je révise en fonction de…','hzset',[['n','La durée',!byQ],['q','La quantité par jour',byQ]]);
   if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+(C.some(c=>!c.ok)?'<p class="shint">Quantités grisées : indisponibles, car la boucle doit durer entre 3 et 40 jours.</p>':'')+'<div class="lgrp">'+`<div class="hzbox">${loopBox(pk,N)}</div>`; }
   else { const bx=loopBox(pk,N); modeHTML+='<div class="lgrp">'+durRow+(bx?`<div class="hzbox" id="hzlive">${bx}</div>`:''); }
@@ -1788,7 +1790,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.14.12';
+const APP_VERSION='1.14.13';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
