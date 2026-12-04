@@ -1654,7 +1654,7 @@ function vcard(k,t,p,poster,src,dur){
 function helpHTML(){
   return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Aide</h2></header>`+
   vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=2':'aide.mp4?v=22','3 min 30')+
-  vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.',LANG==='ar'?'aide-enseignant-ar-poster.jpg':'aide-enseignant-poster.jpg',LANG==='ar'?'aide-enseignant-ar.mp4?v=2':'aide-enseignant.mp4?v=19','1 min')+
+  vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.',LANG==='ar'?'aide-enseignant-ar-poster.jpg':'aide-enseignant-poster.jpg',LANG==='ar'?'aide-enseignant-ar.mp4?v=3':'aide-enseignant.mp4?v=20','1 min')+
   `<div class="faqsep"><h3>Questions fréquentes</h3></div>${FAQHTML()}`;
 }
 let setOpen=false; try{ if(sessionStorage.getItem('suivi-open-set')){ sessionStorage.removeItem('suivi-open-set'); setOpen=true; } }catch(e){}
@@ -1790,7 +1790,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.14.13';
+const APP_VERSION='1.14.14';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -2765,7 +2765,8 @@ document.addEventListener('pointermove',e=>{
   if(to!==cur){ ctl.order.splice(cur,1); ctl.order.splice(to,0,cdrag.k); const l=document.getElementById('clist'); if(l) l.innerHTML=clistHTML(false); }
 });
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{ if(!cdrag) return; cdrag=null; const l=document.getElementById('clist'); if(l&&ctl.on) l.innerHTML=clistHTML(ctl.step==='go'); }));
-function zoneSheet(){
+function zoneSheet(){ const z0=document.querySelector('.zscroll'), t0=z0?z0.scrollTop:0; zoneSheet0(); const z1=document.querySelector('.zscroll'); if(z1) z1.scrollTop=t0; }
+function zoneSheet0(){
   const z=ctl.zone, big=SUR.filter(s=>modeOf(s.n)==='pages');
   const jr=j=>`<li><button class="mrow" data-act="zonej" data-j="${j}"><span class="jn">${j}</span><span class="jt">${esc(LANG==='ar'?JNA[j]:JN[j])}</span><span class="ck">${z&&z.t==='j'&&z.j===j?SYCHK:''}</span></button></li>`;
   const js=ctl.zall?Array.from({length:30},(_,i)=>i+1):[30,29,28];
