@@ -221,7 +221,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .brushes.five{grid-template-columns:repeat(5,1fr);gap:5px}
 .brushes.five .brush{font-size:.7rem;min-height:62px;padding:4px 0;min-width:0;gap:3px}
 .brushes.five .brush b{font-size:1.05rem}
-.vbar{display:block;height:6px;border-radius:99px;background:#e6f49f;overflow:hidden;margin-top:6px}.vbar i{display:block;height:100%;background:#9bb81a;border-radius:99px}
+.vbar{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--v-bg) 28%,transparent);overflow:hidden;margin-top:7px}.vbar i{display:block;height:100%;background:var(--v-bg);border-radius:99px}.vleg{display:block;margin-top:5px;color:var(--muted);font-size:.86rem}.vleg b,.vl b{color:var(--v-ink);font-size:inherit;font-weight:700}.vw{display:block}.vl,.vl>span,.vl>b{display:inline!important}.tx .vl+.vl:before{content:''}
 .vsheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);border-top:1.5px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .vsheet[hidden]{display:none}
 .hsearch{position:relative;margin-bottom:10px}.hsearch svg{position:absolute;left:12px;top:50%;margin-top:-11px;width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2;pointer-events:none}
@@ -798,6 +798,7 @@ function itemsFor(pk){
   return itemCache[key]||(itemCache[key]=buildItems(pk,ex));
 }
 function vRange(it,P){ const r=itemRange(it), x=r[0]-suraStart(it.sn)+1, len=r[1]-r[0]+1, c=Math.max(1,Math.min((P&&P.cur&&P.cur[it.id])||1,len)); return {x:x,len:len,c:c,last:x+c-1}; }
+function vProg(it,P){ const v=vRange(it,P), mx=v.x+v.len-1, a=Math.min(v.len,(P.lv&&P.lv[it.id])||0), r=v.len-a; return {a:a,r:r,len:v.len,html:`<span class="vl"><b>${a}</b> <span>${a===1?'verset acquis':'versets acquis'}</span> · <span>reste</span> ${r}</span>`}; }
 function vtStep(id,d){ const P=state.profiles[pk], it=itemsFor(pk).find(i=>i.id===id); if(!it) return; const p=portion(P,it); P.vt=P.vt||{}; P.vt[id]=Math.max(p.from,Math.min(p.len,p.to+d)); save(); render(); }
 function portion(P,it){ const v=vRange(it,P), learned=Math.min(v.len,(P.lv&&P.lv[it.id])||0), from=learned+1, to=Math.max(from,Math.min(v.len,(P.vt&&P.vt[it.id])||v.len)); return {x:v.x,len:v.len,learned:learned,from:from,to:to,whole:learned===0&&to>=v.len}; }
 function vrTxt(it,x,a,b){ const fa=x+a-1, ta=x+b-1; return fa===ta?`<span>verset</span> ${fa}`:`<span>versets</span> ${fa} <span>à</span> ${ta}`; }
@@ -1484,7 +1485,7 @@ function rowItem(it,marks,withRemove,compact){
   const rem=withRemove?removeControl(it.n):'';
   return `<li class="rowwrap"><button class="row${compact?' fat':''}" data-act="paint" data-id="${it.id}" aria-label="${esc(it.fr)}, ${ST[st].label}">
       <span class="sw st-${st}" aria-hidden="true">${ST[st].sym}</span>
-      <span class="tx"><b>${esc(it.fr)}</b>${st==='e'&&!tmPlain()?(()=>{ const v=vRange(it,state.profiles[pk]); return `<span>Sourate ${it.n} · verset ${v.last} sur ${v.x+v.len-1}</span><span class="vbar" aria-hidden="true"><i style="width:${Math.round(v.c/v.len*100)}%"></i></span>`; })():`<span>Sourate ${it.n} · page ${it.p}</span>`}</span>
+      <span class="tx"><b>${esc(it.fr)}</b>${st==='e'&&!tmPlain()?(()=>{ const v=vRange(it,state.profiles[pk]); const g=vProg(it,state.profiles[pk]); return `<span class="vw"><span class="vl"><span>Sourate</span> ${it.n} · </span>${g.html}</span><span class="vbar" aria-hidden="true"><i style="width:${Math.round(g.a/g.len*100)}%"></i></span>`; })():`<span>Sourate ${it.n} · page ${it.p}</span>`}</span>
       ${compact?'':`<span class="ar" lang="ar">${it.ar}</span>`}</button>${rem?`<span class="remline">${rem}</span>`:''}</li>`;
 }
 function juzRemove(j){
@@ -1783,7 +1784,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.14.6';
+const APP_VERSION='1.14.7';
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
 (function(){
   let busy=false;
@@ -1940,6 +1941,7 @@ function vsShow(){
   el.hidden=false;
   const nm=it.kind==='b'?SUR[it.sn-1].fr+' · page '+it.p:it.fr;
   el.innerHTML=`<div class="vs"><h4>${esc(nm)}</h4><p class="vsq">Jusqu’à quel verset as-tu appris ?</p>
+    <div id="vspg"><span class="vbar" aria-hidden="true"><i style="width:${Math.round(vProg(it,P).a/v.len*100)}%"></i></span><span class="vleg">${vProg(it,P).html}</span></div>
     <div class="vsbox"><input id="vsin" type="text" inputmode="numeric" pattern="[0-9]*" value="${v.last}" aria-label="Dernier verset appris"><span class="vsarr"><button data-act="vsplus" aria-label="Un verset de plus"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 6.5 6 2.5l4 4"/></svg></button><button data-act="vsminus" aria-label="Un verset de moins"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M2 1.5 6 5.5l4-4"/></svg></button></span></div>
     <button class="finish on vsfin" data-act="vsok"><span>OK</span><span class="fck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="chk" d="M5 12.5l4.5 4.5L19 7"/></svg></span></button></div>`;
   const inp=document.getElementById('vsin');
@@ -1951,6 +1953,7 @@ function vsSet(val){
   const it=vsItem(), P=state.profiles[pk]; if(!it||P.marks[it.id]!=='e') return;
   const v=vRange(it,P), mx=v.x+v.len-1, x=clamp(Math.round(val)||v.x,v.x,mx);
   P.cur[it.id]=x-v.x+1; P.lv=P.lv||{}; P.lv[it.id]=P.cur[it.id]; save(); render(); const inp=document.getElementById('vsin'); if(inp) inp.value=x;
+  const pg=document.getElementById('vspg'); if(pg){ const g=vProg(it,P); pg.innerHTML=`<span class="vbar" aria-hidden="true"><i style="width:${Math.round(g.a/g.len*100)}%"></i></span><span class="vleg">${g.html}</span>`; if(typeof trDom==='function') trDom(pg); }
 }
 function vsStep(d){ const it=vsItem(), P=state.profiles[pk]; if(!it) return; const v=vRange(it,P); vsSet(v.last+d); }
 
@@ -3798,7 +3801,7 @@ const G=[
 ['Page {}, {}','صفحة {}، {}'],['Page {}','صفحة {}'],['Pages {} à {}','الصفحات {} إلى {}'],
 ['{} pages sur {}','{} صفحة من {}'],['{} sourates sur {}','{} سورة من {}'],['{} page sur {}','{} صفحة من {}'],
 ['Retirer cette sourate ?','إزالة هذه السورة؟'],['Retirer cette sourate','إزالة هذه السورة'],['Retirer ce juzz ?','إزالة هذا الجزء؟'],['Retirer ce juzz','إزالة هذا الجزء'],
-['Oui','نعم'],['Non','لا'],['Annuler','إلغاء'],['Sourate suivante','السورة التالية'],['Page suivante','الصفحة التالية'],['Réviser un hizb','مراجعة حزب'],['Par séance','لكل حصة'],['Ajouter la page suivante','إضافة الصفحة التالية'],['Ajouter la sourate suivante','إضافة السورة التالية'],['Ajouter la sourate/page suivante','إضافة السورة/الصفحة التالية'],['sourate','سورة'],['page','صفحة'],['verset','آية'],['versets','آيات'],['à','إلى'],['jusqu’au verset','حتى الآية'],['Élève (visible seulement en mode enseignant)','طالب (يظهر فقط في وضع المعلّم)'],['Choisis ou crée une classe.','اختر قسمًا أو أنشئ قسمًا.'],['Ou une nouvelle classe','أو قسم جديد'],['Nom de la classe','اسم القسم'],['Cette classe a encore des élèves. Change d’abord leur classe.','لا يزال في هذا القسم طلاب. غيّر قسمهم أولًا.'],['Fermer','إغلاق'],['‹ Fermer','› إغلاق'],['Retour','رجوع'],
+['Oui','نعم'],['Non','لا'],['Annuler','إلغاء'],['Sourate suivante','السورة التالية'],['verset acquis','آية محفوظة'],['versets acquis','آيات محفوظة'],['reste','المتبقّي'],['Page suivante','الصفحة التالية'],['Réviser un hizb','مراجعة حزب'],['Par séance','لكل حصة'],['Ajouter la page suivante','إضافة الصفحة التالية'],['Ajouter la sourate suivante','إضافة السورة التالية'],['Ajouter la sourate/page suivante','إضافة السورة/الصفحة التالية'],['sourate','سورة'],['page','صفحة'],['verset','آية'],['versets','آيات'],['à','إلى'],['jusqu’au verset','حتى الآية'],['Élève (visible seulement en mode enseignant)','طالب (يظهر فقط في وضع المعلّم)'],['Choisis ou crée une classe.','اختر قسمًا أو أنشئ قسمًا.'],['Ou une nouvelle classe','أو قسم جديد'],['Nom de la classe','اسم القسم'],['Cette classe a encore des élèves. Change d’abord leur classe.','لا يزال في هذا القسم طلاب. غيّر قسمهم أولًا.'],['Fermer','إغلاق'],['‹ Fermer','› إغلاق'],['Retour','رجوع'],
 ['Appliquer la couleur à tout le juzz','تطبيق اللون على الجزء كله'],
 ['Sourate {} · page {}','سورة {} · صفحة {}'],['{} p. {}','{} ص {}'],
 ['Touche une page pour la colorer. Pour une sourate entière, choisis une couleur puis touche-la.','المس صفحة لتلوينها. ولسورة كاملة، اختر لونًا ثم المس السورة.'],
