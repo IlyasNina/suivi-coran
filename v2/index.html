@@ -1680,7 +1680,7 @@ function vcard(k,t,p,poster,src,dur){
 function helpHTML(){
   return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Aide</h2></header>`+
   vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=6':'aide.mp4?v=26','3 min 30')+
-  vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.',LANG==='ar'?'aide-enseignant-ar-poster.jpg':'aide-enseignant-poster.jpg',LANG==='ar'?'aide-enseignant-ar.mp4?v=6':'aide-enseignant.mp4?v=24',LANG==='ar'?'4 min 30':'3 min 50')+
+  vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.',LANG==='ar'?'aide-enseignant-ar-poster.jpg':'aide-enseignant-poster.jpg',LANG==='ar'?'aide-enseignant-ar.mp4?v=6':'aide-enseignant.mp4?v=25',LANG==='ar'?'4 min 30':'3 min 50')+
   `<div class="faqsep"><h3>Questions fréquentes</h3></div>${FAQHTML()}`;
 }
 let setOpen=false; try{ if(sessionStorage.getItem('suivi-open-set')){ sessionStorage.removeItem('suivi-open-set'); setOpen=true; } }catch(e){}
@@ -1816,7 +1816,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.16.2';
+const APP_VERSION='1.16.3';
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
