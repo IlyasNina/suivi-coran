@@ -386,6 +386,8 @@ html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i
 .bl{margin:6px 0 0;padding-left:20px}
 .bl li{font-size:1.05rem;margin:3px 0}
 .bl li::marker{color:var(--muted)}
+.bl .fp{font:inherit;color:inherit;background:none;border:0;padding:3px 0;margin:-3px 0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:line-through transparent;text-decoration-thickness:1.5px;transition:opacity .15s}
+.bl .fp.x{opacity:.4;text-decoration-color:currentColor}
 .bh{margin:8px 0 0;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .finish{margin-top:14px;border:2px solid var(--line);color:var(--muted);border-radius:14px;min-height:50px;display:flex;align-items:center;justify-content:center;font-weight:700;text-align:center}
 .finish{position:relative;margin-bottom:10px;gap:10px;box-shadow:0 4px 0 #D2CDB9,0 8px 14px rgba(27,43,38,.08),inset 0 2px 0 rgba(255,255,255,.9)}
@@ -906,6 +908,7 @@ function sanitize(o){
           const v=p.done[wk][d];
           if(!/^[0-6]$/.test(d)||!v||typeof v!=='object') continue;
           (q.done[wk]=q.done[wk]||{})[d]={b:v.b?1:0,r:v.r?1:0,p:v.p?1:0};
+          if(Array.isArray(v.x)){ const xs=v.x.filter(i=>typeof i==='string'&&i.length<=40).slice(0,300); if(xs.length) q.done[wk][d].x=xs; }
         }
       }
     }
@@ -1606,7 +1609,7 @@ function planHTML(){
     const d=plan[selDay], dn=doneOf(pk,selDay);
     const sc=daySecs(pk,d), oranges=sc.oranges, blues=sc.blues, secs=[];
     if(d.block.length) secs.push(['tl-v',SYCHK,'b','Révision qadima','',d.hz?hizbLines(d.hz):bulletLines(d.block),dn.b]);
-    if(oranges.length) secs.push(['tl-o',SYCHK,'r','Pages fragiles','',`<ul class="bl">${oranges.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.r]);
+    if(oranges.length) secs.push(['tl-o',SYCHK,'r','Pages fragiles','',`<ul class="bl">${oranges.map(it=>{ const x=(dn.x||[]).indexOf(it.id)>=0; return `<li><button type="button" class="fp${x?' x':''}" data-act="fstrike" data-id="${esc(it.id)}" aria-pressed="${x}">${esc(itemLabel(it))}</button></li>`; }).join('')}</ul>`,dn.r]);
     if(blues.length) secs.push(['tl-b',SYCHK,'p','Révision jadida','',`<ul class="bl">${blues.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.p]);
     if(!secs.length){
       // rien à afficher ce jour-là
@@ -1673,7 +1676,7 @@ function vcard(k,t,p,poster,src,dur){
 }
 function helpHTML(){
   return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Aide</h2></header>`+
-  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=3':'aide.mp4?v=23','3 min 30')+
+  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=6':'aide.mp4?v=26','3 min 30')+
   vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.',LANG==='ar'?'aide-enseignant-ar-poster.jpg':'aide-enseignant-poster.jpg',LANG==='ar'?'aide-enseignant-ar.mp4?v=3':'aide-enseignant.mp4?v=20','4 min')+
   `<div class="faqsep"><h3>Questions fréquentes</h3></div>${FAQHTML()}`;
 }
@@ -2025,12 +2028,24 @@ function paint(ids,st){
   if(ch.length){ history.push({pk:pk,ch:ch}); if(history.length>60) history.shift(); save(); }
   return ch.length;
 }
+function fragIds(){ try{ return daySecs(pk,weekPlan(pk,mondayOf(new Date()))[selDay]).oranges.map(it=>it.id); }catch(e){ return []; } }
 function toggleDone(sec){
   const wk=wkKey(mondayOf(new Date())), done=state.profiles[pk].done;
   done[wk]=done[wk]||{};
   const d=done[wk][selDay]=done[wk][selDay]||{b:0,r:0,p:0};
-  if(sec==='all'){ const v=(d.b&&d.r)?0:1; d.b=v; d.r=v; d.p=v; }
-  else d[sec]=d[sec]?0:1;
+  if(sec==='all'){ const v=(d.b&&d.r)?0:1; d.b=v; d.r=v; d.p=v; if(v) d.x=fragIds(); else delete d.x; }
+  else { d[sec]=d[sec]?0:1; if(sec==='r'){ if(d.r) d.x=fragIds(); else delete d.x; } }
+  save();
+}
+function strikeFrag(id){
+  const wk=wkKey(mondayOf(new Date())), done=state.profiles[pk].done;
+  done[wk]=done[wk]||{};
+  const d=done[wk][selDay]=done[wk][selDay]||{b:0,r:0,p:0};
+  const x=d.x||(d.x=[]), i=x.indexOf(id);
+  if(i>=0) x.splice(i,1); else x.push(id);
+  const all=fragIds();
+  d.r=(all.length&&all.every(k=>x.indexOf(k)>=0))?1:0;
+  if(!x.length) delete d.x;
   save();
 }
 function resetUI(){ flash=''; confirmReset=false; confirmDel=false; confirmJuz=''; confirmRem=0; openRange=0; backupText=''; }
@@ -2158,6 +2173,7 @@ const handlers={
   alljuz(el){ const j=JUZ.find(x=>x.id===el.dataset.j); if(!j) return; flash=''; if(brush==='e'&&!tmPlain()){ flash='« En cours » se règle verset par verset : touche une sourate.'; render(); return; } paint(itemsFor(pk).filter(i=>i.kind==='s'&&i.n>=j.from&&i.n<=j.to).map(i=>i.id)); render(); },
   day(el){ selDay=+el.dataset.d; render(); if(el.classList.contains('ov')) window.scrollTo(0,0); },
   done(el){ toggleDone(el.dataset.sec); render(); },
+  fstrike(el){ strikeFrag(el.dataset.id); render(); },
   freq(el){
     const k=el.dataset.k, d=+el.dataset.delta;
     if(k==='fo'){ if(screen==='profile'&&state.profiles[pk]) state.settings.fo=foEff(state.profiles[pk]); state.settings.foT=1; }
