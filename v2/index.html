@@ -682,7 +682,7 @@ body.qwhite .credit{color:#767676}
 .rchk[aria-pressed=true] .bx,.cchk[aria-pressed=true] .bx,.mrow.chk[aria-pressed=true] .bx{background:var(--accent);border-color:var(--accent)}
 .rchk[aria-pressed=true] .bx .sy,.cchk[aria-pressed=true] .bx .sy,.mrow.chk[aria-pressed=true] .bx .sy{opacity:1}
 .ctlbtn{width:100%;margin-top:16px}
-.sean{padding-bottom:92px}.ctlbar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px) + var(--vvb,0px));z-index:28;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line)}.ctlfab{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;padding:15px 16px;font:inherit;font-weight:800;font-size:1rem;background:var(--o-bg);color:var(--o-fg);box-shadow:0 2px 0 #8A4308;cursor:pointer}.ctlfab svg{width:22px;height:22px;flex:none}.ctlfab:active{transform:scale(.98)}.ctlfab:disabled{opacity:.45;box-shadow:none;cursor:default}
+.sean{padding-bottom:92px}.ctlbar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px) + var(--vvb,0px));z-index:28;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line)}.ctlfab{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;padding:15px 16px;font:inherit;font-weight:800;font-size:1rem;background:var(--o-bg);color:var(--o-fg);box-shadow:0 2px 0 #8A4308;cursor:pointer}.ctlfab svg{width:22px;height:22px;flex:none}.ctlfab:active{transform:scale(.98)}.ctlfab:disabled{opacity:.45;box-shadow:none;cursor:default}.ctlduo{display:flex;gap:8px}.ctlduo .ctlfab{width:auto;flex:1;padding:15px 8px;gap:7px;font-size:.93rem;line-height:1.15}.ctlduo .ctlfab.wa{flex:0 0 36%;background:#1E8E5A;color:#fff;box-shadow:0 2px 0 #146B42}.btn.wa{background:#1E8E5A;border-color:#1E8E5A;color:#fff}textarea.hwmsg,.hwf textarea.field{font-family:inherit;font-size:1rem;color:var(--ink)}.hwmsg{width:100%;min-height:230px;line-height:1.45;resize:vertical;white-space:pre-wrap}.hwf{display:flex;flex-direction:column;gap:4px}.hwf label{font-size:.82rem;font-weight:800;color:var(--muted)}.hwf textarea,.hwf input{width:100%}
 .rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rl{font-weight:700;min-width:0}
@@ -849,6 +849,7 @@ function sanitize(o){
   if(o.teacher) s.teacher=1;
   if(o.gseed) s.gseed=1;
   if(o.tverse) s.tverse=1;
+  if(o.hw&&typeof o.hw==='object'){ const h={}; ['a','b','c','d','e'].forEach(k=>{ if(typeof o.hw[k]==='string') h[k]=o.hw[k].slice(0,300); }); if(Object.keys(h).length) s.hw=h; }
   if(Array.isArray(o.classes)) o.classes.forEach(c=>{ if(c&&typeof c.id==='string'&&/^c[a-z0-9]{3,24}$/.test(c.id)&&!s.classes.some(x=>x.id===c.id)&&s.classes.length<MAX_CLASSES){ const n=String(c.name||'').replace(/\s+/g,' ').trim().slice(0,24); if(n) s.classes.push({id:c.id,name:n}); } });
   if(Array.isArray(o.groups)) o.groups.forEach(g=>{ if(g&&typeof g.id==='string'&&/^g[a-z0-9]{3,24}$/.test(g.id)&&!s.groups.some(x=>x.id===g.id)&&s.groups.length<MAX_GROUPS){ const n=String(g.name||'').replace(/\s+/g,' ').trim().slice(0,24); if(n){ const q={id:g.id,name:n}; if(['amma','tabarak','baqara','imran'].indexOf(g.k)>=0) q.k=g.k; s.groups.push(q); } } });
   const src=o.profiles&&typeof o.profiles==='object'?o.profiles:{};
@@ -1813,7 +1814,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.15.3';
+const APP_VERSION='1.15.4';
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2665,6 +2666,50 @@ function scardHTML(k){
     <button class="ppill${abs?'':' on'}" data-act="spres" data-pk="${k}" aria-pressed="${!abs}">${abs?'Absent':'Présent'}</button></div>
     ${line}${abs?'':`<button class="rchk" data-act="srec" data-pk="${k}" aria-pressed="${!!S.rec[k]}"><span class="bx" aria-hidden="true">${SYCHK}</span>A récité</button>`}</li>`;
 }
+/* ----- devoirs par WhatsApp (mode enseignante) ----- */
+const HW_DEF={a:'Salam alaykum les sœurs 🌸',b:'Voici les devoirs pour la prochaine séance :',c:'• {prénom} : {devoir}',d:'Qu’Allah vous facilite. Barak Allahu fikunna.',e:'absente'};
+function hwTpl(){ return Object.assign({},HW_DEF,state.hw||{}); }
+function hwText(k){
+  try{
+    const P=state.profiles[k], S=seance(), q=todayQ(k), all=itemsFor(k), R=S.r[k]||{}, find=id=>all.find(i=>i.id===id);
+    const nxE=eList(P,k).filter(i=>q.indexOf(i.id)<0);
+    const cont=q.filter(id=>!isRv(id)&&(R[id]==='v'||R[id]==='r')&&P.marks[id]==='e').map(find).filter(Boolean);
+    let its=cont.concat(nxE), rvs=(P.rv||[]).filter(id=>q.indexOf(id)<0);
+    if(!its.length&&!rvs.length){ const pend=q.filter(id=>R[id]!=='v'); its=pend.filter(id=>!isRv(id)).map(find).filter(Boolean); rvs=pend.filter(isRv); }
+    const parts=[];
+    runsOf(its).forEach(r=>{
+      if(r.items[0].kind==='b') parts.push(SUR[r.items[0].sn-1].fr+' p. '+ranges(r.items.map(i=>i.p)));
+      else r.items.forEach(it=>{ const p=portion(P,it); let s=it.fr; if(!p.whole){ const fa=p.x+p.from-1, ta=p.x+p.to-1; s+=', '+(fa===ta?'verset '+fa:'versets '+fa+' à '+ta); } parts.push(s); });
+    });
+    rvs.forEach(id=>{ const z=rvZone(id); if(!z) return; parts.push(z.t==='j'?'réviser le juzz '+z.j+' ('+JN[z.j]+')':'réviser le hizb '+z.h[0]+' ('+SUR[z.n-1].fr+')'); });
+    return parts.length?parts.join(' ; '):'rien de prévu';
+  }catch(e){ return 'rien de prévu'; }
+}
+function hwMessage(){
+  const T=hwTpl(), S=seance();
+  const lines=sList().map(k=>{ const dev=S.abs[k]?T.e:hwText(k); return T.c.split('{prénom}').join(state.profiles[k].name).split('{devoir}').join(dev); });
+  return [T.a,T.b,lines.join('\n'),T.d].filter(s=>s&&String(s).trim()).join('\n\n');
+}
+function hwSheet(){
+  tSheet(`<div class="vs"><h4>Devoirs de la prochaine séance</h4><p class="vsq">Tu peux modifier le texte avant l’envoi.</p>
+    <textarea id="hwmsg" class="field hwmsg" dir="auto" rows="11" spellcheck="false" aria-label="Message">${esc(hwMessage())}</textarea>
+    <div class="row2"><button class="btn wa" data-act="hwwa">Ouvrir WhatsApp</button><button class="btn" data-act="hwcopy">Copier</button></div>
+    <p class="flash" id="hwerr" role="status"></p>
+    <button class="link" data-act="hwmodel">Modifier le modèle</button>
+    <button class="btn" data-act="tsclose">Fermer</button></div>`);
+}
+function hwModelSheet(){
+  const T=hwTpl();
+  tSheet(`<div class="vs"><h4>Modèle du message</h4><p class="vsq">Il sera réutilisé à chaque envoi.</p>
+    <div class="hwf"><label for="hwa">Début</label><textarea id="hwa" class="field" dir="auto" rows="2" maxlength="300">${esc(T.a)}</textarea></div>
+    <div class="hwf"><label for="hwb">Phrase avant la liste</label><textarea id="hwb" class="field" dir="auto" rows="2" maxlength="300">${esc(T.b)}</textarea></div>
+    <div class="hwf"><label for="hwc">Une ligne par élève</label><input id="hwc" class="field" dir="auto" type="text" maxlength="300" autocomplete="off" value="${esc(T.c)}"></div>
+    <p class="vsq">Garde les deux mots entre accolades : l’appli les remplace.</p>
+    <div class="hwf"><label for="hwd">Fin</label><textarea id="hwd" class="field" dir="auto" rows="2" maxlength="300">${esc(T.d)}</textarea></div>
+    <div class="hwf"><label for="hwe">Si l’élève est absent(e), écrire</label><input id="hwe" class="field" dir="auto" type="text" maxlength="60" autocomplete="off" value="${esc(T.e)}"></div>
+    <button class="btn primary" data-act="hwsave">Enregistrer le modèle</button>
+    <div class="row2"><button class="btn" data-act="hwopen">Annuler</button><button class="btn" data-act="hwreset">Remettre le modèle d’origine</button></div></div>`);
+}
 function seanceHTML(){
   if(ctl.on) return controlHTML();
   const S=seance(), list=sList(), pres=list.filter(k=>!S.abs[k]), rec=pres.filter(k=>S.rec[k]).length;
@@ -2674,7 +2719,7 @@ function seanceHTML(){
     <div id="hchips" class="schips">${chipsHTML()}</div>
     ${list.length?`<p class="ssum"><b>${pres.length}</b> présents · <b>${rec}</b> ont récité</p>`:''}${hint}
     <ul class="slist">${list.map(scardHTML).join('')}</ul>
-    <div class="ctlbar"><button class="ctlfab" data-act="ctlopen" ${pres.length?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9 4.5h6v2.5H9z" fill="currentColor"/><path d="M8.5 13.5l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Contrôle mouraja’a</span></button></div></div>`;
+    <div class="ctlbar"><div class="ctlduo"><button class="ctlfab wa" data-act="hwopen" ${list.length?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.3l1.5-4.3a8.5 8.5 0 1 1 15.5-4.5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M9 8.5c.2 3 3 5.800 6 6l1.200-1.400-2.200-1-.9.9c-1-.4-2-1.400-2.400-2.400l.9-.9-1-2.200z" fill="currentColor"/></svg><span>Devoirs</span></button><button class="ctlfab" data-act="ctlopen" ${pres.length?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9 4.5h6v2.5H9z" fill="currentColor"/><path d="M8.5 13.5l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Contrôle mouraja’a</span></button></div></div></div>`;
 }
 /* ----- récitation d'un élève ----- */
 function recitHTML(){
@@ -2856,6 +2901,13 @@ Object.assign(handlers,{
   spres(el){ const S=seance(), k=el.dataset.pk; if(S.abs[k]) delete S.abs[k]; else S.abs[k]=1; save(); render(); },
   srec(el){ const S=seance(), k=el.dataset.pk; if(S.rec[k]) delete S.rec[k]; else S.rec[k]=1; save(); render(); },
   tsclose(){ tsHide(); },
+  hwopen(){ hwSheet(); },
+  hwmodel(){ hwModelSheet(); },
+  hwsave(){ const g=id=>String((document.getElementById(id)||{}).value||'').replace(/\r/g,'').trim().slice(0,300), h={a:g('hwa'),b:g('hwb'),c:g('hwc'),d:g('hwd'),e:g('hwe')}; if(!h.c) h.c=HW_DEF.c; if(!h.e) h.e=HW_DEF.e; state.hw=h; save(); hwSheet(); },
+  hwreset(){ delete state.hw; save(); hwSheet(); },
+  hwwa(){ const m=String((document.getElementById('hwmsg')||{}).value||''); if(!m.trim()) return; const a=document.createElement('a'); a.href='https://wa.me/?text='+encodeURIComponent(m); a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); },
+  hwcopy(){ const ta=document.getElementById('hwmsg'), m=ta?ta.value:'', e=document.getElementById('hwerr'); const ok=()=>{ if(e) e.textContent='Copié.'; }; const fb=()=>{ try{ ta.focus(); ta.select(); if(document.execCommand('copy')) ok(); }catch(x){} };
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(m).then(ok,fb); } else fb(); },
   ctlopen(){ ctl.on=true; ctl.step='setup'; ctl.passed={}; ctl.inc={}; ctl.zx=0; ctl.zall=0; render(); window.scrollTo(0,0); },
   ctlclose(){ ctl.on=false; ctl.step='setup'; tsHide(); render(); window.scrollTo(0,0); },
   ctlstart(){ if(!ctl.zone||!ctl.order.length) return; ctl.step='go'; ctl.passed={}; render(); window.scrollTo(0,0); },
@@ -4031,6 +4083,7 @@ const G=[
 ['Signaler une erreur','الإبلاغ عن خطأ'],['Ouvre un petit formulaire','يفتح نموذجًا صغيرًا'],['Lien copié.','تم نسخ الرابط.'],['Impossible de copier le lien.','تعذّر نسخ الرابط.'],
 ['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],['Suite à apprendre','المتابعة في الحفظ'],['Réviser ce qu’il connaît','مراجعة ما يعرفه'],['Un juzz ou un hizb','جزء أو حزب'],['Réviser :','مراجعة:'],['Retirer','إزالة'],['Rien d’acquis pour l’instant dans le Suivi.','لا شيء محفوظ حتى الآن في المتابعة.'],['Travail pour la prochaine séance','عمل الحصة القادمة'],['Touche une page ou une sourate pour l’ajouter ou la retirer.','المس صفحة أو سورة لإضافتها أو إزالتها.'],['Touche la page ou la sourate que l’élève doit réciter.','المس الصفحة أو السورة التي يجب أن يسمّعها الطالب.'],['Crée d’abord tes élèves dans l’onglet Suivi (un profil par élève).','أنشئ أولًا طلابك في تبويب المتابعة (ملف لكل طالب).'],
 ['Présent','حاضر'],['Absent','غائب'],['{} présents · {} ont récité','{} حاضرون · {} سمّعوا'],['présents · ','حاضرون · '],['Élèves présents','الطلاب الحاضرون'],['Passé','انتهى'],['Sélectionner sourate ou hizb','اختر سورة أو حزبًا'],['Choisir','اختر'],['Aucun élève présent ne connaît cette zone.','لا يوجد حاضر يعرف هذه المنطقة.'],['Ne connaissent pas encore cette zone','لا يعرفون هذه المنطقة بعد'],['Ajouter','إضافة'],
+['Devoirs','الواجبات'],['Devoirs de la prochaine séance','واجبات الحصة القادمة'],['Tu peux modifier le texte avant l’envoi.','يمكنك تعديل النص قبل الإرسال.'],['Ouvrir WhatsApp','فتح واتساب'],['Copier','نسخ'],['Copié.','تم النسخ.'],['Modifier le modèle','تعديل النموذج'],['Modèle du message','نموذج الرسالة'],['Il sera réutilisé à chaque envoi.','سيُستعمل في كل مرة.'],['Début','البداية'],['Phrase avant la liste','جملة قبل القائمة'],['Une ligne par élève','سطر لكل طالب'],['Fin','النهاية'],['Si l’élève est absent(e), écrire','إذا كان الطالب غائبًا، اكتب'],['Garde les deux mots entre accolades : l’appli les remplace.','أبقِ الكلمتين بين القوسين المعقوفين: يستبدلهما التطبيق.'],['Enregistrer le modèle','حفظ النموذج'],['Remettre le modèle d’origine','استعادة النموذج الأصلي'],
 ['Séance','الحصة'],['Note sur l’élève','ملاحظة عن الطالب'],['Ex. : révise bien, à encourager','مثال: يراجع جيدًا، يحتاج تشجيعًا'],['Dernière séance : {}','آخر حصة: {}'],['Dernière séance :','آخر حصة:'],['Touche une page ou une sourate pour la colorer.','المس صفحة أو سورة لتلوينها.'],['Présent(e)','حاضر(ة)'],['Absent(e)','غائب(ة)'],['A récité','سمّع'],['À réciter : {}','للتسميع: {}'],['À réciter :','للتسميع:'],['Pas de travail en cours','لا يوجد عمل حالي'],['Tous','الكل'],['Groupes','المجموعات'],['Nouveau groupe','مجموعة جديدة'],['Modifier le groupe','تعديل المجموعة'],['Nom du groupe','اسم المجموعة'],['Élèves du groupe','طلاب المجموعة'],['Proposer d’après le Suivi','اقتراح حسب المتابعة'],['Supprimer le groupe','حذف المجموعة'],['Écris un nom de groupe.','اكتب اسم المجموعة.'],['Aucun élève pour l’instant.','لا يوجد طلاب حتى الآن.'],['Aucun élève dans cette sélection.','لا يوجد طلاب في هذا الاختيار.'],['Crée une classe avec « + », puis choisis la classe de chaque élève (dans ses Réglages ou à sa création).','أنشئ قسمًا بالزر «+»، ثم اختر قسم كل طالب (في إعداداته أو عند إنشائه).'],['{} présent(e)s · {} ont récité','{} حاضرون · {} سمّعوا'],['présent(e)s · ','حاضرون · '],['ont récité','سمّعوا'],['Contrôle mouraja’a','مراجعة جماعية'],['Zone','المنطقة'],['Choisir la zone','اختر المنطقة'],['Zone du contrôle','منطقة المراجعة'],['Élèves présents','الطلاب الحاضرون'],['Aucun élève présent.','لا يوجد طلاب حاضرون.'],['Commencer le contrôle','ابدأ المراجعة'],['Contrôle en cours','المراجعة جارية'],['Terminer','إنهاء'],['Déplacer','نقل'],['Échanger','تبديل'],['Passé(e)','انتهى'],['Juzz entiers','أجزاء كاملة'],['Grandes sourates, par hizb','السور الطويلة، حسب الحزب'],['Voir les 30 juzz','عرض الأجزاء الثلاثين'],['Hizb','الحزب'],['hizb {}','الحزب {}'],['Juzz {} · {}','الجزء {} · {}'],['À réciter aujourd’hui','للتسميع اليوم'],['Aucun travail en cours pour cet élève.','لا يوجد عمل حالي لهذا الطالب.'],['Choisir le travail','اختر العمل'],['Tout valider','تأكيد الكل'],['Validé','تم'],['À revoir','للمراجعة'],['Annuler','إلغاء'],['Pour la prochaine séance','للحصة القادمة'],['Rien de prévu pour l’instant.','لا شيء مقرر حاليًا.'],['Changer','تغيير'],['Quantité par séance','الكمية لكل حصة'],['Quantité par séance ({})','الكمية لكل حصة ({})'],['pages','صفحات'],['sourates','سور'],['Moins','أقل'],['Plus','أكثر'],['Ajouter un autre travail','إضافة عمل آخر'],['Modifier le travail','تعديل العمل'],['Où en est l’élève ?','إلى أين وصل الطالب؟'],['Appris jusqu’au verset','حفظ حتى الآية'],['Touche ce que l’élève doit réciter.','المس ما يجب أن يسمّعه الطالب.'],['Plus rien à proposer.','لا شيء آخر للاقتراح.'],['Choisir dans le Suivi','اختر من المتابعة'],['Note','ملاحظة'],['p. {}','ص {}'],['Retour','رجوع'],
 ];
 /* — moteur — */
