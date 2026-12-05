@@ -386,7 +386,7 @@ html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i
 .bl{margin:6px 0 0;padding-left:20px}
 .bl li{font-size:1.05rem;margin:3px 0}
 .bl li::marker{color:var(--muted)}
-.bl .fp{font:inherit;color:inherit;background:none;border:0;padding:3px 0;margin:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:line-through transparent;text-decoration-thickness:1.5px;transition:opacity .15s}
+.bl .fp{font:inherit;color:inherit;background:none;border:0;padding:3px 0;margin:-3px 0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:line-through transparent;text-decoration-thickness:1.5px;transition:opacity .15s}
 .bl .fp.x{opacity:.4;text-decoration-color:currentColor}
 .bh{margin:8px 0 0;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .finish{margin-top:14px;border:2px solid var(--line);color:var(--muted);border-radius:14px;min-height:50px;display:flex;align-items:center;justify-content:center;font-weight:700;text-align:center}
@@ -1676,7 +1676,7 @@ function vcard(k,t,p,poster,src,dur){
 }
 function helpHTML(){
   return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Aide</h2></header>`+
-  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=3':'aide.mp4?v=23','3 min 30')+
+  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=4':'aide.mp4?v=24','3 min 30')+
   vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.',LANG==='ar'?'aide-enseignant-ar-poster.jpg':'aide-enseignant-poster.jpg',LANG==='ar'?'aide-enseignant-ar.mp4?v=3':'aide-enseignant.mp4?v=20','4 min')+
   `<div class="faqsep"><h3>Questions fréquentes</h3></div>${FAQHTML()}`;
 }
