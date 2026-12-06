@@ -1,5 +1,6 @@
 <!doctype html><html data-theme="light"><head>
-<base href="/suivi-coran/v2/"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+<base href="/suivi-coran/v2/">
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
 
 .tst h1{margin:6px 0 4px}.tbackbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}.tbackbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:.9rem;margin:2px 0 6px;min-height:36px}.tcard{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 .tl{font-size:.88rem;color:var(--muted);font-weight:700;margin:10px 0 6px}.tl:first-child{margin-top:0}
@@ -24,14 +25,14 @@
 <meta name="apple-mobile-web-app-title" content="مراجعتنا">
 
 <style>
-/* MAQUETTE — déclinaisons installation */
+/* déclinaisons installation */
 .insa{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .insat b{display:block;font-size:1.02rem}.insat span{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
 .insabtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:999px;font-size:1rem}
 .insb{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px}
 .insic{border-radius:11px;flex:none}.inst{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}.inst b{font-size:1rem}.inst span{font-size:.82rem;color:var(--muted);margin-top:1px}
 .insgo{flex:none;border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-weight:700;font-size:.92rem;padding:9px 18px;cursor:pointer}
-.insc{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:16px}.insno{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0;cursor:pointer}.insc .insrow{padding-right:48px}
+.insc{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:16px}.insno{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0;cursor:pointer}.insc .insrow{padding-right:48px}[dir=rtl] .insno{right:auto;left:8px}[dir=rtl] .insc .insrow{padding-right:14px;padding-left:48px}
 .insrow{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px 14px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .inschev{flex:none;width:9px;height:9px;border-right:2.5px solid var(--muted);border-top:2.5px solid var(--muted);transform:rotate(45deg);margin-right:4px}
 </style>
@@ -751,14 +752,14 @@ body.qwhite .credit{color:#767676}
 .cswap{border:0;background:none;color:var(--muted);padding:0 12px;height:30px;display:flex;align-items:center}.cswap svg{width:18px;height:18px}
 </style>
 <style>
-/* MAQUETTE — bouton précédent unique */
+/* bouton précédent unique */
 .back,.tbackbtn{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:1.5px solid var(--line);background:var(--surface);border-radius:50%;color:var(--ink);font-size:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .back::before{content:'';width:10px;height:10px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-left:4px}
 .qback .back{font-size:0;padding:0;margin:6px 0;gap:0}
 .top{gap:12px}.top .back{margin-left:0}
 .thd{display:flex;align-items:center;gap:12px;margin:6px 0 10px}.tst .thd h1{margin:0}
 [dir=rtl] .qback .back,[dir=rtl] .vtop .back,[dir=rtl] .thd .back{transform:scaleX(-1)}
-/* MAQUETTE — fenêtre d'installation */
+/* fenêtre d'installation */
 .insbd{position:fixed;inset:0;z-index:70;background:rgba(20,33,29,.45);display:flex;align-items:center;justify-content:center;padding:18px}
 .insbox{width:100%;max-width:380px;max-height:88vh;overflow:auto;background:var(--bg);border-radius:22px;padding:18px 18px 16px}
 .inshd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.inshd h4{margin:0;font-size:1.15rem;font-weight:700}
@@ -1740,7 +1741,7 @@ function backupCard(){
       <input id="bkfile" type="file" accept=".json,application/json,text/plain" hidden>`:''}
       ${flash&&(tab==='reglages'||setOpen)?`<p class="flash">${esc(flash)}</p>`:''}
     </section>`; }
-function shareCard(){ return `<section class="card setcard"><h4>Partager et signaler</h4><div class="bkrows"><button class="bkrow" data-act="shareapp"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6"/></svg></span><span class="tx">Partager l’appli</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><a class="bkrow" href="https://forms.gle/WvYzmxj1vst46FxMA" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></span><span class="tx">Signaler une erreur</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a></div>${shFlash?`<p class="flash">${esc(shFlash)}</p>`:''}</section>`; }
+function shareCard(){ return `<section class="card setcard"><h4>Faire connaître l’appli</h4><div class="bkrows"><button class="bkrow" data-act="shareapp"><span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span class="tx">Partager l’appli</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>${shFlash?`<p class="flash">${esc(shFlash)}</p>`:''}</section><section class="card setcard"><h4>Signaler</h4><div class="bkrows"><a class="bkrow" href="https://forms.gle/WvYzmxj1vst46FxMA" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></span><span class="tx">Signaler une erreur</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a></div></section>`; }
 function insSetCard(){
   if(sync==='online'||isStandalone()) return '';
   return `<section class="card setcard"><h4>Ajouter à l’écran d’accueil</h4><div class="bkrows"><button class="bkrow" data-act="insdlg"><span class="ic"><img src="icon-192.png" alt="" width="28" height="28" style="border-radius:7px;display:block"></span><span class="tx">Installer l’appli</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div></section>`;
@@ -2637,8 +2638,8 @@ function tLiveStart(){
 }
 let tMR=null, tStream=null, tChunks=[], tTimer=null;
 
-/* MAQUETTE — déclinaisons du bouton d'installation : ?bouton=A, B ou C dans l'adresse */
-const INS_V=(new URLSearchParams(location.search).get('bouton')||'A').toUpperCase();
+/* ligne d'invitation à installer l'appli (accueil) */
+const INS_V='C';
 function insCard(v,inCard){
   const ic='<img class="insic" src="icon-192.png" alt="" width="44" height="44">';
   if(v==='B') return `<div class="insb"${inCard?'':' style="margin:12px 0"'}>${ic}<div class="inst"><b>مراجعتنا</b><span>Appli gratuite · sur ton écran d’accueil</span></div><button class="insgo" data-act="insdlg">Installer</button></div>`;
@@ -2646,10 +2647,11 @@ function insCard(v,inCard){
   return `<div class="insa"${inCard?'':' style="margin:12px 0"'}><div class="insat"><b>Ajouter l’appli à ton écran d’accueil</b><span>Pour l’ouvrir en un geste.</span></div><button class="btn primary insabtn" data-act="insdlg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg>Installer l’application</button></div>`;
 }
 let tRecUrl='';
-/* MAQUETTE — fenêtre d'installation (iPhone / Android) */
+/* fenêtre d'installation (iPhone / Android) */
 (function(){
-  const IOS=['Ouvre cette page dans <b>Safari</b>.','Touche le bouton <b>Partager</b> (le carré avec la flèche).','Choisis <b>« Sur l’écran d’accueil »</b>.','Désactive <b>« Ouvrir en tant qu’app web »</b> si tu vois cette option, puis touche <b>Ajouter</b>.'];
-  const AND=['Ouvre cette page dans <b>Chrome</b>.','Touche les <b>trois points</b> en haut à droite.','Choisis <b>« Ajouter à l’écran d’accueil »</b>.','Si Chrome te le propose, choisis <b>« Raccourci »</b>, puis touche <b>Ajouter</b>.'];
+  const AR=LANG==='ar', T_INS=AR?'تثبيت التطبيق':'Installer l’application';
+  const IOS=AR?['افتح هذه الصفحة في <b>Safari</b>.','اضغط على زر <b>المشاركة</b> (المربع الذي بداخله سهم).','اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.','أوقف خيار <b>«فتح كتطبيق ويب»</b> إن ظهر لك، ثم اضغط <b>إضافة</b>.']:['Ouvre cette page dans <b>Safari</b>.','Touche le bouton <b>Partager</b> (le carré avec la flèche).','Choisis <b>« Sur l’écran d’accueil »</b>.','Désactive <b>« Ouvrir en tant qu’app web »</b> si tu vois cette option, puis touche <b>Ajouter</b>.'];
+  const AND=AR?['افتح هذه الصفحة في <b>Chrome</b>.','اضغط على <b>النقاط الثلاث</b> في أعلى الشاشة.','اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.','إذا اقترح عليك Chrome ذلك، اختر <b>«اختصار»</b> ثم اضغط <b>إضافة</b>.']:['Ouvre cette page dans <b>Chrome</b>.','Touche les <b>trois points</b> en haut à droite.','Choisis <b>« Ajouter à l’écran d’accueil »</b>.','Si Chrome te le propose, choisis <b>« Raccourci »</b>, puis touche <b>Ajouter</b>.'];
   function body(t){ return (t==='ios'?IOS:AND).map((x,i)=>`<div class="insst"><i>${i+1}</i><p>${x}</p></div>`).join(''); }
   function draw(t){ const d=document.getElementById('insdlg'); if(!d) return;
     d.querySelectorAll('.instab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
@@ -2657,7 +2659,7 @@ let tRecUrl='';
   Object.assign(handlers,{
     insdlg(){ const o=document.getElementById('insdlg'); if(o) o.remove();
       const d=document.createElement('div'); d.className='insbd'; d.id='insdlg';
-      d.innerHTML='<div class="insbox" role="dialog" aria-label="Installer l’application"><div class="inshd"><h4>Installer l’application</h4><button class="insx" data-act="insclose" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="instabs" role="tablist"><button class="instab" role="tab" data-act="instab" data-t="ios">iPhone</button><button class="instab" role="tab" data-act="instab" data-t="and">Android</button></div><div class="insbody"></div></div>';
+      d.innerHTML='<div class="insbox" role="dialog" aria-label="'+T_INS+'"><div class="inshd"><h4>'+T_INS+'</h4><button class="insx" data-act="insclose" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="instabs" role="tablist"><button class="instab" role="tab" data-act="instab" data-t="ios">'+(AR?'آيفون':'iPhone')+'</button><button class="instab" role="tab" data-act="instab" data-t="and">'+(AR?'أندرويد':'Android')+'</button></div><div class="insbody"></div></div>';
       d.addEventListener('click',e=>{ if(e.target===d) d.remove(); });
       document.body.appendChild(d); draw(/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':'and'); },
     instab(el){ draw(el.dataset.t); },
@@ -4210,7 +4212,7 @@ const G=[
 ['Fais une sauvegarde de temps en temps : si tu perds ton téléphone ou si le navigateur est vidé, tu pourras tout retrouver.','احفظ نسخة احتياطية من حين لآخر: إن فقدت هاتفك أو مُسح المتصفح، فستستعيد كل شيء.'],
 ['Sauvegarder','حفظ نسخة'],['Restaurer','استعادة'],['Depuis un fichier','من ملف'],['Envoyer un fichier','إرسال ملف'],['Sauvegarder (envoyer un fichier)','حفظ نسخة (إرسال ملف)'],['Restaurer depuis un fichier','استعادة من ملف'],
 ['Dernière sauvegarde : {}','آخر نسخة احتياطية: {}'],
-['Ajouter à l’écran d’accueil','إضافة إلى الشاشة الرئيسية'],
+['Installer l’appli','تثبيت التطبيق'],['Faire connaître l’appli','التعريف بالتطبيق'],['Signaler','إبلاغ'],['Ajouter à l’écran d’accueil','إضافة إلى الشاشة الرئيسية'],
 ['Ton suivi est enregistré dans le navigateur de ce téléphone. Un raccourci sur l’écran d’accueil permet de l’ouvrir en un geste ; pense à sauvegarder ton suivi de temps en temps.','متابعتك محفوظة في متصفح هذا الهاتف. يتيح لك اختصار على الشاشة الرئيسية فتحها بلمسة واحدة؛ ولا تنسَ نسخها احتياطيًا من حين لآخر.'],
 ['Nom du profil','اسم الملف'],['Enregistrer','حفظ'],
 ['Remettre {} à zéro','تصفير ملف {}'],['Efface toutes les couleurs, les révisions cochées et les sourates ajoutées de ce profil.','يمحو كل الألوان والمراجعات المؤشَّر عليها والسور المضافة في هذا الملف.'],
