@@ -2544,7 +2544,9 @@ function tSplit(pcm){
   cuts.push(pcm.length); const parts=[]; for(let i=0;i<cuts.length-1;i++) parts.push(pcm.subarray(cuts[i],cuts[i+1])); return parts;
 }
 /* affichage en direct : toutes les 1,5 s, on analyse ce qui a été dit et on révèle les mots justes (les autres restent floutés) */
-let tLiveT=null, tLiveP=null, tLiveAc=null, tLiveSeq=[];
+let tLiveT=null, tLiveP=null, tLiveAc=null, tLiveSeq=[], tLiveFail=0, tLiveSlow=0;
+/* si le téléphone peine (erreurs ou analyse trop lente), on abandonne l'affichage en direct sans bruit : l'enregistrement continue et le compte rendu arrive à la fin */
+function tLiveGiveUp(){ tLiveStop(); const b=document.getElementById('tlive'); if(b) b.remove(); }
 /* affichage en direct, dans l'ordre : seul le mot attendu à cet endroit est validé ; un mot différent s'affiche tel qu'entendu, en rouge */
 function tLiveBuild(E,R){
   const near=(a,b)=>tLev(a,b)/Math.max(a.length,b.length,1)<=0.34, out=[]; let i=0;
@@ -2563,24 +2565,26 @@ function tLiveDraw(){
 }
 function tLiveStop(){ clearInterval(tLiveT); tLiveT=null; }
 function tLiveStart(){
-  tLiveStop(); tLiveP=null; tLiveSeq=[]; tLiveDraw();
+  tLiveStop(); tLiveP=null; tLiveSeq=[]; tLiveFail=0; tLiveSlow=0; tLiveDraw();
   tLiveT=setInterval(()=>{
     if(!(tMR&&tMR.state==='recording'&&TS.mic==='rec')){ tLiveStop(); return; }
     if(tLiveP||!tChunks.length) return;
     tLiveP=(async()=>{
+      const t0=Date.now();
       try{
         const ab=await new Blob(tChunks.slice(),{type:tMR.mimeType}).arrayBuffer();
         if(!tLiveAc) tLiveAc=new (window.AudioContext||window.webkitAudioContext)();
         const buf=await tLiveAc.decodeAudioData(ab);
         const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const src=oc.createBufferSource(); src.buffer=buf; src.connect(oc.destination); src.start();
         let pcm=(await oc.startRendering()).getChannelData(0); if(pcm.length>12*16000) pcm=pcm.subarray(pcm.length-12*16000);
-        const text=await tRecognize(pcm);
+        const text=await tRecognize(pcm); tLiveFail=0;
         if(TS.mic!=='rec') return;
         const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), A=tAlign(E,R);
         const seq=tLiveBuild(E,R), okN=q=>q.filter(x=>x.ok).length;
         if(okN(seq)>=okN(tLiveSeq)) tLiveSeq=seq;
         tLiveDraw();
-      }catch(e){}
+        if(Date.now()-t0>6000){ if(++tLiveSlow>=2) tLiveGiveUp(); } else tLiveSlow=0;
+      }catch(e){ if(++tLiveFail>=2) tLiveGiveUp(); }
     })().then(()=>{ tLiveP=null; },()=>{ tLiveP=null; });
   },1500);
 }
