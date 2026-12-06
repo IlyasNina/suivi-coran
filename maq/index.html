@@ -23,6 +23,18 @@
 <link rel="icon" type="image/png" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="مراجعتنا">
 
+<style>
+/* MAQUETTE — déclinaisons installation */
+.insa{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.insat b{display:block;font-size:1.02rem}.insat span{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+.insabtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:999px;font-size:1rem}
+.insb{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.insic{border-radius:11px;flex:none}.inst{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}.inst b{font-size:1rem}.inst span{font-size:.82rem;color:var(--muted);margin-top:1px}
+.insgo{flex:none;border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-weight:700;font-size:.92rem;padding:9px 18px;cursor:pointer}
+.insc{background:var(--surface);border:1.5px solid var(--line);border-radius:16px}
+.insrow{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px 14px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.inschev{flex:none;width:9px;height:9px;border-right:2.5px solid var(--muted);border-top:2.5px solid var(--muted);transform:rotate(45deg);margin-right:4px}
+</style>
 </head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1683,7 +1695,7 @@ function installSteps(){
 function noticesHTML(){
   let h='';
   if(backupDue()&&!backupSnoozed()) h+=`<div class="notice nx"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div class="nt">Pense à sauvegarder ton suivi.</div><div class="nd">La dernière sauvegarde date de plus de ${BACKUP_DAYS} jours.</div><div class="btns"><button class="ti" data-act="backupfile">Sauvegarder</button><button class="ti2" data-act="bksnooze">Plus tard</button></div></div>`;
-  if(sync!=='online'&&hasData(state)&&!isStandalone()&&!installDismissed()) h+=`<div class="notice nx pearl"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></span><div class="nt">Ajoute l’appli à ton écran d’accueil</div><div class="nd">Pour l’ouvrir en un geste.</div><div class="btns"><button class="ti" data-act="insdlg">Installer</button><button class="ti2" data-act="installok">C’est fait</button></div></div>`;
+  h+=insCard(INS_V,false);
   return h;
 }
 function backupName(){ const d=new Date(); const z=n=>('0'+n).slice(-2); return 'suivi-coran-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.json'; }
@@ -1739,7 +1751,7 @@ function reglagesHTML(){
     return `    ${langCard()}
     <section class="card setcard"><div class="swrow"><div><h4>Suivi par verset</h4><p>Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.</p></div><button class="swt" role="switch" data-act="vopt" aria-checked="${state.profiles[pk].vopt?'true':'false'}" aria-label="Suivi par verset"><i></i></button></div></section>
     ${backupCard()}
-    ${sync!=='online'&&!isStandalone()?`<section class="card setcard"><h4>Ajouter à l’écran d’accueil</h4><p>Ton suivi est enregistré dans le navigateur de ce téléphone. Un raccourci sur l’écran d’accueil permet de l’ouvrir en un geste ; pense à sauvegarder ton suivi de temps en temps.</p><button class="btn primary insbtn" data-act="insdlg">Installer l’application</button></section>`:''}
+    ${insCard(INS_V,true)}
     ${shareCard()}
     ${state.teacher&&state.classes.length?`<section class="card setcard"><h4>Classe</h4><div class="clsrow" role="group" aria-label="Classe">${state.classes.map(c=>`<button type="button" class="clschip" data-act="setcls" data-c="${c.id}" aria-pressed="${(state.profiles[pk].cls||'')===c.id}">${esc(c.name)}</button>`).join('')}</div></section>`:''}
     <section class="card setcard"><h4>Nom du profil</h4>
@@ -2620,6 +2632,15 @@ function tLiveStart(){
   },1500);
 }
 let tMR=null, tStream=null, tChunks=[], tTimer=null;
+
+/* MAQUETTE — déclinaisons du bouton d'installation : ?bouton=A, B ou C dans l'adresse */
+const INS_V=(new URLSearchParams(location.search).get('bouton')||'A').toUpperCase();
+function insCard(v,inCard){
+  const ic='<img class="insic" src="icon-192.png" alt="" width="44" height="44">';
+  if(v==='B') return `<div class="insb"${inCard?'':' style="margin:12px 0"'}>${ic}<div class="inst"><b>مراجعتنا</b><span>Appli gratuite · sur ton écran d’accueil</span></div><button class="insgo" data-act="insdlg">Installer</button></div>`;
+  if(v==='C') return `<div class="insc"${inCard?'':' style="margin:12px 0"'}><button class="insrow" data-act="insdlg">${ic}<span class="inst"><b>Installer l’appli</b><span>Un raccourci sur ton écran d’accueil</span></span><i class="inschev"></i></button></div>`;
+  return `<div class="insa"${inCard?'':' style="margin:12px 0"'}><div class="insat"><b>Ajouter l’appli à ton écran d’accueil</b><span>Pour l’ouvrir en un geste.</span></div><button class="btn primary insabtn" data-act="insdlg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg>Installer l’application</button></div>`;
+}
 let tRecUrl='';
 /* MAQUETTE — fenêtre d'installation (iPhone / Android) */
 (function(){
