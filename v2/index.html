@@ -1890,6 +1890,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.4';
+const BUILD_TAG=' · test 21h13'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -1912,8 +1913,8 @@ const APP_VERSION='1.16.4';
   chk(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chk(); });
 })();
 /* Affiché seulement sur la page d'accueil et dans Réglages. */
-function creditText(){ return '<p class="credit"><span class="cm">Application créée par Habiba Umm Ilyas — Merci de me signaler toute erreur</span><span class="cv">Version '+APP_VERSION+'</span></p>'; }
-function creditHTML(){ return (main==='suivi'&&screen==='home')?'<p class="credit"><span class="cv">Version '+APP_VERSION+'</span></p>':''; }
+function creditText(){ return '<p class="credit"><span class="cm">Application créée par Habiba Umm Ilyas — Merci de me signaler toute erreur</span><span class="cv">Version '+APP_VERSION+BUILD_TAG+'</span></p>'; }
+function creditHTML(){ return (main==='suivi'&&screen==='home')?'<p class="credit"><span class="cv">Version '+APP_VERSION+BUILD_TAG+'</span></p>':''; }
 
 function render(){
   if(vsId&&(main!=='suivi'||tab!=='suivi'||screen!=='profile'||helpOpen)) vsHide();
