@@ -1741,8 +1741,12 @@ function backupCard(){
       ${flash&&(tab==='reglages'||setOpen)?`<p class="flash">${esc(flash)}</p>`:''}
     </section>`; }
 function shareCard(){ return `<section class="card setcard"><h4>Partager et signaler</h4><div class="bkrows"><button class="bkrow" data-act="shareapp"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6"/></svg></span><span class="tx">Partager l’appli</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><a class="bkrow" href="https://forms.gle/WvYzmxj1vst46FxMA" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></span><span class="tx">Signaler une erreur</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a></div>${shFlash?`<p class="flash">${esc(shFlash)}</p>`:''}</section>`; }
+function insSetCard(){
+  if(sync==='online'||isStandalone()) return '';
+  return `<section class="card setcard"><h4>Ajouter à l’écran d’accueil</h4><div class="bkrows"><button class="bkrow" data-act="insdlg"><span class="ic"><img src="icon-192.png" alt="" width="28" height="28" style="border-radius:7px;display:block"></span><span class="tx">Installer l’appli</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div></section>`;
+}
 function gsetHTML(){
-  return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Réglages</h2></header>${langCard()}${backupCard()}${shareCard()}${creditText()}`;
+  return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Réglages</h2></header>${langCard()}${backupCard()}${insSetCard()}${shareCard()}${creditText()}`;
 }
 function reglagesHTML(){
   const s=state.settings, name=pname(pk);
@@ -1751,7 +1755,7 @@ function reglagesHTML(){
     return `    ${langCard()}
     <section class="card setcard"><div class="swrow"><div><h4>Suivi par verset</h4><p>Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.</p></div><button class="swt" role="switch" data-act="vopt" aria-checked="${state.profiles[pk].vopt?'true':'false'}" aria-label="Suivi par verset"><i></i></button></div></section>
     ${backupCard()}
-    ${sync!=='online'&&!isStandalone()?insCard(INS_V,true):''}
+    ${insSetCard()}
     ${shareCard()}
     ${state.teacher&&state.classes.length?`<section class="card setcard"><h4>Classe</h4><div class="clsrow" role="group" aria-label="Classe">${state.classes.map(c=>`<button type="button" class="clschip" data-act="setcls" data-c="${c.id}" aria-pressed="${(state.profiles[pk].cls||'')===c.id}">${esc(c.name)}</button>`).join('')}</div></section>`:''}
     <section class="card setcard"><h4>Nom du profil</h4>
