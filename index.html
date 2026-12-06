@@ -1,4 +1,5 @@
-<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+<!doctype html><html data-theme="light"><head>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
 
 .tst h1{margin:6px 0 4px}.tbackbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}.tbackbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:.9rem;margin:2px 0 6px;min-height:36px}.tcard{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 .tl{font-size:.88rem;color:var(--muted);font-weight:700;margin:10px 0 6px}.tl:first-child{margin-top:0}
@@ -8,7 +9,7 @@
 .trow{display:flex;gap:10px}.trow .btn{flex:1}.trow .tsel{margin:4px 0}.tfull{width:100%;margin:12px 0 4px}.tgoal{text-align:center;font-weight:700;margin:10px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .tnote{display:block;font-weight:400;color:var(--muted);font-size:.85rem;line-height:1.35;margin-top:4px}
 .tv{font-family:'KFGQPCHafs','Scheherazade New',serif;font-size:1.45rem;line-height:2.25;text-align:justify;text-align-last:right}
-.tres{text-align:justify;text-align-last:right;font-size:1.45rem;line-height:2.25}.tres .tw{display:inline;padding:0;margin:0}.tw.ok{color:#5BAA1E}.tw.bad,.tw.miss{color:#C62828}
+.tres{text-align:justify;text-align-last:right;font-size:1.45rem;line-height:2.25}.tres .tw{display:inline;padding:0;margin:0}.tw.ok{color:#5BAA1E}.tw.bad,.tw.miss{color:#C62828}.tw.todo{color:#9a9a8f}
 
 .tw small{display:block;font-family:system-ui,sans-serif;font-size:.7rem;line-height:1.2;color:var(--muted);text-align:center}
 .tn{font-family:system-ui,sans-serif;font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:50%;padding:0 5px;margin:0 3px}
@@ -21,6 +22,19 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="مراجعتنا">
+
+<style>
+/* déclinaisons installation */
+.insa{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.insat b{display:block;font-size:1.02rem}.insat span{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+.insabtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:999px;font-size:1rem}
+.insb{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.insic{border-radius:11px;flex:none}.inst{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}.inst b{font-size:1rem}.inst span{font-size:.82rem;color:var(--muted);margin-top:1px}
+.insgo{flex:none;border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-weight:700;font-size:.92rem;padding:9px 18px;cursor:pointer}
+.insc{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:16px}.insno{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0;cursor:pointer}.insc .insrow{padding-right:48px}[dir=rtl] .insno{right:auto;left:8px}[dir=rtl] .insc .insrow{padding-right:14px;padding-left:48px}
+.insrow{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px 14px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.inschev{flex:none;width:9px;height:9px;border-right:2.5px solid var(--muted);border-top:2.5px solid var(--muted);transform:rotate(45deg);margin-right:4px}
+</style>
 </head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -219,6 +233,20 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .vwrap{position:relative}.vwrap .vpill{padding-right:70px}
 .vshare{all:unset;cursor:pointer;position:absolute;top:50%;right:14px;margin-top:-22px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .vshare svg{width:22px;height:22px;stroke:#0E6B5C;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.trv .btn{min-height:46px;font-size:1rem}.tlg{color:#6E6E73;text-decoration:none}
+.tplayer{display:flex;align-items:center;gap:10px;background:linear-gradient(#F7F7F9,#E6E6EA);border:.5px solid #CFCFD4;border-radius:999px;padding:6px 16px 6px 6px}
+.tpbtn{flex:none;width:34px;height:34px;border-radius:50%;border:.5px solid #BDBDC3;background:linear-gradient(#fff,#D9D9DE);color:#3A3A3F;display:grid;place-items:center;padding:0;cursor:pointer}
+.tpmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tptime{display:flex;justify-content:space-between;font-size:.68rem;color:#6E6E73;font-variant-numeric:tabular-nums;line-height:1}
+.tprange{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;background:transparent;--p:0%}
+.tprange::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#6E6E73 var(--p),#C4C4CA var(--p))}
+.tprange::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(to right,#6E6E73 var(--p),#C4C4CA var(--p))}
+.tprange::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:linear-gradient(#fff,#E4E4E8);border:.5px solid #9A9AA0}
+.tprange::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:.5px solid #9A9AA0}
+.tlive{margin-top:12px}.tcur{display:inline-block;width:2px;height:1.2em;background:#14211D;vertical-align:middle;margin:0 4px;animation:tlp 1s steps(2) infinite}.tlpill{display:inline-flex;align-items:center;gap:6px;background:#EAF3E6;color:#2F7D3A;border-radius:20px;padding:4px 12px;font-size:.8rem;margin-top:12px}.tlpill i{width:8px;height:8px;border-radius:50%;background:#2F7D3A;display:inline-block;animation:tlp 1.2s ease-in-out infinite}@keyframes tlp{50%{opacity:.25}}
+.shbd{position:fixed;inset:0;z-index:60;background:rgba(20,33,29,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.shbox{width:100%;max-width:290px;background:#fff;border-radius:16px;padding:18px 16px 16px;text-align:center}
+.shbox h4{margin:0 0 14px;font-size:1.05rem;font-weight:600;color:var(--ink)}
+.shbtn{display:block;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:1rem;padding:13px;margin-top:8px;cursor:pointer}
 .vshare:focus-visible{outline:3px solid #F2A33A;outline-offset:2px}
 .vtoast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:310;background:#14352E;color:#fff;padding:10px 18px;border-radius:999px;font-size:.95rem;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .vplay{flex:none;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.28)}
@@ -722,9 +750,28 @@ body.qwhite .credit{color:#767676}
 .cswrow{display:flex;justify-content:center;height:22px;margin:-4px 0;list-style:none}
 .cswap{border:0;background:none;color:var(--muted);padding:0 12px;height:30px;display:flex;align-items:center}.cswap svg{width:18px;height:18px}
 </style>
+<style>
+/* bouton précédent unique */
+.back,.tbackbtn{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:1.5px solid var(--line);background:var(--surface);border-radius:50%;color:var(--ink);font-size:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.back::before{content:'';width:10px;height:10px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-left:4px}
+.qback .back{font-size:0;padding:0;margin:6px 0;gap:0}
+.top{gap:12px}.top .back{margin-left:0}
+.thd{display:flex;align-items:center;gap:12px;margin:6px 0 10px}.tst .thd h1{margin:0}
+[dir=rtl] .qback .back,[dir=rtl] .vtop .back,[dir=rtl] .thd .back{transform:scaleX(-1)}
+/* fenêtre d'installation */
+.insbd{position:fixed;inset:0;z-index:70;background:rgba(20,33,29,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+.insbox{width:100%;max-width:380px;max-height:88vh;overflow:auto;background:var(--bg);border-radius:22px;padding:18px 18px 16px}
+.inshd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.inshd h4{margin:0;font-size:1.15rem;font-weight:700}
+.insx{width:34px;height:34px;border-radius:50%;border:0;background:rgba(20,33,29,.08);display:grid;place-items:center;padding:0;color:var(--ink);cursor:pointer}
+.instabs{display:flex;background:rgba(20,33,29,.08);border-radius:999px;padding:3px;margin-bottom:16px}
+.instab{flex:1;border:0;background:transparent;border-radius:999px;padding:9px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}.instab[aria-selected=true]{background:#fff;color:var(--ink)}
+.insst{display:flex;gap:12px;margin:0 0 14px;align-items:flex-start}.insst i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:.85rem;font-weight:700;display:grid;place-items:center}.insst p{margin:0;line-height:1.4}
+.insnote{font-size:.85rem;color:var(--muted);margin:4px 0 16px}.insok{width:100%}
+.insbtn{margin-top:10px;width:100%}
+</style>
 
 <div id="app" class="wrap"></div>
-<div id="qback" class="wrap qback" hidden><button class="back" data-act="qmenu" aria-label="Retour au choix">‹ <span>Coran</span></button></div>
+<div id="qback" class="wrap qback" hidden><button class="back" data-act="qmenu" aria-label="Retour au choix"></button></div>
 <div id="mutaHost" class="wrap" hidden></div>
 <nav class="nav" id="nav" aria-label="Sections"></nav>
 <div class="viewer" id="picker" hidden></div>
@@ -1648,7 +1695,7 @@ function installSteps(){
 function noticesHTML(){
   let h='';
   if(backupDue()&&!backupSnoozed()) h+=`<div class="notice nx"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div class="nt">Pense à sauvegarder ton suivi.</div><div class="nd">La dernière sauvegarde date de plus de ${BACKUP_DAYS} jours.</div><div class="btns"><button class="ti" data-act="backupfile">Sauvegarder</button><button class="ti2" data-act="bksnooze">Plus tard</button></div></div>`;
-  if(sync!=='online'&&hasData(state)&&!isStandalone()&&!installDismissed()) h+=`<div class="notice nx pearl"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></span><div class="nt">Ajoute l’appli à ton écran d’accueil</div><div class="nd">Pour l’ouvrir en un geste.</div><div class="btns"><button class="ti" data-act="instog" aria-expanded="${installOpen}">Comment faire ?</button><button class="ti2" data-act="installok">C’est fait</button></div>${installOpen?installSteps():''}</div>`;
+  if(sync!=='online'&&!isStandalone()&&(!installDismissed()||/[?&]montrer/.test(location.search))) h+=insCard(INS_V,false);
   return h;
 }
 function backupName(){ const d=new Date(); const z=n=>('0'+n).slice(-2); return 'suivi-coran-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.json'; }
@@ -1693,9 +1740,13 @@ function backupCard(){
       <input id="bkfile" type="file" accept=".json,application/json,text/plain" hidden>`:''}
       ${flash&&(tab==='reglages'||setOpen)?`<p class="flash">${esc(flash)}</p>`:''}
     </section>`; }
-function shareCard(){ return `<section class="card setcard"><h4>Partager et signaler</h4><div class="bkrows"><button class="bkrow" data-act="shareapp"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6"/></svg></span><span class="tx">Partager l’appli</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><a class="bkrow" href="https://forms.gle/WvYzmxj1vst46FxMA" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></span><span class="tx">Signaler une erreur</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a></div>${shFlash?`<p class="flash">${esc(shFlash)}</p>`:''}</section>`; }
+function shareCard(){ return `<section class="card setcard"><h4>Partager et signaler</h4><div class="bkrows"><button class="bkrow" data-act="shareapp"><span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span class="tx">Partager l’appli</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><a class="bkrow" href="https://forms.gle/WvYzmxj1vst46FxMA" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.09) translate(-12 -12)"><path d="M12 1C5.900 1 1 5.900 1 12c0 2.100.600 4 1.600 5.700L1 23l5.500-1.500C8.100 22.400 10 23 12 23c6.100 0 11-4.900 11-11S18.100 1 12 1Z" fill="#25D366"/><path d="M9.300 9.200a2.700 2.700 0 1 1 4 2.400c-.9.500-1.300 1-1.300 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.200" r="1.300" fill="#fff"/></g></svg></span><span class="tx">Signaler une erreur</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a></div>${shFlash?`<p class="flash">${esc(shFlash)}</p>`:''}</section>`; }
+function insSetCard(){
+  if(sync==='online'||isStandalone()) return '';
+  return `<section class="card setcard"><h4>Ajouter à l’écran d’accueil</h4><div class="bkrows"><button class="bkrow" data-act="insdlg"><span class="ic"><img src="icon-192.png" alt="" width="28" height="28" style="border-radius:7px;display:block"></span><span class="tx">Installer l’appli</span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div></section>`;
+}
 function gsetHTML(){
-  return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Réglages</h2></header>${langCard()}${backupCard()}${shareCard()}${creditText()}`;
+  return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Réglages</h2></header>${langCard()}${backupCard()}${insSetCard()}${shareCard()}${creditText()}`;
 }
 function reglagesHTML(){
   const s=state.settings, name=pname(pk);
@@ -1704,7 +1755,7 @@ function reglagesHTML(){
     return `    ${langCard()}
     <section class="card setcard"><div class="swrow"><div><h4>Suivi par verset</h4><p>Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.</p></div><button class="swt" role="switch" data-act="vopt" aria-checked="${state.profiles[pk].vopt?'true':'false'}" aria-label="Suivi par verset"><i></i></button></div></section>
     ${backupCard()}
-    ${sync!=='online'&&!isStandalone()?`<section class="card setcard"><h4>Ajouter à l’écran d’accueil</h4><p>Ton suivi est enregistré dans le navigateur de ce téléphone. Un raccourci sur l’écran d’accueil permet de l’ouvrir en un geste ; pense à sauvegarder ton suivi de temps en temps.</p>${installSteps()}</section>`:''}
+    ${insSetCard()}
     ${shareCard()}
     ${state.teacher&&state.classes.length?`<section class="card setcard"><h4>Classe</h4><div class="clsrow" role="group" aria-label="Classe">${state.classes.map(c=>`<button type="button" class="clschip" data-act="setcls" data-c="${c.id}" aria-pressed="${(state.profiles[pk].cls||'')===c.id}">${esc(c.name)}</button>`).join('')}</div></section>`:''}
     <section class="card setcard"><h4>Nom du profil</h4>
@@ -1816,7 +1867,67 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.16.3';
+const SHARE_MSG={fr:`Je vous présente مراجعتنا, une appli web gratuite pour suivre sa révision du Coran et celle de ses enfants.
+
+🔁 *Mouraja'a* : l’appli prépare votre révision du jour selon la durée choisie, les sourates ou pages à revoir plus souvent et vos pages fragiles.
+🎧 *Écouter* : plusieurs récitateurs, répétition de versets, choix de la vitesse, verset en cours surligné.
+🧠 *Test* : l’appli vous donne un verset, vous récitez la suite au micro et elle vous corrige.
+📚 *Lecture et mutashabihat* : le mushaf page par page, et les versets qui se ressemblent pour ne plus les confondre.
+
+━━━━━━━━━━━━━━━
+🆕 *MAJ §V§ - LES NOUVEAUTÉS*
+━━━━━━━━━━━━━━━
+
+🎓 *Mode enseignant(e)* : vous enseignez le Coran ? Suivez la mémorisation de vos élèves par classe et plus encore 
+🎬 *Vidéos d’aide* en français et en arabe, qu’on peut partager.
+📖 *Mode Hizb* : suivez désormais votre mémorisation par hizb.
+
+━━━━━━━━━━━━━━━
+
+Elle est disponible en français et en arabe.
+
+📲 Pour l’ouvrir : https://ilyasnina.github.io/suivi-coran/
+(Aucun téléchargement : vous pouvez l’ajouter à l’écran d’accueil, la page Aide explique comment.)
+
+Vous l’avez déjà ? Fermez complètement l’appli puis rouvrez-la (parfois plusieurs fois). « Version *§V§* » s’affiche en bas de l’accueil.
+
+بارك الله فيكم 🤍`,ar:`أقدّم لكم «مراجعتنا»، تطبيق ويب مجاني لمتابعة مراجعة القرآن الكريم، لكم ولأبنائكم.
+
+🔁 *المراجعة*: يحضّر لكم التطبيق ورد المراجعة اليومي بحسب المدة التي تختارونها، مع التركيز على السور أو الصفحات التي تحتاج إلى تكرار أكثر، وصفحاتكم الضعيفة.
+🎧 *الاستماع*: قرّاء متعدّدون، وتكرار للآيات، وتحكّم بالسرعة، وتظليل للآية الجارية.
+🧠 *الاختبار*: يعطيكم التطبيق آية، فتتلون ما بعدها عبر الميكروفون ليقوم بتصحيح تلاوتكم.
+📚 *القراءة والمتشابهات*: تصفّح المصحف صفحةً صفحة، مع إبراز الآيات المتشابهة لتجنّب الخلط بينها.
+
+━━━━━━━━━━━━━━━
+🆕 *تحديث §V§ — الجديد*
+━━━━━━━━━━━━━━━
+
+🎓 *وضع المعلّم(ة)*: هل تعلّمون القرآن؟ يمكنكم الآن متابعة حفظ طلابكم حسب الأقسام، وغيرها من المزايا.
+🎬 *فيديوهات مساعدة* بالفرنسية والعربية، قابلة للمشاركة.
+📖 *وضع الحزب*: إمكانية متابعة الحفظ والمراجعة حسب الأحزاب.
+
+━━━━━━━━━━━━━━━
+
+التطبيق متوفّر بالفرنسية والعربية.
+
+📲 لفتحه: https://ilyasnina.github.io/suivi-coran/
+(دون تحميل: يمكنكم إضافته إلى الشاشة الرئيسية، وتوضّح صفحة «مساعدة» طريقة ذلك.)
+
+هل التطبيق مثبّت لديكم بالفعل؟ أغلقوه تمامًا ثم أعيدوا فتحه (وقد يتطلّب ذلك عدّة محاولات). ستظهر عبارة «الإصدار §V§» أسفل الشاشة الرئيسية.
+
+بارك الله فيكم 🤍`};
+function shareMsg(l){ return SHARE_MSG[l].split('§V§').join(APP_VERSION); }
+function shareSend(text,title,okMsg,toast){
+  const copy=()=>{
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>toast(okMsg),()=>toast('Impossible de copier le lien.')); return; } }catch(e){}
+    try{ const t=document.createElement('textarea'); t.value=text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); const ok=document.execCommand('copy'); t.remove(); toast(ok?okMsg:'Impossible de copier le lien.'); }catch(e){ toast('Impossible de copier le lien.'); }
+  };
+  try{ if(navigator.share){ navigator.share({title:title,text:text}).catch(err=>{ if(!err||err.name!=='AbortError') copy(); }); return; } }catch(e){}
+  copy();
+}
+function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
+const APP_VERSION='1.16.4';
+const BUILD_TAG='';
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -1839,8 +1950,8 @@ const APP_VERSION='1.16.3';
   chk(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chk(); });
 })();
 /* Affiché seulement sur la page d'accueil et dans Réglages. */
-function creditText(){ return '<p class="credit"><span class="cm">Application créée par Habiba Umm Ilyas — Merci de me signaler toute erreur</span><span class="cv">Version '+APP_VERSION+'</span></p>'; }
-function creditHTML(){ return (main==='suivi'&&screen==='home')?'<p class="credit"><span class="cv">Version '+APP_VERSION+'</span></p>':''; }
+function creditText(){ return '<p class="credit"><span class="cm">Application créée par Habiba Umm Ilyas — Merci de me signaler toute erreur</span><span class="cv">Version '+APP_VERSION+BUILD_TAG+'</span></p>'; }
+function creditHTML(){ return (main==='suivi'&&screen==='home')?'<p class="credit"><span class="cv">Version '+APP_VERSION+BUILD_TAG+'</span></p>':''; }
 
 function render(){
   if(vsId&&(main!=='suivi'||tab!=='suivi'||screen!=='profile'||helpOpen)) vsHide();
@@ -1928,7 +2039,7 @@ function pickRows(q){
 function showPicker(){
   pickQ='';
   const v=document.getElementById('picker');
-  v.innerHTML=`<div class="vtop"><button class="vbtn" data-act="addclose">‹ Fermer</button><span class="t">Ajouter une sourate ou un juzz</span></div>
+  v.innerHTML=`<div class="vtop"><button class="back" data-act="addclose" aria-label="Fermer"></button><span class="t">Ajouter une sourate ou un juzz</span></div>
     <div class="pick"><input id="pq" class="field" type="search" placeholder="Chercher par nom ou par numéro" autocomplete="off" aria-label="Chercher une sourate"></div>
     <div class="pbody"><ul class="rows" id="plist">${pickRows('')}</ul></div>`;
   v.hidden=false; document.documentElement.style.overflow='hidden';
@@ -1971,7 +2082,7 @@ function creatorCls(){
 function showCreator(kind){
   creating=kind; creatingAv=''; creatingCls=state.classes.some(c=>c.id===hcls)?hcls:(state.classes[0]?state.classes[0].id:'');
   const v=document.getElementById('creator');
-  v.innerHTML=`<div class="vtop"><button class="vbtn" data-act="creatorclose">‹ Fermer</button><span class="t">${kind==='child'?'Nouveau profil enfant':'Nouveau profil'}</span></div>
+  v.innerHTML=`<div class="vtop"><button class="back" data-act="creatorclose" aria-label="Fermer"></button><span class="t">${kind==='child'?'Nouveau profil enfant':'Nouveau profil'}</span></div>
     <div class="pbody"><div class="card" style="max-width:640px;margin:12px auto 0">
       <h4>${kind==='child'?'Prénom de l’enfant':'Ton prénom'}</h4>
       <input id="cname" class="field" type="text" maxlength="24" autocomplete="off" placeholder="Prénom" aria-label="Prénom">
@@ -2092,14 +2203,8 @@ const handlers={
   gset(){ setOpen=true; helpOpen=false; backupText=''; render(); window.scrollTo(0,0); },
   help(){ helpOpen=true; render(); window.scrollTo(0,0); },
   vshare(el){
-    const file=String(el.dataset.src||'').split('?')[0], url='https://ilyasnina.github.io/suivi-coran/'+file, title=el.dataset.t||'مراجعتنا';
-    const toast=m=>{ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); };
-    const copy=()=>{
-      try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(()=>toast('Lien copié.'),()=>toast('Impossible de copier le lien.')); return; } }catch(e){}
-      try{ const t=document.createElement('textarea'); t.value=url; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); const ok=document.execCommand('copy'); t.remove(); toast(ok?'Lien copié.':'Impossible de copier le lien.'); }catch(e){ toast('Impossible de copier le lien.'); }
-    };
-    try{ if(navigator.share){ navigator.share({title:title,text:'مراجعتنا — '+title,url:url}).catch(err=>{ if(!err||err.name!=='AbortError') copy(); }); return; } }catch(e){}
-    copy();
+    const file=String(el.dataset.src||'').split('?')[0], url='https://ilyasnina.github.io/suivi-coran/'+file, l=/-ar\.mp4$/.test(file)?'ar':'fr';
+    shareSend(shareMsg(l)+'\n\n🎬 '+url,'مراجعتنا','Lien copié.',shareToast);
   },
   vplay(el){ vclose(); const d=document.createElement('div'); d.className='vplayer'; d.id='vplayer'; d.innerHTML='<button class="vclose" data-act="vclose" aria-label="Fermer">×</button><video controls autoplay playsinline></video>'; const v=d.querySelector('video'); v.poster=el.dataset.poster; v.src=el.dataset.src; document.body.appendChild(d); const p=v.play(); if(p&&p.catch) p.catch(()=>{}); },
   vclose(){ vclose(); },
@@ -2201,17 +2306,15 @@ const handlers={
   bksnooze(){ try{ localStorage.setItem('suivi-backup-snooze',String(Date.now())); }catch(e){} render(); },
   installok(){ try{ localStorage.setItem('suivi-install-ok','1'); }catch(e){} render(); },
   shareapp(){
-    const url='https://ilyasnina.github.io/suivi-coran/', text="السلام عليكم ورحمة الله وبركاته\n\nJe te présente مراجعتنا, une appli web gratuite pour suivre ta révision du Coran et celle de tes enfants.\n\n🔁 Mouraja'a : l’appli te prépare ta révision du jour dans l’ordre du mushaf. Tu règles ta boucle (durée, sourates à revoir plus souvent, pages fragiles) et tu sais chaque jour quoi réviser.\n🎧 Écouter : plusieurs récitateurs, avec répétition de versets, choix de la vitesse, et le verset en cours surligné.\n🧠 Test : l’appli te donne un verset, tu récites la suite au micro et elle te corrige.\n📚 Lecture et mutashabihat : le mushaf page par page, et les versets qui se ressemblent pour ne plus les confondre.\n\nElle est disponible en français et en arabe.\n\n👉 "+url;
-    const note=m=>{ shFlash=m; render(); setTimeout(()=>{ shFlash=''; if(tab==='reglages') render(); },2600); };
-    const copy=()=>{
-      const all=text;
-      try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(all).then(()=>note('Lien copié.'),()=>note('Impossible de copier le lien.')); return; } }catch(e){}
-      try{ const t=document.createElement('textarea'); t.value=all; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); const ok=document.execCommand('copy'); t.remove(); note(ok?'Lien copié.':'Impossible de copier le lien.'); }catch(e){ note('Impossible de copier le lien.'); }
-    };
-    try{
-      if(navigator.share){ navigator.share({title:'مراجعتنا',text:text}).catch(err=>{ if(!err||err.name!=='AbortError') copy(); }); return; }
-    }catch(e){}
-    copy();
+    const o=document.getElementById('shdlg'); if(o) o.remove();
+    const d=document.createElement('div'); d.className='shbd'; d.id='shdlg';
+    d.innerHTML='<div class="shbox" role="dialog" aria-label="Partager l\'appli"><h4>Partager l\'appli</h4><button class="shbtn" data-act="sharelang" data-l="fr">En français</button><button class="shbtn" data-act="sharelang" data-l="ar" dir="rtl" lang="ar">بالعربية</button></div>';
+    d.addEventListener('click',e=>{ if(e.target===d) d.remove(); });
+    document.body.appendChild(d);
+  },
+  sharelang(el){
+    const o=document.getElementById('shdlg'); if(o) o.remove();
+    shareSend(shareMsg(el.dataset.l==='ar'?'ar':'fr'),'مراجعتنا','Message copié.',shareToast);
   },
   backupfile(){
     const text=exportText(), name=backupName();
@@ -2372,7 +2475,7 @@ function tEnd(id){
   return se;
 }
 function tPush(){ if(TS.id&&TS.step!=='setup'){ TS.hist.push({id:TS.id,end:TS.end,step:TS.step,words:TS.words,extras:TS.extras,heard:TS.heard}); if(TS.hist.length>80) TS.hist.shift(); } }
-function tPick(){
+function tPick(){ tRecFree();
   tPush();
   const [lo,hi]=tScope(); const cand=[];
   for(let i=lo;i<=hi;i++) if(tEnd(i)>i) cand.push(i);
@@ -2405,6 +2508,18 @@ function tExpected(){
 }
 function tLev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let pr=[]; for(let j=0;j<=n;j++) pr[j]=j;
   for(let i=1;i<=m;i++){ const cu=[i]; for(let j=1;j<=n;j++) cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1)); pr=cu; } return pr[n]; }
+/* résultat final, dans l'ordre : on suit la récitation depuis le début du texte attendu ; ce qui n'a pas été récité reste neutre (todo), jamais en rouge */
+function tSeqAlign(E,R){
+  const near=(a,b)=>tLev(a,b)/Math.max(a.length,b.length,1)<=0.34, st=new Array(E.length).fill('todo'), hr=new Array(E.length).fill(''), ex=[]; let i=0;
+  for(let k=0;k<R.length&&i<E.length;k++){
+    const r=R[k];
+    if(near(E[i].n,r)){ st[i]='ok'; i++; continue; }
+    if(k+1<R.length&&near(E[i].n,R[k+1])){ ex.push(r); continue; }
+    if(i+1<E.length&&near(E[i+1].n,r)){ st[i]='miss'; st[i+1]='ok'; i+=2; continue; }
+    st[i]='bad'; hr[i]=r; i++;
+  }
+  return {st,hr,ex};
+}
 function tAlign(E,R){
   const m=E.length,n=R.length, D=[],B=[]; for(let i=0;i<=m;i++){ D.push(new Float32Array(n+1)); B.push(new Uint8Array(n+1)); }
   for(let i=1;i<=m;i++){ D[i][0]=i; B[i][0]=1; } for(let j=1;j<=n;j++){ D[0][j]=j; B[0][j]=2; }
@@ -2437,11 +2552,14 @@ function tLoadModel(){
     if(!window.ort){ let err; for(const b of bases){ try{ await tScript(b+(b.indexOf('/vendor/ort/')>=0?'ort.wasm.min.js':'ort.min.js')); err=null; break; }catch(e){ err=e; } } if(err) throw err; }
     window.ort.env.wasm.numThreads=1; window.ort.env.wasm.proxy=false;
     (await tGet('tokens.txt',true)).split('\n').filter(Boolean).forEach(l=>{ const i=l.lastIndexOf(' '); tTok[+l.slice(i+1)]=l.slice(0,i); });
-    const buf=await tGet('model.int8.onnx',false);
+    let buf=await tGet('model.int8.onnx',false);
     let last;
-    for(const b of bases){
-      try{ window.ort.env.wasm.wasmPaths=b; tSess=await window.ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm'],graphOptimizationLevel:'basic'}); return; }
-      catch(e){ last=e; }
+    for(let n=0;n<2;n++){
+      if(n){ await new Promise(r=>setTimeout(r,2500)); }
+      for(const b of bases){
+        try{ window.ort.env.wasm.wasmPaths=b; tSess=await window.ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm'],graphOptimizationLevel:'basic'}); buf=null; return; }
+        catch(e){ last=e; if(/memory/i.test(String(e&&e.message))) break; }
+      }
     }
     throw last;
   })().catch(e=>{ tLoading=null; throw e; });
@@ -2472,7 +2590,96 @@ function tSplit(pcm){
   while(pcm.length-pos>seg*1.3){ let best=pos+seg, bv=1e9; for(let c=pos+seg-5*sr;c<=pos+seg+3*sr;c+=win){ let e=0; for(let k=0;k<win;k++){ const v=pcm[c+k]||0; e+=v*v; } if(e<bv){ bv=e; best=c; } } cuts.push(best); pos=best; }
   cuts.push(pcm.length); const parts=[]; for(let i=0;i<cuts.length-1;i++) parts.push(pcm.subarray(cuts[i],cuts[i+1])); return parts;
 }
+/* affichage en direct : toutes les 1,5 s, on analyse ce qui a été dit et on révèle les mots justes (les autres restent floutés) */
+let tLiveT=null, tLiveP=null, tLiveAc=null, tLiveSeq=[], tLiveFail=0, tLiveSlow=0;
+/* si le téléphone peine (erreurs ou analyse trop lente), on abandonne l'affichage en direct sans bruit : l'enregistrement continue et le compte rendu arrive à la fin */
+function tLiveGiveUp(){ tLiveStop(); const b=document.getElementById('tlive'); if(b) b.remove(); }
+/* affichage en direct, dans l'ordre : seul le mot attendu à cet endroit est validé ; un mot différent s'affiche tel qu'entendu, en rouge */
+function tLiveBuild(E,R){
+  const near=(a,b)=>tLev(a,b)/Math.max(a.length,b.length,1)<=0.34, out=[]; let i=0;
+  for(let k=0;k<R.length&&i<E.length;k++){
+    const r=R[k];
+    if(near(E[i].n,r)){ out.push({t:E[i].w,ok:1}); i++; continue; }
+    if(k+1<R.length&&near(E[i].n,R[k+1])){ out.push({t:r,ok:0}); continue; }
+    if(i+1<E.length&&near(E[i+1].n,r)){ out.push({t:E[i].w,ok:0}); out.push({t:E[i+1].w,ok:1}); i+=2; continue; }
+    out.push({t:r,ok:0}); i++;
+  }
+  return out;
+}
+function tLiveDraw(){
+  const box=document.getElementById('tlive'); if(!box) return;
+  box.innerHTML=tLiveSeq.map(x=>`<span class="tw ${x.ok?'ok':'bad'}">${esc(x.t)}</span>`).join(' ')+'<span class="tcur"></span>';
+}
+function tLiveStop(){ clearInterval(tLiveT); tLiveT=null; }
+function tLiveStart(){
+  tLiveStop(); tLiveP=null; tLiveSeq=[]; tLiveFail=0; tLiveSlow=0; tLiveDraw();
+  tLiveT=setInterval(()=>{
+    if(!(tMR&&tMR.state==='recording'&&TS.mic==='rec')){ tLiveStop(); return; }
+    if(tLiveP||!tChunks.length) return;
+    tLiveP=(async()=>{
+      const t0=Date.now();
+      try{
+        const ab=await new Blob(tChunks.slice(),{type:tMR.mimeType}).arrayBuffer();
+        if(!tLiveAc) tLiveAc=new (window.AudioContext||window.webkitAudioContext)();
+        const buf=await tLiveAc.decodeAudioData(ab);
+        const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const src=oc.createBufferSource(); src.buffer=buf; src.connect(oc.destination); src.start();
+        let pcm=(await oc.startRendering()).getChannelData(0); if(pcm.length>12*16000) pcm=pcm.subarray(pcm.length-12*16000);
+        const text=await tRecognize(pcm); tLiveFail=0;
+        if(TS.mic!=='rec') return;
+        const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), A=tAlign(E,R);
+        const seq=tLiveBuild(E,R), okN=q=>q.filter(x=>x.ok).length;
+        if(okN(seq)>=okN(tLiveSeq)) tLiveSeq=seq;
+        tLiveDraw();
+        if(Date.now()-t0>6000){ if(++tLiveSlow>=2) tLiveGiveUp(); } else tLiveSlow=0;
+      }catch(e){ if(++tLiveFail>=2) tLiveGiveUp(); }
+    })().then(()=>{ tLiveP=null; },()=>{ tLiveP=null; });
+  },1500);
+}
 let tMR=null, tStream=null, tChunks=[], tTimer=null;
+
+/* ligne d'invitation à installer l'appli (accueil) */
+const INS_V='C';
+function insCard(v,inCard){
+  const ic='<img class="insic" src="icon-192.png" alt="" width="44" height="44">';
+  if(v==='B') return `<div class="insb"${inCard?'':' style="margin:12px 0"'}>${ic}<div class="inst"><b>مراجعتنا</b><span>Appli gratuite · sur ton écran d’accueil</span></div><button class="insgo" data-act="insdlg">Installer</button></div>`;
+  if(v==='C') return `<div class="insc"${inCard?'':' style="margin:12px 0"'}><button class="insrow" data-act="insdlg">${ic}<span class="inst"><b>Installer l’appli</b></span>${inCard?'<i class="inschev"></i>':''}</button>${inCard?'':'<button class="insno" data-act="insno" aria-label="Masquer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}</div>`;
+  return `<div class="insa"${inCard?'':' style="margin:12px 0"'}><div class="insat"><b>Ajouter l’appli à ton écran d’accueil</b><span>Pour l’ouvrir en un geste.</span></div><button class="btn primary insabtn" data-act="insdlg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg>Installer l’application</button></div>`;
+}
+let tRecUrl='';
+/* fenêtre d'installation (iPhone / Android) */
+(function(){
+  const AR=LANG==='ar', T_INS=AR?'تثبيت التطبيق':'Installer l’application';
+  const IOS=AR?['افتح هذه الصفحة في <b>Safari</b>.','اضغط على زر <b>المشاركة</b> (المربع الذي بداخله سهم).','اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.','أوقف خيار <b>«فتح كتطبيق ويب»</b> إن ظهر لك، ثم اضغط <b>إضافة</b>.']:['Ouvre cette page dans <b>Safari</b>.','Touche le bouton <b>Partager</b> (le carré avec la flèche).','Choisis <b>« Sur l’écran d’accueil »</b>.','Désactive <b>« Ouvrir en tant qu’app web »</b> si tu vois cette option, puis touche <b>Ajouter</b>.'];
+  const AND=AR?['افتح هذه الصفحة في <b>Chrome</b>.','اضغط على <b>النقاط الثلاث</b> في أعلى الشاشة.','اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.','إذا اقترح عليك Chrome ذلك، اختر <b>«اختصار»</b> ثم اضغط <b>إضافة</b>.']:['Ouvre cette page dans <b>Chrome</b>.','Touche les <b>trois points</b> en haut à droite.','Choisis <b>« Ajouter à l’écran d’accueil »</b>.','Si Chrome te le propose, choisis <b>« Raccourci »</b>, puis touche <b>Ajouter</b>.'];
+  function body(t){ return (t==='ios'?IOS:AND).map((x,i)=>`<div class="insst"><i>${i+1}</i><p>${x}</p></div>`).join(''); }
+  function draw(t){ const d=document.getElementById('insdlg'); if(!d) return;
+    d.querySelectorAll('.instab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
+    d.querySelector('.insbody').innerHTML=body(t); }
+  Object.assign(handlers,{
+    insdlg(){ const o=document.getElementById('insdlg'); if(o) o.remove();
+      const d=document.createElement('div'); d.className='insbd'; d.id='insdlg';
+      d.innerHTML='<div class="insbox" role="dialog" aria-label="'+T_INS+'"><div class="inshd"><h4>'+T_INS+'</h4><button class="insx" data-act="insclose" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="instabs" role="tablist"><button class="instab" role="tab" data-act="instab" data-t="ios">'+(AR?'آيفون':'iPhone')+'</button><button class="instab" role="tab" data-act="instab" data-t="and">'+(AR?'أندرويد':'Android')+'</button></div><div class="insbody"></div></div>';
+      d.addEventListener('click',e=>{ if(e.target===d) d.remove(); });
+      document.body.appendChild(d); draw(/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':'and'); },
+    instab(el){ draw(el.dataset.t); },
+    insno(){ try{ localStorage.setItem('suivi-install-ok','1'); }catch(e){} render(); },
+    insclose(){ const o=document.getElementById('insdlg'); if(o) o.remove(); }
+  });
+})();
+
+/* lecteur de réécoute (design maison, l'élément audio reste caché dans le bloc) */
+(function(){
+  const fmt=t=>{ if(!isFinite(t)||t<0) return '–:––'; const m=Math.floor(t/60), x=Math.floor(t%60); return m+':'+(x<10?'0':'')+x; };
+  const pl=a=>a&&a.closest&&a.closest('.tplayer');
+  const upd=a=>{ const P=pl(a); if(!P) return; const r=P.querySelector('.tprange'), d=a.duration, ok=isFinite(d)&&d>0, pc=ok?Math.min(100,a.currentTime/d*100):0;
+    r.value=Math.round(pc*10); r.style.setProperty('--p',pc+'%'); P.querySelector('.tpcur').textContent=fmt(a.currentTime); P.querySelector('.tpdur').textContent=ok?fmt(d):'–:––';
+    P.querySelector('.tpi').setAttribute('d',a.paused?'M8 5.5v13l11-6.5z':'M7 5h4v14H7zM13 5h4v14h-4z'); };
+  ['timeupdate','loadedmetadata','durationchange','play','pause','ended'].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('tpa')) upd(e.target); },true));
+  document.addEventListener('input',e=>{ const r=e.target; if(!r.classList||!r.classList.contains('tprange')) return; const a=pl(r).querySelector('.tpa'); if(isFinite(a.duration)&&a.duration>0){ a.currentTime=r.value/1000*a.duration; upd(a); } });
+  handlers.tplay=function(el){ const a=pl(el).querySelector('.tpa'); if(a.paused){ const p=a.play(); if(p&&p.catch) p.catch(()=>{}); } else a.pause(); };
+})();
+
+function tRecFree(){ if(tRecUrl){ try{ URL.revokeObjectURL(tRecUrl); }catch(e){} tRecUrl=''; } }
 async function tToggleRec(){
   if(TS.mic==='rec'){ if(tMR&&tMR.state==='recording') tMR.stop(); return; }
   if(TS.mic==='loading'||TS.mic==='busy') return;
@@ -2480,21 +2687,22 @@ async function tToggleRec(){
   catch(e){ TS.msg='Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.'; render(); return; }
   TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (19 Mo, une seule fois)…'; render();
   try{ await tLoadModel(); }
-  catch(e){ tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; TS.msg='Le modèle n’a pas pu être chargé : '+e.message+'. Vérifie ta connexion.'; render(); return; }
-  tChunks=[]; tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); };
+  catch(e){ tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message+'. Vérifie ta connexion.'; render(); return; }
+  tRecFree(); tChunks=[]; tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); };
   tMR.onstop=async()=>{
-    clearTimeout(tTimer); tStream.getTracks().forEach(t=>t.stop()); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
+    clearTimeout(tTimer); tLiveStop(); try{ await tLiveP; }catch(e){} tStream.getTracks().forEach(t=>t.stop()); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
     try{
-      const ab=await new Blob(tChunks,{type:tMR.mimeType}).arrayBuffer(); const ac=new (window.AudioContext||window.webkitAudioContext)(); const buf=await ac.decodeAudioData(ab);
+      const recBlob=new Blob(tChunks,{type:tMR.mimeType}); try{ tRecUrl=URL.createObjectURL(recBlob); }catch(e){ tRecUrl=''; } const ab=await recBlob.arrayBuffer(); const ac=new (window.AudioContext||window.webkitAudioContext)(); const buf=await ac.decodeAudioData(ab);
       const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const s=oc.createBufferSource(); s.buffer=buf; s.connect(oc.destination); s.start();
       const pcm=(await oc.startRendering()).getChannelData(0); let text=''; for(const part of tSplit(pcm)){ const t=await tRecognize(part); if(t) text+=(text?' ':'')+t; }
-      tPush(); TS.heard=text||' '; const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), A=tAlign(E,R);
+      tPush(); TS.heard=text||' '; const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), A=tSeqAlign(E,R);
       TS.words=E.map((e,i)=>({w:e.w,v:e.v,st:A.st[i],h:A.hr[i]})); TS.extras=A.ex; TS.step='result'; TS.msg='';
     }catch(e){ TS.msg='Analyse impossible : '+e.message; }
     TS.mic='idle'; render(); window.scrollTo(0,0);
   };
-  tMR.start(); TS.mic='rec'; TS.msg='Récite la suite du verset, puis touche « Arrêter ».'; render();
+  tMR.start(1000); TS.mic='rec'; TS.msg='Récite la suite du verset, puis touche « Arrêter ».'; render();
   tTimer=setTimeout(()=>{ if(tMR&&tMR.state==='recording') tMR.stop(); },180000);
+  tLiveStart();
 }
 function tCount(){ const w=TS.words||[]; const ok=w.filter(x=>x.st==='ok').length; return {ok,n:w.length}; }
 /* audio du verset posé : Ali Al-Hudhayfi, vitesse fixe 1,5×, jamais lancé tout seul */
@@ -2541,12 +2749,12 @@ function tAudPlay(){
   if(p&&p.catch) p.catch(e=>{ if(e&&e.name==='NotAllowedError'){ tAudSt='idle'; tAudUI(); } });
 }
 function testHTML(){
-  const backBtn=(TS.step!=='setup')?'<button class="tbackbtn" data-act="tprev"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="246"/><polyline points="333.82 100.37 178.18 256 333.82 411.63"/></svg>Retour</button>':'';
+  const backBtn=(TS.step!=='setup')?'<button class="back" data-act="tprev" aria-label="Retour"></button>':'';
   const sels=(id,n,lab)=>`<select id="${id}" class="tsel">${Array.from({length:n},(_,i)=>`<option value="${i+1}"${(id==='tjuz'?TS.juz:TS.sur)===i+1?' selected':''}>${lab(i+1)}</option>`).join('')}</select>`;
   const chip=(k,l)=>`<button class="tchip" data-act="tkind" data-k="${k}" aria-pressed="${TS.kind===k}">${l}</button>`;
   if(TS.step==='setup'){
     const p0=SUR[TS.sur-1].p,p1=lastPage(TS.sur);
-    return `<div class="tst"><h1>Test</h1>${backBtn}<p class="lead">Je te donne un verset, tu récites la suite.</p>
+    return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div><p class="lead">Je te donne un verset, tu récites la suite.</p>
     <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tchips">${chip('sur','Une sourate')}${chip('juz','Un juzz')}${chip('pages','Des pages')}</div>
     ${TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
     ${TS.kind==='pages'?`<p class="tl">De la page… à la page… (pages ${p0} à ${p1})</p><div class="trow"><input id="tpf" class="tsel" inputmode="numeric" placeholder="${p0}" value="${esc(TS.pf)}"><input id="tpt" class="tsel" inputmode="numeric" placeholder="${p1}" value="${esc(TS.pt)}"></div>`:''}
@@ -2556,22 +2764,23 @@ function testHTML(){
   const s=surOfAyah(TS.id), p=pageOfAyah(TS.id), tNote=modeOf(s)!=='pages'?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)':(pageOfAyah(TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. L’appli ne prendra pas en compte ta récitation au-delà de la fin de cette page suivante.)':'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la page.)');
   if(TS.step==='ask'){
     const micLab=TS.mic==='rec'?'■ Arrêter':TS.mic==='loading'?'Préparation…':TS.mic==='busy'?'Analyse…':T_MIC+' Réciter';
-    return `<div class="tst"><h1>Test</h1>${backBtn}
+    return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div>
     <div class="tcard"><div class="tv" lang="ar" dir="rtl">${esc(T_AYAH[TS.id-1])}</div>
     <p class="tgoal">Récite la suite.<small class="tnote">${tNote}</small></p>
     <div class="taudw"><button class="btn taud" data-act="taud" aria-label="${tAudSt==='play'?'Mettre en pause':'Écouter le verset'}">${tAudLabel()}</button></div>
     <button class="btn primary tfull${TS.mic==='rec'?' trec':''}" data-act="trec"${TS.mic==='loading'||TS.mic==='busy'?' disabled':''}>${micLab}</button>
+    ${TS.mic==='rec'?'<div class="tlpill"><i></i>Je t’écoute</div><div id="tlive" class="tv tres tlive" lang="ar" dir="rtl"></div>':''}
     ${TS.msg?`<p class="tmsg">${TS.msg}</p>`:''}
     <div class="tlinks tc"><button class="link" data-act="tnext">Autre verset</button></div></div></div>`;
   }
   const c=tCount(), manual=!TS.heard;
   const ws=TS.words.map((x,i)=>`<span class="tw${manual?'':' '+x.st}">${esc(x.w)}</span>${x.v?`<span class="tn">${x.v}</span>`:''}`).join(' ');
-  return `<div class="tst"><h1>Test</h1>${backBtn}
+  return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div>
   <div class="tcard"><p class="tl">${esc(SUR[s-1].fr)} · verset ${TS.id-sFirst[s-1]+1}</p><div class="tv" lang="ar" dir="rtl">${esc(T_AYAH[TS.id-1])}</div></div>
-  <div class="tcard">${manual?'<p class="tl">La suite</p>':''}<div class="tv tres" lang="ar" dir="rtl">${ws}</div>
-  ${TS.extras.length&&!manual?`<p class="tleg">Mots en plus compris par le micro : ${esc(TS.extras.join(' '))}</p>`:''}</div>
-  <div class="trow"><button class="btn primary" data-act="tgood">Bon ✓</button><button class="btn" data-act="tbad">À revoir ↻</button></div>
-  <div class="tlinks"><button class="link" data-act="qread" data-p="${p}">Voir la page ${p} dans le mushaf</button></div></div>`;
+  <div class="tcard">${manual?'<p class="tl">La suite</p>':''}<div class="tv tres" lang="ar" dir="rtl">${ws}</div></div>
+  ${tRecUrl&&!manual?`<div class="tcard trep"><p class="tl">Réécouter ma récitation</p><div class="tplayer"><button class="tpbtn" data-act="tplay" aria-label="Lecture"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="tpi" d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><div class="tpmid"><input type="range" class="tprange" min="0" max="1000" value="0" aria-label="Position"><div class="tptime"><span class="tpcur">0:00</span><span class="tpdur">–:––</span></div></div><audio class="tpa" preload="metadata" src="${tRecUrl}"></audio></div></div>`:''}
+  <div class="trow trv"><button class="btn rb primary" data-act="tgood">Validé</button><button class="btn rb" data-act="tbad">À revoir</button></div>
+  <div class="tlinks tc"><button class="link tlg" data-act="qread" data-p="${p}">Voir la page ${p} dans le mushaf<span aria-hidden="true"> ↗</span></button></div></div>`;
 }
 Object.assign(handlers,{
   lang(el){ const l=el.dataset.l==='ar'?'ar':'fr'; if(l===LANG) return; try{ localStorage.setItem('suivi-coran-lang',l); if(setOpen) sessionStorage.setItem('suivi-open-set','1'); }catch(e){} location.reload(); },
@@ -4002,7 +4211,7 @@ const G=[
 ['Fais une sauvegarde de temps en temps : si tu perds ton téléphone ou si le navigateur est vidé, tu pourras tout retrouver.','احفظ نسخة احتياطية من حين لآخر: إن فقدت هاتفك أو مُسح المتصفح، فستستعيد كل شيء.'],
 ['Sauvegarder','حفظ نسخة'],['Restaurer','استعادة'],['Depuis un fichier','من ملف'],['Envoyer un fichier','إرسال ملف'],['Sauvegarder (envoyer un fichier)','حفظ نسخة (إرسال ملف)'],['Restaurer depuis un fichier','استعادة من ملف'],
 ['Dernière sauvegarde : {}','آخر نسخة احتياطية: {}'],
-['Ajouter à l’écran d’accueil','إضافة إلى الشاشة الرئيسية'],
+['Installer l’appli','تثبيت التطبيق'],['Ajouter à l’écran d’accueil','إضافة إلى الشاشة الرئيسية'],
 ['Ton suivi est enregistré dans le navigateur de ce téléphone. Un raccourci sur l’écran d’accueil permet de l’ouvrir en un geste ; pense à sauvegarder ton suivi de temps en temps.','متابعتك محفوظة في متصفح هذا الهاتف. يتيح لك اختصار على الشاشة الرئيسية فتحها بلمسة واحدة؛ ولا تنسَ نسخها احتياطيًا من حين لآخر.'],
 ['Nom du profil','اسم الملف'],['Enregistrer','حفظ'],
 ['Remettre {} à zéro','تصفير ملف {}'],['Efface toutes les couleurs, les révisions cochées et les sourates ajoutées de ce profil.','يمحو كل الألوان والمراجعات المؤشَّر عليها والسور المضافة في هذا الملف.'],
@@ -4095,7 +4304,7 @@ const G=[
 ['Al-Husary','الحصري'],['Al-Hudhaify','الحذيفي'],['Al-Minshawi','المنشاوي'],['Abdul Basit','عبد الباسط عبد الصمد'],['Ibrahim Al-Akhdar','إبراهيم الأخضر'],
 ['Ayman Suwaid','أيمن سويد'],['Abu Bakr Al-Shatri','أبو بكر الشاطري'],['Saad Al-Ghamdi','سعد الغامدي'],['Yasser Al-Dosari','ياسر الدوسري'],['Khalifa Al-Tunaiji','خليفة الطنيجي'],['Ibrahim Al-Dosari (Warsh)','إبراهيم الدوسري (ورش)'],
 ['Suivi mouraja’a','متابعة المراجعة'],['Sauvegarde Suivi mouraja’a','نسخة احتياطية لمتابعة المراجعة'],
-['Partager et signaler','مشاركة وإبلاغ'],['Terminé','تم'],['OK','حسنًا'],['Terminé','تم'],['Suivi par verset','المتابعة آية بآية'],['Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.','لمتابعة سورة تحفظها آية بآية. يظهر في المتابعة لون خامس: «قيد الحفظ».'],['En cours','قيد الحفظ'],['Jusqu’à quel verset as-tu appris ?','إلى أي آية حفظت؟'],['sur {}','من {}'],['{} · page {}','{} · صفحة {}'],['Tout est appris ? Passer en Nouveau →','حفظتها كلها؟ انتقل إلى «جديد» ←'],['Sourate {} · verset {} sur {}','سورة {} · آية {} من {}'],['{} v. {}','{} آية {}'],['{} v. {}–{}','{} الآيات {}–{}'],['« En cours » se règle verset par verset : touche une page ou une sourate.','«قيد الحفظ» يُضبط آية بآية: المس صفحة أو سورة.'],['« En cours » se règle verset par verset : touche une sourate.','«قيد الحفظ» يُضبط آية بآية: المس سورة.'],['Partager l’appli','مشاركة التطبيق'],['Mode enseignant(e)','وضع المعلّم(ة)'],['Avec le mode enseignant(e), puis-je avoir des classes avec des profils adultes ?','في وضع المعلّم(ة)، هل يمكنني إنشاء أقسام بملفات للكبار وليس للأطفال فقط؟'],['Oui. Les classes fonctionnent avec tous les profils, adultes comme enfants. Quand tu crées un profil adulte (« Ajouter un profil »), tu choisis sa classe, comme pour un profil enfant. Tu peux aussi changer sa classe dans ses Réglages.','نعم. تعمل الأقسام مع جميع الملفات، للكبار وللأطفال. عند إنشاء ملف للكبار («إضافة ملف»)، تختار قسمه كما تفعل مع ملف طفل. ويمكنك أيضًا تغيير قسمه من إعداداته.'],['Comment suivre mes sourates verset par verset ?','كيف أتابع سوري آيةً بآية؟'],['Dans les Réglages de ton profil, active « Suivi par verset ».','في إعدادات ملفك، فعِّل «المتابعة آية بآية».'],['Dans le Suivi, touche la 5ᵉ couleur, « En cours », puis touche la sourate.','في المتابعة، المس اللون الخامس «قيد الحفظ»، ثم المس السورة.'],['Indique jusqu’à quel verset tu as appris, puis touche « OK ».','حدِّد إلى أي آية حفظت، ثم المس «حسنًا».'],['Les versets déjà appris entrent dans ta révision jadida.','تدخل الآيات التي حفظتها في مراجعة جديدة.'],['Pour les enseignants','للمعلّمين والمعلّمات'],['J’enseigne le Coran à plusieurs élèves : comment faire ?','أُعلِّم القرآن لعدد من الطلاب: كيف أفعل؟'],['Tout en bas de l’écran d’accueil, active « Mode enseignant(e) ». Une barre de recherche et des classes apparaissent. Ensuite, crée un profil par élève.','في أسفل الشاشة الرئيسية، فعِّل «وضع المعلّم(ة)». يظهر شريط بحث وأقسام. بعد ذلك، أنشئ ملفًا لكل طالب.'],['Comment ranger mes élèves par classe ?','كيف أرتِّب طلابي حسب القسم؟'],['Touche « + » à côté des classes pour en créer une.','المس «+» بجانب الأقسام لإنشاء قسم.'],['Quand tu ajoutes un élève, choisis sa classe. Pour un élève déjà créé, ouvre ses Réglages et choisis sa classe.','عند إضافة طالب، اختر قسمه. أما لطالب أُنشئ من قبل، فافتح إعداداته واختر قسمه.'],['Touche une classe pour ne voir que ses élèves.','المس قسمًا لتظهر طلابه فقط.'],['Appuie longtemps sur une classe pour la renommer ou la supprimer. Les élèves ne sont pas supprimés.','اضغط مطولًا على قسم لإعادة تسميته أو حذفه. لا يُحذف الطلاب.'],['Combien d’élèves puis-je ajouter ?','كم طالبًا يمكنني إضافة؟'],['Jusqu’à 50 profils et 20 classes.','حتى 50 ملفًا و20 قسمًا.'],['Mes élèves peuvent-ils suivre leur mémorisation eux-mêmes ?','هل يستطيع طلابي متابعة حفظهم بأنفسهم؟'],['Le suivi reste sur l’appareil où il est créé. Un élève qui utilise l’appli sur son propre téléphone a son propre suivi, que tu ne vois pas. Pour les suivre tous, crée leurs profils sur ton appareil.','تبقى المتابعة على الجهاز الذي أُنشئت عليه. الطالب الذي يستخدم التطبيق على هاتفه له متابعته الخاصة التي لا تراها. لمتابعتهم جميعًا، أنشئ ملفاتهم على جهازك.'],['Rechercher un prénom','ابحث عن اسم'],['Toutes','الكل'],['Classe','القسم'],['Classes','الأقسام'],['Nouvelle classe','قسم جديد'],['Modifier la classe','تعديل القسم'],['Donne un nom à ta classe ou à ton groupe.','أعطِ اسمًا لقسمك أو مجموعتك.'],['Nom de la classe','اسم القسم'],['Créer','إنشاء'],['Annuler','إلغاء'],['Supprimer la classe','حذف القسم'],['Aucun profil trouvé.','لم يتم العثور على أي ملف.'],['Écris un nom de classe.','اكتب اسم القسم.'],['Ce nom existe déjà.','هذا الاسم موجود مسبقًا.'],['Aucune','بدون'],['Envoyer le lien à quelqu’un','أرسل الرابط إلى من تحب'],
+['Partager et signaler','مشاركة وإبلاغ'],['Je t’écoute','أنا أستمع إليك'],['Réécouter ma récitation','استمعي إلى تلاوتك'],['Terminé','تم'],['OK','حسنًا'],['Terminé','تم'],['Suivi par verset','المتابعة آية بآية'],['Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.','لمتابعة سورة تحفظها آية بآية. يظهر في المتابعة لون خامس: «قيد الحفظ».'],['En cours','قيد الحفظ'],['Jusqu’à quel verset as-tu appris ?','إلى أي آية حفظت؟'],['sur {}','من {}'],['{} · page {}','{} · صفحة {}'],['Tout est appris ? Passer en Nouveau →','حفظتها كلها؟ انتقل إلى «جديد» ←'],['Sourate {} · verset {} sur {}','سورة {} · آية {} من {}'],['{} v. {}','{} آية {}'],['{} v. {}–{}','{} الآيات {}–{}'],['« En cours » se règle verset par verset : touche une page ou une sourate.','«قيد الحفظ» يُضبط آية بآية: المس صفحة أو سورة.'],['« En cours » se règle verset par verset : touche une sourate.','«قيد الحفظ» يُضبط آية بآية: المس سورة.'],['Partager l’appli','مشاركة التطبيق'],['Mode enseignant(e)','وضع المعلّم(ة)'],['Avec le mode enseignant(e), puis-je avoir des classes avec des profils adultes ?','في وضع المعلّم(ة)، هل يمكنني إنشاء أقسام بملفات للكبار وليس للأطفال فقط؟'],['Oui. Les classes fonctionnent avec tous les profils, adultes comme enfants. Quand tu crées un profil adulte (« Ajouter un profil »), tu choisis sa classe, comme pour un profil enfant. Tu peux aussi changer sa classe dans ses Réglages.','نعم. تعمل الأقسام مع جميع الملفات، للكبار وللأطفال. عند إنشاء ملف للكبار («إضافة ملف»)، تختار قسمه كما تفعل مع ملف طفل. ويمكنك أيضًا تغيير قسمه من إعداداته.'],['Comment suivre mes sourates verset par verset ?','كيف أتابع سوري آيةً بآية؟'],['Dans les Réglages de ton profil, active « Suivi par verset ».','في إعدادات ملفك، فعِّل «المتابعة آية بآية».'],['Dans le Suivi, touche la 5ᵉ couleur, « En cours », puis touche la sourate.','في المتابعة، المس اللون الخامس «قيد الحفظ»، ثم المس السورة.'],['Indique jusqu’à quel verset tu as appris, puis touche « OK ».','حدِّد إلى أي آية حفظت، ثم المس «حسنًا».'],['Les versets déjà appris entrent dans ta révision jadida.','تدخل الآيات التي حفظتها في مراجعة جديدة.'],['Pour les enseignants','للمعلّمين والمعلّمات'],['J’enseigne le Coran à plusieurs élèves : comment faire ?','أُعلِّم القرآن لعدد من الطلاب: كيف أفعل؟'],['Tout en bas de l’écran d’accueil, active « Mode enseignant(e) ». Une barre de recherche et des classes apparaissent. Ensuite, crée un profil par élève.','في أسفل الشاشة الرئيسية، فعِّل «وضع المعلّم(ة)». يظهر شريط بحث وأقسام. بعد ذلك، أنشئ ملفًا لكل طالب.'],['Comment ranger mes élèves par classe ?','كيف أرتِّب طلابي حسب القسم؟'],['Touche « + » à côté des classes pour en créer une.','المس «+» بجانب الأقسام لإنشاء قسم.'],['Quand tu ajoutes un élève, choisis sa classe. Pour un élève déjà créé, ouvre ses Réglages et choisis sa classe.','عند إضافة طالب، اختر قسمه. أما لطالب أُنشئ من قبل، فافتح إعداداته واختر قسمه.'],['Touche une classe pour ne voir que ses élèves.','المس قسمًا لتظهر طلابه فقط.'],['Appuie longtemps sur une classe pour la renommer ou la supprimer. Les élèves ne sont pas supprimés.','اضغط مطولًا على قسم لإعادة تسميته أو حذفه. لا يُحذف الطلاب.'],['Combien d’élèves puis-je ajouter ?','كم طالبًا يمكنني إضافة؟'],['Jusqu’à 50 profils et 20 classes.','حتى 50 ملفًا و20 قسمًا.'],['Mes élèves peuvent-ils suivre leur mémorisation eux-mêmes ?','هل يستطيع طلابي متابعة حفظهم بأنفسهم؟'],['Le suivi reste sur l’appareil où il est créé. Un élève qui utilise l’appli sur son propre téléphone a son propre suivi, que tu ne vois pas. Pour les suivre tous, crée leurs profils sur ton appareil.','تبقى المتابعة على الجهاز الذي أُنشئت عليه. الطالب الذي يستخدم التطبيق على هاتفه له متابعته الخاصة التي لا تراها. لمتابعتهم جميعًا، أنشئ ملفاتهم على جهازك.'],['Rechercher un prénom','ابحث عن اسم'],['Toutes','الكل'],['Classe','القسم'],['Classes','الأقسام'],['Nouvelle classe','قسم جديد'],['Modifier la classe','تعديل القسم'],['Donne un nom à ta classe ou à ton groupe.','أعطِ اسمًا لقسمك أو مجموعتك.'],['Nom de la classe','اسم القسم'],['Créer','إنشاء'],['Annuler','إلغاء'],['Supprimer la classe','حذف القسم'],['Aucun profil trouvé.','لم يتم العثور على أي ملف.'],['Écris un nom de classe.','اكتب اسم القسم.'],['Ce nom existe déjà.','هذا الاسم موجود مسبقًا.'],['Aucune','بدون'],['Envoyer le lien à quelqu’un','أرسل الرابط إلى من تحب'],
 ['Signaler une erreur','الإبلاغ عن خطأ'],['Ouvre un petit formulaire','يفتح نموذجًا صغيرًا'],['Lien copié.','تم نسخ الرابط.'],['Impossible de copier le lien.','تعذّر نسخ الرابط.'],
 ['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],['Suite à apprendre','المتابعة في الحفظ'],['Réviser ce qu’il connaît','مراجعة ما يعرفه'],['Un juzz ou un hizb','جزء أو حزب'],['Réviser :','مراجعة:'],['Retirer','إزالة'],['Rien d’acquis pour l’instant dans le Suivi.','لا شيء محفوظ حتى الآن في المتابعة.'],['Travail pour la prochaine séance','عمل الحصة القادمة'],['Touche une page ou une sourate pour l’ajouter ou la retirer.','المس صفحة أو سورة لإضافتها أو إزالتها.'],['Touche la page ou la sourate que l’élève doit réciter.','المس الصفحة أو السورة التي يجب أن يسمّعها الطالب.'],['Crée d’abord tes élèves dans l’onglet Suivi (un profil par élève).','أنشئ أولًا طلابك في تبويب المتابعة (ملف لكل طالب).'],
 ['Présent','حاضر'],['Absent','غائب'],['{} présents · {} ont récité','{} حاضرون · {} سمّعوا'],['présents · ','حاضرون · '],['Élèves présents','الطلاب الحاضرون'],['Passé','انتهى'],['Sélectionner sourate ou hizb','اختر سورة أو حزبًا'],['Choisir','اختر'],['Aucun élève présent ne connaît cette zone.','لا يوجد حاضر يعرف هذه المنطقة.'],['Ne connaissent pas encore cette zone','لا يعرفون هذه المنطقة بعد'],['Ajouter','إضافة'],
@@ -4125,6 +4334,7 @@ function trFull(raw){
   for(let i=0;i<RX.length;i++){ const m=RX[i][0].exec(k); if(m){ let j=0; const out=RX[i][1].replace(/\{\}/g,()=>{ j++; const g=m[j]; const t=trFull(g); return t; }); return m0[1]+out+m0[3]; } }
   return raw;
 }
+window.trFull=trFull;
 const skipTag={SCRIPT:1,STYLE:1,TEXTAREA:1,SVG:1,svg:1,PATH:1};
 function inArabic(el){ for(let e=el;e&&e.nodeType===1&&e!==document.documentElement;e=e.parentNode||e.host){ if(e.getAttribute&&e.getAttribute('lang')==='ar') return true; if(e.id==='qtext'||e.id==='ltext') return true; } return false; }
 function doText(n){
