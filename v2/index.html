@@ -219,6 +219,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .vwrap{position:relative}.vwrap .vpill{padding-right:70px}
 .vshare{all:unset;cursor:pointer;position:absolute;top:50%;right:14px;margin-top:-22px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .vshare svg{width:22px;height:22px;stroke:#0E6B5C;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tlive{margin-top:12px}.tw.tblur{filter:blur(7px);opacity:.55;user-select:none}
 .shbd{position:fixed;inset:0;z-index:60;background:rgba(20,33,29,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 .shbox{width:100%;max-width:290px;background:#fff;border-radius:16px;padding:18px 16px 16px;text-align:center}
 .shbox h4{margin:0 0 14px;font-size:1.05rem;font-weight:600;color:var(--ink)}
@@ -2527,6 +2528,29 @@ function tSplit(pcm){
   while(pcm.length-pos>seg*1.3){ let best=pos+seg, bv=1e9; for(let c=pos+seg-5*sr;c<=pos+seg+3*sr;c+=win){ let e=0; for(let k=0;k<win;k++){ const v=pcm[c+k]||0; e+=v*v; } if(e<bv){ bv=e; best=c; } } cuts.push(best); pos=best; }
   cuts.push(pcm.length); const parts=[]; for(let i=0;i<cuts.length-1;i++) parts.push(pcm.subarray(cuts[i],cuts[i+1])); return parts;
 }
+/* affichage en direct : toutes les 1,5 s, on analyse ce qui a été dit et on révèle les mots justes (les autres restent floutés) */
+let tLiveT=null, tLiveP=null, tLiveAc=null;
+function tLiveStop(){ clearInterval(tLiveT); tLiveT=null; }
+function tLiveStart(){
+  tLiveStop(); tLiveP=null;
+  tLiveT=setInterval(()=>{
+    if(!(tMR&&tMR.state==='recording'&&TS.mic==='rec')){ tLiveStop(); return; }
+    if(tLiveP||!tChunks.length) return;
+    tLiveP=(async()=>{
+      try{
+        const ab=await new Blob(tChunks.slice(),{type:tMR.mimeType}).arrayBuffer();
+        if(!tLiveAc) tLiveAc=new (window.AudioContext||window.webkitAudioContext)();
+        const buf=await tLiveAc.decodeAudioData(ab);
+        const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const src=oc.createBufferSource(); src.buffer=buf; src.connect(oc.destination); src.start();
+        let pcm=(await oc.startRendering()).getChannelData(0); if(pcm.length>25*16000) pcm=pcm.subarray(pcm.length-25*16000);
+        const text=await tRecognize(pcm);
+        if(TS.mic!=='rec') return;
+        const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), A=tAlign(E,R), box=document.getElementById('tlive');
+        if(box) box.innerHTML=E.map((e,i)=>{ const st=A.st[i]; return `<span class="tw ${st==='ok'?'ok':st==='bad'?'bad':'tblur'}">${esc(e.w)}</span>`; }).join(' ');
+      }catch(e){}
+    })().then(()=>{ tLiveP=null; },()=>{ tLiveP=null; });
+  },1500);
+}
 let tMR=null, tStream=null, tChunks=[], tTimer=null;
 async function tToggleRec(){
   if(TS.mic==='rec'){ if(tMR&&tMR.state==='recording') tMR.stop(); return; }
@@ -2538,7 +2562,7 @@ async function tToggleRec(){
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; TS.msg='Le modèle n’a pas pu être chargé : '+e.message+'. Vérifie ta connexion.'; render(); return; }
   tChunks=[]; tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); };
   tMR.onstop=async()=>{
-    clearTimeout(tTimer); tStream.getTracks().forEach(t=>t.stop()); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
+    clearTimeout(tTimer); tLiveStop(); try{ await tLiveP; }catch(e){} tStream.getTracks().forEach(t=>t.stop()); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
     try{
       const ab=await new Blob(tChunks,{type:tMR.mimeType}).arrayBuffer(); const ac=new (window.AudioContext||window.webkitAudioContext)(); const buf=await ac.decodeAudioData(ab);
       const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const s=oc.createBufferSource(); s.buffer=buf; s.connect(oc.destination); s.start();
@@ -2548,8 +2572,9 @@ async function tToggleRec(){
     }catch(e){ TS.msg='Analyse impossible : '+e.message; }
     TS.mic='idle'; render(); window.scrollTo(0,0);
   };
-  tMR.start(); TS.mic='rec'; TS.msg='Récite la suite du verset, puis touche « Arrêter ».'; render();
+  tMR.start(1000); TS.mic='rec'; TS.msg='Récite la suite du verset, puis touche « Arrêter ».'; render();
   tTimer=setTimeout(()=>{ if(tMR&&tMR.state==='recording') tMR.stop(); },180000);
+  tLiveStart();
 }
 function tCount(){ const w=TS.words||[]; const ok=w.filter(x=>x.st==='ok').length; return {ok,n:w.length}; }
 /* audio du verset posé : Ali Al-Hudhayfi, vitesse fixe 1,5×, jamais lancé tout seul */
@@ -2616,6 +2641,7 @@ function testHTML(){
     <p class="tgoal">Récite la suite.<small class="tnote">${tNote}</small></p>
     <div class="taudw"><button class="btn taud" data-act="taud" aria-label="${tAudSt==='play'?'Mettre en pause':'Écouter le verset'}">${tAudLabel()}</button></div>
     <button class="btn primary tfull${TS.mic==='rec'?' trec':''}" data-act="trec"${TS.mic==='loading'||TS.mic==='busy'?' disabled':''}>${micLab}</button>
+    ${TS.mic==='rec'?'<div id="tlive" class="tv tres tlive" lang="ar" dir="rtl"></div>':''}
     ${TS.msg?`<p class="tmsg">${TS.msg}</p>`:''}
     <div class="tlinks tc"><button class="link" data-act="tnext">Autre verset</button></div></div></div>`;
   }
