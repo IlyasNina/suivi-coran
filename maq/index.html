@@ -2638,7 +2638,7 @@ const INS_V=(new URLSearchParams(location.search).get('bouton')||'A').toUpperCas
 function insCard(v,inCard){
   const ic='<img class="insic" src="icon-192.png" alt="" width="44" height="44">';
   if(v==='B') return `<div class="insb"${inCard?'':' style="margin:12px 0"'}>${ic}<div class="inst"><b>مراجعتنا</b><span>Appli gratuite · sur ton écran d’accueil</span></div><button class="insgo" data-act="insdlg">Installer</button></div>`;
-  if(v==='C') return `<div class="insc"${inCard?'':' style="margin:12px 0"'}><button class="insrow" data-act="insdlg">${ic}<span class="inst"><b>Installer l’appli</b><span>Un raccourci sur ton écran d’accueil</span></span><i class="inschev"></i></button></div>`;
+  if(v==='C') return `<div class="insc"${inCard?'':' style="margin:12px 0"'}><button class="insrow" data-act="insdlg">${ic}<span class="inst"><b>Installer l’appli</b></span><i class="inschev"></i></button></div>`;
   return `<div class="insa"${inCard?'':' style="margin:12px 0"'}><div class="insat"><b>Ajouter l’appli à ton écran d’accueil</b><span>Pour l’ouvrir en un geste.</span></div><button class="btn primary insabtn" data-act="insdlg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg>Installer l’application</button></div>`;
 }
 let tRecUrl='';
