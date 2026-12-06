@@ -2508,7 +2508,7 @@ function tLoadModel(){
     const buf=await tGet('model.int8.onnx',false);
     let last;
     for(const b of bases){
-      try{ window.ort.env.wasm.wasmPaths=b; tSess=await window.ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm'],graphOptimizationLevel:'basic',enableCpuMemArena:false,enableMemPattern:false}); return; }
+      try{ window.ort.env.wasm.wasmPaths=b; tSess=await window.ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm'],graphOptimizationLevel:'basic'}); return; }
       catch(e){ last=e; }
     }
     throw last;
