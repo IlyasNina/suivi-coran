@@ -219,6 +219,10 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .vwrap{position:relative}.vwrap .vpill{padding-right:70px}
 .vshare{all:unset;cursor:pointer;position:absolute;top:50%;right:14px;margin-top:-22px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .vshare svg{width:22px;height:22px;stroke:#0E6B5C;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.shbd{position:fixed;inset:0;z-index:60;background:rgba(20,33,29,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.shbox{width:100%;max-width:290px;background:#fff;border-radius:16px;padding:18px 16px 16px;text-align:center}
+.shbox h4{margin:0 0 14px;font-size:1.05rem;font-weight:600;color:var(--ink)}
+.shbtn{display:block;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:1rem;padding:13px;margin-top:8px;cursor:pointer}
 .vshare:focus-visible{outline:3px solid #F2A33A;outline-offset:2px}
 .vtoast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:310;background:#14352E;color:#fff;padding:10px 18px;border-radius:999px;font-size:.95rem;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .vplay{flex:none;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.28)}
@@ -1816,6 +1820,65 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
+const SHARE_MSG={fr:`Je vous présente مراجعتنا, une appli web gratuite pour suivre sa révision du Coran et celle de ses enfants.
+
+🔁 *Mouraja'a* : l’appli prépare votre révision du jour selon la durée choisie, les sourates ou pages à revoir plus souvent et vos pages fragiles.
+🎧 *Écouter* : plusieurs récitateurs, répétition de versets, choix de la vitesse, verset en cours surligné.
+🧠 *Test* : l’appli vous donne un verset, vous récitez la suite au micro et elle vous corrige.
+📚 *Lecture et mutashabihat* : le mushaf page par page, et les versets qui se ressemblent pour ne plus les confondre.
+
+━━━━━━━━━━━━━━━
+🆕 *MAJ §V§ - LES NOUVEAUTÉS*
+━━━━━━━━━━━━━━━
+
+🎓 *Mode enseignant(e)* : vous enseignez le Coran ? Suivez la mémorisation de vos élèves par classe et plus encore 
+🎬 *Vidéos d’aide* en français et en arabe, qu’on peut partager.
+📖 *Mode Hizb* : suivez désormais votre mémorisation par hizb.
+
+━━━━━━━━━━━━━━━
+
+Elle est disponible en français et en arabe.
+
+📲 Pour l’ouvrir : https://ilyasnina.github.io/suivi-coran/
+(Aucun téléchargement : vous pouvez l’ajouter à l’écran d’accueil, la page Aide explique comment.)
+
+Vous l’avez déjà ? Fermez complètement l’appli puis rouvrez-la (parfois plusieurs fois). « Version *§V§* » s’affiche en bas de l’accueil.
+
+بارك الله فيكم 🤍`,ar:`أقدّم لكم «مراجعتنا»، تطبيق ويب مجاني لمتابعة مراجعة القرآن الكريم، لكم ولأبنائكم.
+
+🔁 *المراجعة*: يحضّر لكم التطبيق ورد المراجعة اليومي بحسب المدة التي تختارونها، مع التركيز على السور أو الصفحات التي تحتاج إلى تكرار أكثر، وصفحاتكم الضعيفة.
+🎧 *الاستماع*: قرّاء متعدّدون، وتكرار للآيات، وتحكّم بالسرعة، وتظليل للآية الجارية.
+🧠 *الاختبار*: يعطيكم التطبيق آية، فتتلون ما بعدها عبر الميكروفون ليقوم بتصحيح تلاوتكم.
+📚 *القراءة والمتشابهات*: تصفّح المصحف صفحةً صفحة، مع إبراز الآيات المتشابهة لتجنّب الخلط بينها.
+
+━━━━━━━━━━━━━━━
+🆕 *تحديث §V§ — الجديد*
+━━━━━━━━━━━━━━━
+
+🎓 *وضع المعلّم(ة)*: هل تعلّمون القرآن؟ يمكنكم الآن متابعة حفظ طلابكم حسب الأقسام، وغيرها من المزايا.
+🎬 *فيديوهات مساعدة* بالفرنسية والعربية، قابلة للمشاركة.
+📖 *وضع الحزب*: إمكانية متابعة الحفظ والمراجعة حسب الأحزاب.
+
+━━━━━━━━━━━━━━━
+
+التطبيق متوفّر بالفرنسية والعربية.
+
+📲 لفتحه: https://ilyasnina.github.io/suivi-coran/
+(دون تحميل: يمكنكم إضافته إلى الشاشة الرئيسية، وتوضّح صفحة «مساعدة» طريقة ذلك.)
+
+هل التطبيق مثبّت لديكم بالفعل؟ أغلقوه تمامًا ثم أعيدوا فتحه (وقد يتطلّب ذلك عدّة محاولات). ستظهر عبارة «الإصدار §V§» أسفل الشاشة الرئيسية.
+
+بارك الله فيكم 🤍`};
+function shareMsg(l){ return SHARE_MSG[l].split('§V§').join(APP_VERSION); }
+function shareSend(text,title,okMsg,toast){
+  const copy=()=>{
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>toast(okMsg),()=>toast('Impossible de copier le lien.')); return; } }catch(e){}
+    try{ const t=document.createElement('textarea'); t.value=text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); const ok=document.execCommand('copy'); t.remove(); toast(ok?okMsg:'Impossible de copier le lien.'); }catch(e){ toast('Impossible de copier le lien.'); }
+  };
+  try{ if(navigator.share){ navigator.share({title:title,text:text}).catch(err=>{ if(!err||err.name!=='AbortError') copy(); }); return; } }catch(e){}
+  copy();
+}
+function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.4';
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
@@ -2092,14 +2155,8 @@ const handlers={
   gset(){ setOpen=true; helpOpen=false; backupText=''; render(); window.scrollTo(0,0); },
   help(){ helpOpen=true; render(); window.scrollTo(0,0); },
   vshare(el){
-    const file=String(el.dataset.src||'').split('?')[0], url='https://ilyasnina.github.io/suivi-coran/'+file, title=LANG==='ar'&&window.trFull?window.trFull(el.dataset.t||'مراجعتنا'):(el.dataset.t||'مراجعتنا');
-    const toast=m=>{ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); };
-    const copy=()=>{
-      try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(()=>toast('Lien copié.'),()=>toast('Impossible de copier le lien.')); return; } }catch(e){}
-      try{ const t=document.createElement('textarea'); t.value=url; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); const ok=document.execCommand('copy'); t.remove(); toast(ok?'Lien copié.':'Impossible de copier le lien.'); }catch(e){ toast('Impossible de copier le lien.'); }
-    };
-    try{ if(navigator.share){ navigator.share({title:title,text:'مراجعتنا — '+title,url:url}).catch(err=>{ if(!err||err.name!=='AbortError') copy(); }); return; } }catch(e){}
-    copy();
+    const file=String(el.dataset.src||'').split('?')[0], url='https://ilyasnina.github.io/suivi-coran/'+file, l=/-ar\.mp4$/.test(file)?'ar':'fr';
+    shareSend(shareMsg(l)+'\n\n🎬 '+url,'مراجعتنا','Lien copié.',shareToast);
   },
   vplay(el){ vclose(); const d=document.createElement('div'); d.className='vplayer'; d.id='vplayer'; d.innerHTML='<button class="vclose" data-act="vclose" aria-label="Fermer">×</button><video controls autoplay playsinline></video>'; const v=d.querySelector('video'); v.poster=el.dataset.poster; v.src=el.dataset.src; document.body.appendChild(d); const p=v.play(); if(p&&p.catch) p.catch(()=>{}); },
   vclose(){ vclose(); },
@@ -2201,17 +2258,15 @@ const handlers={
   bksnooze(){ try{ localStorage.setItem('suivi-backup-snooze',String(Date.now())); }catch(e){} render(); },
   installok(){ try{ localStorage.setItem('suivi-install-ok','1'); }catch(e){} render(); },
   shareapp(){
-    const url='https://ilyasnina.github.io/suivi-coran/', text=LANG==='ar'?"السلام عليكم ورحمة الله وبركاته\n\nأقدّم لكم «مراجعتنا»، تطبيق ويب مجاني لمتابعة مراجعة القرآن: مراجعتك ومراجعة أبنائك.\n\n🔁 المراجعة: يجهّز لك التطبيق مراجعة اليوم بترتيب المصحف. تضبط دورتك (المدة، السور التي تريد مراجعتها أكثر، الصفحات الضعيفة) وتعرف كل يوم ماذا تراجع.\n🎧 الاستماع: عدة قرّاء، مع تكرار الآيات واختيار السرعة، وتمييز الآية الجارية.\n🧠 الاختبار: يعطيك التطبيق آية، فتتلو ما بعدها بالميكروفون ثم يصحّح لك.\n📚 القراءة والمتشابهات: المصحف صفحةً صفحة، والآيات المتشابهة حتى لا تلتبس عليك.\n\nمتوفّر بالفرنسية والعربية.\n\n👉 "+url:"السلام عليكم ورحمة الله وبركاته\n\nJe te présente مراجعتنا, une appli web gratuite pour suivre ta révision du Coran et celle de tes enfants.\n\n🔁 Mouraja'a : l’appli te prépare ta révision du jour dans l’ordre du mushaf. Tu règles ta boucle (durée, sourates à revoir plus souvent, pages fragiles) et tu sais chaque jour quoi réviser.\n🎧 Écouter : plusieurs récitateurs, avec répétition de versets, choix de la vitesse, et le verset en cours surligné.\n🧠 Test : l’appli te donne un verset, tu récites la suite au micro et elle te corrige.\n📚 Lecture et mutashabihat : le mushaf page par page, et les versets qui se ressemblent pour ne plus les confondre.\n\nElle est disponible en français et en arabe.\n\n👉 "+url;
-    const note=m=>{ shFlash=m; render(); setTimeout(()=>{ shFlash=''; if(tab==='reglages') render(); },2600); };
-    const copy=()=>{
-      const all=text;
-      try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(all).then(()=>note('Lien copié.'),()=>note('Impossible de copier le lien.')); return; } }catch(e){}
-      try{ const t=document.createElement('textarea'); t.value=all; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); const ok=document.execCommand('copy'); t.remove(); note(ok?'Lien copié.':'Impossible de copier le lien.'); }catch(e){ note('Impossible de copier le lien.'); }
-    };
-    try{
-      if(navigator.share){ navigator.share({title:'مراجعتنا',text:text}).catch(err=>{ if(!err||err.name!=='AbortError') copy(); }); return; }
-    }catch(e){}
-    copy();
+    const o=document.getElementById('shdlg'); if(o) o.remove();
+    const d=document.createElement('div'); d.className='shbd'; d.id='shdlg';
+    d.innerHTML='<div class="shbox" role="dialog" aria-label="Partager l\'appli"><h4>Partager l\'appli</h4><button class="shbtn" data-act="sharelang" data-l="fr">En français</button><button class="shbtn" data-act="sharelang" data-l="ar" dir="rtl" lang="ar">بالعربية</button></div>';
+    d.addEventListener('click',e=>{ if(e.target===d) d.remove(); });
+    document.body.appendChild(d);
+  },
+  sharelang(el){
+    const o=document.getElementById('shdlg'); if(o) o.remove();
+    shareSend(shareMsg(el.dataset.l==='ar'?'ar':'fr'),'مراجعتنا','Message copié.',shareToast);
   },
   backupfile(){
     const text=exportText(), name=backupName();
