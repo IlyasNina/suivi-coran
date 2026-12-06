@@ -1816,7 +1816,7 @@ function profileHTML(){
   const help=`<button class="helpbtn" data-act="help">${HELPIC}Aide</button>`;
   return `<header class="top"><button class="back" data-act="back" aria-label="${tab==='reglages'?'Retour au suivi':tab==='loop'?'Retour à la mouraja’a':'Retour aux profils'}">‹</button><h2>${tab==='reglages'?'Réglages · ':tab==='loop'?'Ma boucle · ':''}${pname(pk)}</h2>${help}${gear}</header>${body}`;
 }
-const APP_VERSION='1.16.3';
+const APP_VERSION='1.16.4';
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2092,7 +2092,7 @@ const handlers={
   gset(){ setOpen=true; helpOpen=false; backupText=''; render(); window.scrollTo(0,0); },
   help(){ helpOpen=true; render(); window.scrollTo(0,0); },
   vshare(el){
-    const file=String(el.dataset.src||'').split('?')[0], url='https://ilyasnina.github.io/suivi-coran/'+file, title=el.dataset.t||'مراجعتنا';
+    const file=String(el.dataset.src||'').split('?')[0], url='https://ilyasnina.github.io/suivi-coran/'+file, title=LANG==='ar'&&window.trFull?window.trFull(el.dataset.t||'مراجعتنا'):(el.dataset.t||'مراجعتنا');
     const toast=m=>{ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); };
     const copy=()=>{
       try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(()=>toast('Lien copié.'),()=>toast('Impossible de copier le lien.')); return; } }catch(e){}
@@ -2201,7 +2201,7 @@ const handlers={
   bksnooze(){ try{ localStorage.setItem('suivi-backup-snooze',String(Date.now())); }catch(e){} render(); },
   installok(){ try{ localStorage.setItem('suivi-install-ok','1'); }catch(e){} render(); },
   shareapp(){
-    const url='https://ilyasnina.github.io/suivi-coran/', text="السلام عليكم ورحمة الله وبركاته\n\nJe te présente مراجعتنا, une appli web gratuite pour suivre ta révision du Coran et celle de tes enfants.\n\n🔁 Mouraja'a : l’appli te prépare ta révision du jour dans l’ordre du mushaf. Tu règles ta boucle (durée, sourates à revoir plus souvent, pages fragiles) et tu sais chaque jour quoi réviser.\n🎧 Écouter : plusieurs récitateurs, avec répétition de versets, choix de la vitesse, et le verset en cours surligné.\n🧠 Test : l’appli te donne un verset, tu récites la suite au micro et elle te corrige.\n📚 Lecture et mutashabihat : le mushaf page par page, et les versets qui se ressemblent pour ne plus les confondre.\n\nElle est disponible en français et en arabe.\n\n👉 "+url;
+    const url='https://ilyasnina.github.io/suivi-coran/', text=LANG==='ar'?"السلام عليكم ورحمة الله وبركاته\n\nأقدّم لكم «مراجعتنا»، تطبيق ويب مجاني لمتابعة مراجعة القرآن: مراجعتك ومراجعة أبنائك.\n\n🔁 المراجعة: يجهّز لك التطبيق مراجعة اليوم بترتيب المصحف. تضبط دورتك (المدة، السور التي تريد مراجعتها أكثر، الصفحات الضعيفة) وتعرف كل يوم ماذا تراجع.\n🎧 الاستماع: عدة قرّاء، مع تكرار الآيات واختيار السرعة، وتمييز الآية الجارية.\n🧠 الاختبار: يعطيك التطبيق آية، فتتلو ما بعدها بالميكروفون ثم يصحّح لك.\n📚 القراءة والمتشابهات: المصحف صفحةً صفحة، والآيات المتشابهة حتى لا تلتبس عليك.\n\nمتوفّر بالفرنسية والعربية.\n\n👉 "+url:"السلام عليكم ورحمة الله وبركاته\n\nJe te présente مراجعتنا, une appli web gratuite pour suivre ta révision du Coran et celle de tes enfants.\n\n🔁 Mouraja'a : l’appli te prépare ta révision du jour dans l’ordre du mushaf. Tu règles ta boucle (durée, sourates à revoir plus souvent, pages fragiles) et tu sais chaque jour quoi réviser.\n🎧 Écouter : plusieurs récitateurs, avec répétition de versets, choix de la vitesse, et le verset en cours surligné.\n🧠 Test : l’appli te donne un verset, tu récites la suite au micro et elle te corrige.\n📚 Lecture et mutashabihat : le mushaf page par page, et les versets qui se ressemblent pour ne plus les confondre.\n\nElle est disponible en français et en arabe.\n\n👉 "+url;
     const note=m=>{ shFlash=m; render(); setTimeout(()=>{ shFlash=''; if(tab==='reglages') render(); },2600); };
     const copy=()=>{
       const all=text;
@@ -4125,6 +4125,7 @@ function trFull(raw){
   for(let i=0;i<RX.length;i++){ const m=RX[i][0].exec(k); if(m){ let j=0; const out=RX[i][1].replace(/\{\}/g,()=>{ j++; const g=m[j]; const t=trFull(g); return t; }); return m0[1]+out+m0[3]; } }
   return raw;
 }
+window.trFull=trFull;
 const skipTag={SCRIPT:1,STYLE:1,TEXTAREA:1,SVG:1,svg:1,PATH:1};
 function inArabic(el){ for(let e=el;e&&e.nodeType===1&&e!==document.documentElement;e=e.parentNode||e.host){ if(e.getAttribute&&e.getAttribute('lang')==='ar') return true; if(e.id==='qtext'||e.id==='ltext') return true; } return false; }
 function doText(n){
