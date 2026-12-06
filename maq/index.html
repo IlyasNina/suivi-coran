@@ -2646,14 +2646,14 @@ let tRecUrl='';
 (function(){
   const IOS=['Ouvre cette page dans <b>Safari</b>.','Touche le bouton <b>Partager</b> (le carré avec la flèche).','Choisis <b>« Sur l’écran d’accueil »</b>.','Désactive <b>« Ouvrir en tant qu’app web »</b> si tu vois cette option, puis touche <b>Ajouter</b>.'];
   const AND=['Ouvre cette page dans <b>Chrome</b>.','Touche les <b>trois points</b> en haut à droite.','Choisis <b>« Ajouter à l’écran d’accueil »</b>.','Si Chrome te le propose, choisis <b>« Raccourci »</b>, puis touche <b>Ajouter</b>.'];
-  function body(t){ return (t==='ios'?IOS:AND).map((x,i)=>`<div class="insst"><i>${i+1}</i><p>${x}</p></div>`).join('')+'<p class="insnote">Garde toujours la même façon de l’ouvrir : ton suivi n’est pas partagé entre le navigateur et une app web.</p>'; }
+  function body(t){ return (t==='ios'?IOS:AND).map((x,i)=>`<div class="insst"><i>${i+1}</i><p>${x}</p></div>`).join(''); }
   function draw(t){ const d=document.getElementById('insdlg'); if(!d) return;
     d.querySelectorAll('.instab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
     d.querySelector('.insbody').innerHTML=body(t); }
   Object.assign(handlers,{
     insdlg(){ const o=document.getElementById('insdlg'); if(o) o.remove();
       const d=document.createElement('div'); d.className='insbd'; d.id='insdlg';
-      d.innerHTML='<div class="insbox" role="dialog" aria-label="Installer l’application"><div class="inshd"><h4>Installer l’application</h4><button class="insx" data-act="insclose" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="instabs" role="tablist"><button class="instab" role="tab" data-act="instab" data-t="ios">iPhone</button><button class="instab" role="tab" data-act="instab" data-t="and">Android</button></div><div class="insbody"></div><button class="btn primary insok" data-act="insclose">J’ai compris</button></div>';
+      d.innerHTML='<div class="insbox" role="dialog" aria-label="Installer l’application"><div class="inshd"><h4>Installer l’application</h4><button class="insx" data-act="insclose" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="instabs" role="tablist"><button class="instab" role="tab" data-act="instab" data-t="ios">iPhone</button><button class="instab" role="tab" data-act="instab" data-t="and">Android</button></div><div class="insbody"></div></div>';
       d.addEventListener('click',e=>{ if(e.target===d) d.remove(); });
       document.body.appendChild(d); draw(/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':'and'); },
     instab(el){ draw(el.dataset.t); },
