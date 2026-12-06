@@ -2508,7 +2508,7 @@ function tLoadModel(){
     const buf=await tGet('model.int8.onnx',false);
     let last;
     for(const b of bases){
-      try{ window.ort.env.wasm.wasmPaths=b; tSess=await window.ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm'],graphOptimizationLevel:'basic'}); return; }
+      try{ window.ort.env.wasm.wasmPaths=b; tSess=await window.ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm'],graphOptimizationLevel:'basic',enableCpuMemArena:false,enableMemPattern:false}); return; }
       catch(e){ last=e; }
     }
     throw last;
@@ -2570,7 +2570,7 @@ function tLiveStart(){
         if(!tLiveAc) tLiveAc=new (window.AudioContext||window.webkitAudioContext)();
         const buf=await tLiveAc.decodeAudioData(ab);
         const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const src=oc.createBufferSource(); src.buffer=buf; src.connect(oc.destination); src.start();
-        let pcm=(await oc.startRendering()).getChannelData(0); if(pcm.length>25*16000) pcm=pcm.subarray(pcm.length-25*16000);
+        let pcm=(await oc.startRendering()).getChannelData(0); if(pcm.length>12*16000) pcm=pcm.subarray(pcm.length-12*16000);
         const text=await tRecognize(pcm);
         if(TS.mic!=='rec') return;
         const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), A=tAlign(E,R);
