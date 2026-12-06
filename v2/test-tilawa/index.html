@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Essai Tilawa</title>
+<style>
+body{margin:0;background:#FAF6EC;color:#14211D;font-family:system-ui,sans-serif;padding:14px}
+h1{font-size:1.1rem;margin:0 0 8px}p{font-size:.85rem;color:#5A6B65;margin:4px 0 10px}
+.row{display:flex;gap:8px;margin-bottom:8px}label{font-size:.75rem;color:#5A6B65;display:block}
+input{width:100%;box-sizing:border-box;font-size:1rem;padding:8px;border:1px solid #E6DECB;border-radius:10px;background:#fff}
+button{font:inherit;border:0;border-radius:12px;padding:12px;background:#0E6B5C;color:#fff;flex:1}button:disabled{opacity:.45}
+#stop{background:#B3261E}
+#status{background:#fff;border:1px solid #E6DECB;border-radius:12px;padding:10px;margin:10px 0;font-size:.9rem}
+#text{background:#fff;border:1px solid #E6DECB;border-radius:12px;padding:14px;direction:rtl;font-family:'Scheherazade New','Geeza Pro',serif;font-size:1.7rem;line-height:2.3;min-height:120px;max-height:330px;overflow:auto}
+.w{color:#9a9a8f}.w.done{color:#14211D}.w.cur{background:#FFE9A8;border-radius:6px}.w.bad{color:#B3261E;text-decoration:underline}.n{color:#0E6B5C;font-size:1.2rem}
+#log{white-space:pre-wrap;font-size:.72rem;color:#5A6B65;margin-top:10px;direction:ltr}
+</style></head><body>
+<h1>Essai Tilawa : récitation en direct</h1>
+<p>Page d'essai séparée de l'appli. Au premier lancement, un modèle d'environ 25 Mo se télécharge (Wi-Fi conseillé), puis il reste en mémoire.</p>
+<div class="row"><div style="flex:1"><label>Sourate</label><input id="s" type="number" value="2" min="1" max="114"></div><div style="flex:1"><label>Du verset</label><input id="a1" type="number" value="17" min="1"></div><div style="flex:1"><label>Au verset</label><input id="a2" type="number" value="19" min="1"></div></div>
+<div class="row"><button id="go">Réciter ce passage</button><button id="goFree">Récitation libre</button></div>
+<div class="row"><button id="stop" disabled>Terminer</button></div>
+<div id="status">Prêt.</div><div id="text"></div><div id="log"></div>
+<script type="module" src="app.js"></script></body></html>
