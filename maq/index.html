@@ -1751,7 +1751,7 @@ function reglagesHTML(){
     return `    ${langCard()}
     <section class="card setcard"><div class="swrow"><div><h4>Suivi par verset</h4><p>Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.</p></div><button class="swt" role="switch" data-act="vopt" aria-checked="${state.profiles[pk].vopt?'true':'false'}" aria-label="Suivi par verset"><i></i></button></div></section>
     ${backupCard()}
-    ${sync!=='online'&&!isStandalone()&&(!installDismissed()||/[?&]montrer/.test(location.search))?insCard(INS_V,true):''}
+    ${sync!=='online'&&!isStandalone()?insCard(INS_V,true):''}
     ${shareCard()}
     ${state.teacher&&state.classes.length?`<section class="card setcard"><h4>Classe</h4><div class="clsrow" role="group" aria-label="Classe">${state.classes.map(c=>`<button type="button" class="clschip" data-act="setcls" data-c="${c.id}" aria-pressed="${(state.profiles[pk].cls||'')===c.id}">${esc(c.name)}</button>`).join('')}</div></section>`:''}
     <section class="card setcard"><h4>Nom du profil</h4>
