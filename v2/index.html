@@ -219,7 +219,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .vwrap{position:relative}.vwrap .vpill{padding-right:70px}
 .vshare{all:unset;cursor:pointer;position:absolute;top:50%;right:14px;margin-top:-22px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .vshare svg{width:22px;height:22px;stroke:#0E6B5C;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.tlive{margin-top:12px}.tbar{display:inline-block;height:14px;border-radius:7px;background:#E6DECB;vertical-align:middle;margin:0 2px}.tlpill{display:inline-flex;align-items:center;gap:6px;background:#EAF3E6;color:#2F7D3A;border-radius:20px;padding:4px 12px;font-size:.8rem;margin-top:12px}.tlpill i{width:8px;height:8px;border-radius:50%;background:#2F7D3A;display:inline-block;animation:tlp 1.2s ease-in-out infinite}@keyframes tlp{50%{opacity:.25}}
+.tlive{margin-top:12px}.tcur{display:inline-block;width:2px;height:1.2em;background:#14211D;vertical-align:middle;margin:0 4px;animation:tlp 1s steps(2) infinite}.tlpill{display:inline-flex;align-items:center;gap:6px;background:#EAF3E6;color:#2F7D3A;border-radius:20px;padding:4px 12px;font-size:.8rem;margin-top:12px}.tlpill i{width:8px;height:8px;border-radius:50%;background:#2F7D3A;display:inline-block;animation:tlp 1.2s ease-in-out infinite}@keyframes tlp{50%{opacity:.25}}
 .shbd{position:fixed;inset:0;z-index:60;background:rgba(20,33,29,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 .shbox{width:100%;max-width:290px;background:#fff;border-radius:16px;padding:18px 16px 16px;text-align:center}
 .shbox h4{margin:0 0 14px;font-size:1.05rem;font-weight:600;color:var(--ink)}
@@ -2529,14 +2529,26 @@ function tSplit(pcm){
   cuts.push(pcm.length); const parts=[]; for(let i=0;i<cuts.length-1;i++) parts.push(pcm.subarray(cuts[i],cuts[i+1])); return parts;
 }
 /* affichage en direct : toutes les 1,5 s, on analyse ce qui a été dit et on révèle les mots justes (les autres restent floutés) */
-let tLiveT=null, tLiveP=null, tLiveAc=null, tLiveOk=new Set();
+let tLiveT=null, tLiveP=null, tLiveAc=null, tLiveSeq=[];
+/* affichage en direct, dans l'ordre : seul le mot attendu à cet endroit est validé ; un mot différent s'affiche tel qu'entendu, en rouge */
+function tLiveBuild(E,R){
+  const near=(a,b)=>tLev(a,b)/Math.max(a.length,b.length,1)<=0.34, out=[]; let i=0;
+  for(let k=0;k<R.length&&i<E.length;k++){
+    const r=R[k];
+    if(near(E[i].n,r)){ out.push({t:E[i].w,ok:1}); i++; continue; }
+    if(k+1<R.length&&near(E[i].n,R[k+1])){ out.push({t:r,ok:0}); continue; }
+    if(i+1<E.length&&near(E[i+1].n,r)){ out.push({t:E[i].w,ok:0}); out.push({t:E[i+1].w,ok:1}); i+=2; continue; }
+    out.push({t:r,ok:0}); i++;
+  }
+  return out;
+}
 function tLiveDraw(){
-  const box=document.getElementById('tlive'); if(!box) return; const E=tExpected();
-  box.innerHTML=E.map((e,i)=>tLiveOk.has(i)?`<span class="tw ok">${esc(e.w)}</span>`:`<span class="tbar" style="width:${Math.min(80,14+String(e.w).length*6)}px"></span>`).join(' ');
+  const box=document.getElementById('tlive'); if(!box) return;
+  box.innerHTML=tLiveSeq.map(x=>`<span class="tw ${x.ok?'ok':'bad'}">${esc(x.t)}</span>`).join(' ')+'<span class="tcur"></span>';
 }
 function tLiveStop(){ clearInterval(tLiveT); tLiveT=null; }
 function tLiveStart(){
-  tLiveStop(); tLiveP=null; tLiveOk=new Set(); tLiveDraw();
+  tLiveStop(); tLiveP=null; tLiveSeq=[]; tLiveDraw();
   tLiveT=setInterval(()=>{
     if(!(tMR&&tMR.state==='recording'&&TS.mic==='rec')){ tLiveStop(); return; }
     if(tLiveP||!tChunks.length) return;
@@ -2550,7 +2562,8 @@ function tLiveStart(){
         const text=await tRecognize(pcm);
         if(TS.mic!=='rec') return;
         const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), A=tAlign(E,R);
-        A.st.forEach((st,i)=>{ if(st==='ok') tLiveOk.add(i); });
+        const seq=tLiveBuild(E,R), okN=q=>q.filter(x=>x.ok).length;
+        if(okN(seq)>=okN(tLiveSeq)) tLiveSeq=seq;
         tLiveDraw();
       }catch(e){}
     })().then(()=>{ tLiveP=null; },()=>{ tLiveP=null; });
