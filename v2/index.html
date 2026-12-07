@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 15h54'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 16h02'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2955,11 +2955,11 @@ function testHTML(){
   }
   if(TS.free&&TS.step==='ask') return tFreeAskHTML(backBtn);
   if(TS.free&&TS.step==='result') return tFreeResultHTML(backBtn);
-  const s=surOfAyah(TS.id), p=pageOfAyah(TS.id), tNote=modeOf(s)!=='pages'?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)':(pageOfAyah(TS.pend||TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. Si tu vas plus loin, ce sera compté aussi.)':'(Récite jusqu’à la fin de la page. Si tu continues, la suite sera comptée aussi.)');
+  const s=surOfAyah(TS.id), p=pageOfAyah(TS.id), tNote=modeOf(s)!=='pages'?'':(pageOfAyah(TS.pend||TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. Si tu vas plus loin, ce sera compté aussi.)':'(Récite jusqu’à la fin de la page. Si tu continues, la suite sera comptée aussi.)');
   if(TS.step==='ask'){
     return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div>
     <div class="tcard"><p class="tl">${esc(SUR[s-1].fr)} · verset ${TS.id-sFirst[s-1]+1}</p><div class="tv" lang="ar" dir="rtl">${tAyaPlay()}<button class="btn taud tvplay" data-act="taud" aria-label="${tAudSt==='play'?'Mettre en pause':'Écouter le verset'}">${tAudLabel()}</button></span></div>
-    <p class="tgoal">Récite la suite.<small class="tnote">${tNote}</small></p>
+    <p class="tgoal">Récite la suite.${tNote?`<small class="tnote">${tNote}</small>`:''}</p>
     ${TS.mic==='rec'?'<div id="tlive" class="tv tres tlive" lang="ar" dir="rtl"></div>':''}
     ${(TS.mic==='idle'&&TS.msg)?`<p class="tmsg">${TS.msg}</p>`:''}
     <div class="tlinks tc"><button class="link tother" data-act="tnext">${T_SHUF}Autre verset</button></div></div>${tMicBar()}</div>`;
@@ -4447,7 +4447,7 @@ const G=[
 ['Commencer','ابدأ'],['■ Arrêter','■ إيقاف'],['Préparation…','جارٍ التحضير…'],['Analyse…','جارٍ التحليل…'],['Réciter','تلاوة'],
 ['Autre verset','آية أخرى'],['La suite','التتمّة'],['Bon ✓','صحيح ✓'],['À revoir ↻','للمراجعة ↻'],
 ['Voir la page {} dans le mushaf','عرض الصفحة {} في المصحف'],['Mots en plus compris par le micro : {}','كلمات زائدة التقطها الميكروفون: {}'],
-['jusqu’à la fin de la page {}','إلى نهاية الصفحة {}'],['jusqu’à la fin de la sourate','إلى نهاية السورة'],['Récite la suite jusqu’à la fin de la page {}.','اتلُ ما بعدها إلى نهاية الصفحة {}.'],['Récite la suite jusqu’à la fin de la sourate.','اتلُ ما بعدها إلى نهاية السورة.'],['Récite la suite.','اتلُ ما بعدها.'],['(Récite jusqu’à la fin de la page. Si tu continues, la suite sera comptée aussi.)','(اتلُ إلى نهاية الصفحة، وإن واصلتَ فسيُحتسب ما بعدها أيضًا.)'],['(Ce verset est en fin de page : continue sur la page suivante. Si tu vas plus loin, ce sera compté aussi.)','(هذه الآية في آخر الصفحة: واصل في الصفحة التالية، وإن تجاوزتَها فسيُحتسب ذلك أيضًا.)'],['(Ce verset est en fin de page : continue sur la page suivante. L’appli ne prendra pas en compte ta récitation au-delà de la fin de cette page suivante.)','(هذه الآية في آخر الصفحة: تابع في الصفحة التالية. ولن يحتسب التطبيق تلاوتك بعد نهاية تلك الصفحة التالية.)'],['(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)','(لن يحتسب التطبيق تلاوتك بعد نهاية السورة.)'],
+['jusqu’à la fin de la page {}','إلى نهاية الصفحة {}'],['jusqu’à la fin de la sourate','إلى نهاية السورة'],['Récite la suite jusqu’à la fin de la page {}.','اتلُ ما بعدها إلى نهاية الصفحة {}.'],['Récite la suite jusqu’à la fin de la sourate.','اتلُ ما بعدها إلى نهاية السورة.'],['Récite la suite.','اتلُ ما بعدها.'],['(Récite jusqu’à la fin de la page. Si tu continues, la suite sera comptée aussi.)','(اتلُ إلى نهاية الصفحة، وإن واصلتَ فسيُحتسب ما بعدها أيضًا.)'],['(Ce verset est en fin de page : continue sur la page suivante. Si tu vas plus loin, ce sera compté aussi.)','(هذه الآية في آخر الصفحة: واصل في الصفحة التالية، وإن تجاوزتَها فسيُحتسب ذلك أيضًا.)'],['(Ce verset est en fin de page : continue sur la page suivante. L’appli ne prendra pas en compte ta récitation au-delà de la fin de cette page suivante.)','(هذه الآية في آخر الصفحة: تابع في الصفحة التالية. ولن يحتسب التطبيق تلاوتك بعد نهاية تلك الصفحة التالية.)'],
 ['Aucun verset ne convient dans ce choix. Élargis-le.','لا توجد آية مناسبة في هذا الاختيار. وسّعه.'],
 ['{} · verset {}','{} · الآية {}'],['Mettre en pause','إيقاف مؤقت'],['Écouter le verset','استماع إلى الآية'],
 ['Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.','الميكروفون محظور. افتح التطبيق في سفاري (وليس في نافذة مدمجة) واسمح بالميكروفون.'],
