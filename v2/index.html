@@ -1945,7 +1945,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 09h59'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 10h26'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2841,7 +2841,7 @@ function tFreeAskHTML(backBtn){
   const micLab=TS.mic==='rec'?'■ Arrêter':TS.mic==='loading'?'Préparation…':TS.mic==='busy'?'Analyse…':T_MIC+' Réciter';
   return `<div class="tst"><div class="thd">${backBtn}<h1>Récitation libre</h1></div>
   <div class="tcard">
-  <p class="tgoal">Récite où tu veux, sans voir le texte.<small class="tnote">(Touche « Arrêter » quand tu veux.)</small></p>
+  <p class="tgoal">Récite où tu veux, sans voir le texte.</p>
   <button class="btn primary tfull${TS.mic==='rec'?' trec':''}" data-act="trec"${TS.mic==='loading'||TS.mic==='busy'?' disabled':''}>${micLab}</button>
   ${TS.mic==='rec'?'<div class="tlpill"><span class="teq"><b></b><b></b><b></b><b></b><b></b></span>Je t’écoute</div>':''}
   ${TS.msg?`<p class="tmsg">${esc(TS.msg)}</p>`:''}</div></div>`;
@@ -4411,7 +4411,7 @@ const G=[
 ['Aucune sourate','لا توجد سورة'],
 /* — Test — */
 ['Je te donne un verset, tu récites la suite.','أعطيك آية وتتلو أنت ما بعدها.'],['Que veux-tu réviser ?','ماذا تريد أن تراجع؟'],
-['Une sourate','سورة'],['Un juzz','جزء'],['Récitation libre','تلاوة حرّة'],['Récite où tu veux dans le Coran : l’appli retrouve où tu es.','اتلُ من أي موضع في القرآن، وسيتعرّف التطبيق على موضعك.'],['Récite où tu veux, sans voir le texte.','اتلُ من أي موضع دون أن ترى النص.'],['(Touche « Arrêter » quand tu veux.)','(اضغط «إيقاف» متى شئت.)'],['Recommencer','أعد من جديد'],['Des pages','صفحات'],['De la page… à la page…','من الصفحة… إلى الصفحة…'],
+['Une sourate','سورة'],['Un juzz','جزء'],['Récitation libre','تلاوة حرّة'],['Récite où tu veux dans le Coran : l’appli retrouve où tu es.','اتلُ من أي موضع في القرآن، وسيتعرّف التطبيق على موضعك.'],['Récite où tu veux, sans voir le texte.','اتلُ من أي موضع دون أن ترى النص.'],['Recommencer','أعد من جديد'],['Des pages','صفحات'],['De la page… à la page…','من الصفحة… إلى الصفحة…'],
 ['Commencer','ابدأ'],['■ Arrêter','■ إيقاف'],['Préparation…','جارٍ التحضير…'],['Analyse…','جارٍ التحليل…'],['Réciter','تلاوة'],
 ['Autre verset','آية أخرى'],['La suite','التتمّة'],['Bon ✓','صحيح ✓'],['À revoir ↻','للمراجعة ↻'],
 ['Voir la page {} dans le mushaf','عرض الصفحة {} في المصحف'],['Mots en plus compris par le micro : {}','كلمات زائدة التقطها الميكروفون: {}'],
