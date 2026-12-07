@@ -772,6 +772,16 @@ body.qwhite .credit{color:#767676}
 .teq{display:inline-flex;align-items:center;gap:3px;height:18px}.teq b{width:3px;height:100%;border-radius:2px;background:currentColor;animation:teq 1s ease-in-out infinite}.teq b:nth-child(2){animation-delay:.15s}.teq b:nth-child(3){animation-delay:.3s}.teq b:nth-child(4){animation-delay:.45s}.teq b:nth-child(5){animation-delay:.6s}@keyframes teq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.teq b{animation:none}}
 .tst .tlinks .link.tlg{color:#6E6E73;text-decoration:none}
 .tnb{white-space:nowrap}
+.tfcard{min-height:46vh}.tfbar{position:sticky;bottom:92px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 6px 14px 30px;margin-top:8px;background:var(--bg)}
+.tfmic{width:84px;height:84px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 8px rgba(14,107,92,.16);-webkit-tap-highlight-color:transparent}
+.tfmic.on{animation:tfhalo 1.4s ease-out infinite}
+@keyframes tfhalo{0%{box-shadow:0 0 0 6px rgba(14,107,92,.35)}100%{box-shadow:0 0 0 26px rgba(14,107,92,0)}}
+.tfsq{width:26px;height:26px;border-radius:5px;background:#fff;display:block}
+.tfspin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:tfrot .9s linear infinite;display:block}
+@keyframes tfrot{to{transform:rotate(360deg)}}
+.tfpill{display:inline-flex;align-items:center;gap:8px;background:var(--soft);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:600;font-variant-numeric:tabular-nums}
+.tfdot{width:11px;height:11px;border-radius:50%;background:#E5322D;animation:tfblink 1s steps(2) infinite}
+@keyframes tfblink{50%{opacity:.25}}
 .tsum{font-weight:700;margin:2px 0 10px}.terr{margin:6px 0 0;padding:0 0 0 18px;line-height:1.9}
 :root[data-theme="dark"] .tbadge,:root[data-theme="dark"] .tselw,:root[data-theme="dark"] .tother{background:linear-gradient(145deg,#1D2E28,#15211D);box-shadow:4px 4px 10px rgba(0,0,0,.5),-2px -2px 6px rgba(255,255,255,.04)}:root[data-theme="dark"] .tselw .tic{background:#15211D}:root[data-theme="dark"] .tseg{background:#0F1A16;box-shadow:inset 2px 2px 5px rgba(0,0,0,.5)}:root[data-theme="dark"] .tseg .tchip[aria-pressed=true]{background:#22362F;box-shadow:none}:root[data-theme="dark"] .tst .trow .tsel{background:#1B2A25;box-shadow:none}:root[data-theme="dark"] .tst .btn.primary.tfull{background:var(--accent);color:var(--accent-ink);box-shadow:none}:root[data-theme="dark"] .tst .btn.primary.tfull.trec{color:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tdk:1}:root:not([data-theme="light"]) .tbadge,:root:not([data-theme="light"]) .tselw,:root:not([data-theme="light"]) .tother{background:linear-gradient(145deg,#1D2E28,#15211D);box-shadow:4px 4px 10px rgba(0,0,0,.5),-2px -2px 6px rgba(255,255,255,.04)}:root:not([data-theme="light"]) .tselw .tic{background:#15211D}:root:not([data-theme="light"]) .tseg{background:#0F1A16;box-shadow:inset 2px 2px 5px rgba(0,0,0,.5)}:root:not([data-theme="light"]) .tseg .tchip[aria-pressed=true]{background:#22362F;box-shadow:none}:root:not([data-theme="light"]) .tst .trow .tsel{background:#1B2A25;box-shadow:none}:root:not([data-theme="light"]) .tst .btn.primary.tfull{background:var(--accent);color:var(--accent-ink);box-shadow:none}:root:not([data-theme="light"]) .tst .btn.primary.tfull.trec{color:#fff}}
@@ -1945,7 +1955,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 10h26'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 10h31'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2810,14 +2820,14 @@ async function tFreeToggle(){
   tRecFree(); tChunks=[]; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(5000); }catch(e){ tMR=null; }
   tFR=tFreeCapStart(tStream,ac);
   try{ if(navigator.wakeLock) tFR.wl=await navigator.wakeLock.request('screen'); }catch(e){}
-  TS.mic='rec'; TS.msg='Récite où tu veux, puis touche « Arrêter ».'; render();
+  TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart();
   tFR.cap=setTimeout(tFreeStop,25*60*1000-5000);
 }
-function tFreeStop(){
+function tFreeStop(){ clearInterval(tFTimer);
   if(tMR&&tMR.state==='recording'){ tMR.onstop=()=>{ tStream&&tStream.getTracks().forEach(t=>t.stop()); tFreeFinish(); }; tMR.stop(); }
   else { tStream&&tStream.getTracks().forEach(t=>t.stop()); tFreeFinish(); }
 }
-function tFreeAbort(){ if(tFR) tFreeCapStop(); if(tMR&&tMR.state==='recording'){ tMR.onstop=null; try{ tMR.stop(); }catch(e){} } tStream&&tStream.getTracks().forEach(t=>t.stop()); if(TS.free) TS.mic='idle'; }
+function tFreeAbort(){ clearInterval(tFTimer); if(tFR) tFreeCapStop(); if(tMR&&tMR.state==='recording'){ tMR.onstop=null; try{ tMR.stop(); }catch(e){} } tStream&&tStream.getTracks().forEach(t=>t.stop()); if(TS.free) TS.mic='idle'; }
 async function tFreeFinish(){
   const st=tFR; if(!st) return; tFreeCapStop(); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
   try{
@@ -2838,14 +2848,15 @@ async function tFreeFinish(){
   tFR=null; TS.mic='idle'; render(); window.scrollTo(0,0);
 }
 function tFreeAskHTML(backBtn){
-  const micLab=TS.mic==='rec'?'■ Arrêter':TS.mic==='loading'?'Préparation…':TS.mic==='busy'?'Analyse…':T_MIC+' Réciter';
+  const m=TS.mic, big=m==='rec'?'<span class="tfsq"></span>':(m==='loading'||m==='busy')?'<span class="tfspin"></span>':T_MIC;
+  const pill=m==='rec'?'<span id="tftime" class="tfpill"><span class="tfdot"></span><b>00:00</b></span>':m==='loading'?'<span class="tfpill">Préparation…</span>':m==='busy'?`<span class="tfpill">${esc(TS.msg||'Analyse…')}</span>`:'';
   return `<div class="tst"><div class="thd">${backBtn}<h1>Récitation libre</h1></div>
-  <div class="tcard">
-  <p class="tgoal">Récite où tu veux, sans voir le texte.</p>
-  <button class="btn primary tfull${TS.mic==='rec'?' trec':''}" data-act="trec"${TS.mic==='loading'||TS.mic==='busy'?' disabled':''}>${micLab}</button>
-  ${TS.mic==='rec'?'<div class="tlpill"><span class="teq"><b></b><b></b><b></b><b></b><b></b></span>Je t’écoute</div>':''}
-  ${TS.msg?`<p class="tmsg">${esc(TS.msg)}</p>`:''}</div></div>`;
+  <div class="tcard tfcard"><p class="tgoal">Récite où tu veux, sans voir le texte.</p>
+  ${(m==='idle'&&TS.msg)?`<p class="tmsg">${esc(TS.msg)}</p>`:''}</div>
+  <div class="tfbar"><button class="tfmic${m==='rec'?' on':''}" data-act="trec"${m==='loading'||m==='busy'?' disabled':''} aria-label="Réciter">${big}</button>${pill}</div></div>`;
 }
+let tFTimer=null;
+function tFreeTimerStart(){ const t0=Date.now(); clearInterval(tFTimer); tFTimer=setInterval(()=>{ const e=document.querySelector('#tftime b'); if(!e) return; const sec=Math.floor((Date.now()-t0)/1000); e.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); },500); }
 function tFreeResultHTML(backBtn){
   const r=TS.fres||{ok:0,er:0,a:0,b:0}, w=TS.words||[], pl=a=>{ if(!a) return ''; const q=surOfAyah(a); return SUR[q-1].fr+' · verset '+(a-sFirst[q-1]+1); };
   let pages=[], cur=null; w.forEach(x=>{ if(!cur||cur.pg!==x.pg){ cur={pg:x.pg,h:[]}; pages.push(cur); } cur.h.push(`<span class="tw ${x.st}">${esc(x.w)}</span>${x.v?`<span class="tn">${x.v}</span>`:''}`); });
