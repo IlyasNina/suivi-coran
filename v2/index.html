@@ -1944,7 +1944,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 09h35'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 09h39'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2479,6 +2479,7 @@ function fragHTML(){
 const TS={hist:[],step:'setup',kind:'sur',sur:2,juz:1,hizb:1,pf:'',pt:'',id:0,end:0,showS:false,mic:'idle',msg:'',words:null,extras:[],heard:'',nq:0,good:0,bad:0};
 const TRANGE={}; 
 function tSurRange(s){ const a=sFirst[s-1]; return [a,a+QDATA[s-1].length-1]; }
+function tHizbList(){ const r=[]; for(let h=1;h<=60;h++){ const [a,b]=tHizbRange(h); if(surOfAyah(a)===surOfAyah(b)) r.push(h); } return r; }
 function tHizbRange(h){ return [QRUB[(h-1)*4+1], h<60?QRUB[h*4+1]-1:6236]; }
 function tScope(){
   if(TS.kind==='sur') return tSurRange(TS.sur);
@@ -2782,12 +2783,12 @@ function testHTML(){
     const p0=SUR[TS.sur-1].p,p1=lastPage(TS.sur);
     return `<div class="tst"><div class="thd tstart"><span class="tbadge">${T_BRAIN}</span><h1>Test</h1></div><p class="lead">Je te donne un verset, tu récites la suite.</p>
     <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Une sourate')}${chip('juz','Un juzz')}${chip('hizb','Un hizb')}${chip('pages','Des pages')}</div>
-    ${TS.kind==='hizb'?sels('thizb',60,n=>'Hizb '+n+' · '+SUR[surOfAyah(QRUB[(n-1)*4+1])-1].fr):TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
+    ${TS.kind==='hizb'?`<div class="tselw"><span class="tic">${T_BOOK}</span><select id="thizb" class="tsel">${tHizbList().map(n=>`<option value="${n}"${TS.hizb===n?' selected':''}>Hizb ${n} · ${SUR[surOfAyah(QRUB[(n-1)*4+1])-1].fr}</option>`).join('')}</select>${T_CHEV}</div>`:TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
     ${TS.kind==='pages'?`<p class="tl">De la page… à la page…</p><div class="trow"><input id="tpf" class="tsel" inputmode="numeric" placeholder="${p0}" value="${esc(TS.pf)}"><input id="tpt" class="tsel" inputmode="numeric" placeholder="${p1}" value="${esc(TS.pt)}"></div>`:''}
     <button class="btn primary tfull" data-act="tstart">Commencer${T_GO}</button>
     ${TS.msg?`<p class="tmsg">${esc(TS.msg)}</p>`:''}</div></div>`;
   }
-  const s=surOfAyah(TS.id), p=pageOfAyah(TS.id), tNote=TS.kind==='hizb'?(tHizbRange(TS.hizb)[1]<tSurRange(s)[1]?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin du hizb.)':'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)'):modeOf(s)!=='pages'?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)':(pageOfAyah(TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. L’appli ne prendra pas en compte ta récitation au-delà de la fin de cette page suivante.)':'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la page.)');
+  const s=surOfAyah(TS.id), p=pageOfAyah(TS.id), tNote=TS.kind==='hizb'?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin du hizb.)':modeOf(s)!=='pages'?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)':(pageOfAyah(TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. L’appli ne prendra pas en compte ta récitation au-delà de la fin de cette page suivante.)':'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la page.)');
   if(TS.step==='ask'){
     const micLab=TS.mic==='rec'?'■ Arrêter':TS.mic==='loading'?'Préparation…':TS.mic==='busy'?'Analyse…':T_MIC+' Réciter';
     return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div>
