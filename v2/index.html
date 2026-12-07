@@ -1955,7 +1955,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 10h40'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 11h41'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2719,7 +2719,7 @@ async function tToggleRec(){
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message+'. Vérifie ta connexion.'; render(); return; }
   tRecFree(); tChunks=[]; tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); };
   tMR.onstop=async()=>{
-    clearTimeout(tTimer); tLiveStop(); try{ await tLiveP; }catch(e){} tStream.getTracks().forEach(t=>t.stop()); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
+    clearTimeout(tTimer); clearInterval(tFTimer); tLiveStop(); try{ await tLiveP; }catch(e){} tStream.getTracks().forEach(t=>t.stop()); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
     try{
       const recBlob=new Blob(tChunks,{type:tMR.mimeType}); try{ tRecUrl=URL.createObjectURL(recBlob); }catch(e){ tRecUrl=''; } const ab=await recBlob.arrayBuffer(); const ac=new (window.AudioContext||window.webkitAudioContext)(); const buf=await ac.decodeAudioData(ab);
       const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const s=oc.createBufferSource(); s.buffer=buf; s.connect(oc.destination); s.start();
@@ -2730,7 +2730,7 @@ async function tToggleRec(){
     }catch(e){ TS.msg='Analyse impossible : '+e.message; }
     TS.mic='idle'; render(); window.scrollTo(0,0);
   };
-  tMR.start(1000); TS.mic='rec'; TS.msg='Récite la suite du verset, puis touche « Arrêter ».'; render();
+  tMR.start(1000); TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart();
   tTimer=setTimeout(()=>{ if(tMR&&tMR.state==='recording') tMR.stop(); },600000);
   tLiveStart();
 }
@@ -2862,12 +2862,15 @@ async function tFreeFinish(){
   }catch(e){ TS.msg='Analyse impossible : '+e.message; }
   tFR=null; TS.mic='idle'; render(); window.scrollTo(0,0);
 }
-function tFreeAskHTML(backBtn){
+function tMicBar(){
   const m=TS.mic, big=m==='rec'?'<span class="tfsq"></span>':(m==='loading'||m==='busy')?'<span class="tfspin"></span>':T_MIC;
   const pill=m==='rec'?'<span id="tftime" class="tfpill"><span class="tfdot"></span><b>00:00</b></span>':m==='loading'?'<span class="tfpill">Préparation…</span>':m==='busy'?`<span class="tfpill">${esc(TS.msg||'Analyse…')}</span>`:'';
+  return `<div class="tfbar"><button class="tfmic${m==='rec'?' on':''}" data-act="trec"${m==='loading'||m==='busy'?' disabled':''} aria-label="Réciter">${big}</button>${pill}</div>`;
+}
+function tFreeAskHTML(backBtn){
+  const m=TS.mic;
   return `<div class="tst"><div class="thd">${backBtn}<h1>Récitation libre</h1></div>
-  <div class="tffill">${(m==='idle'&&TS.msg)?`<p class="tmsg">${esc(TS.msg)}</p>${TS.fheard?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.fheard)}</p>`:''}`:''}</div>
-  <div class="tfbar"><button class="tfmic${m==='rec'?' on':''}" data-act="trec"${m==='loading'||m==='busy'?' disabled':''} aria-label="Réciter">${big}</button>${pill}</div></div>`;
+  <div class="tffill">${(m==='idle'&&TS.msg)?`<p class="tmsg">${esc(TS.msg)}</p>${TS.fheard?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.fheard)}</p>`:''}`:''}</div>${tMicBar()}</div>`;
 }
 let tFTimer=null;
 function tFreeTimerStart(){ const t0=Date.now(); clearInterval(tFTimer); tFTimer=setInterval(()=>{ const e=document.querySelector('#tftime b'); if(!e) return; const sec=Math.floor((Date.now()-t0)/1000); e.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); },500); }
@@ -2948,14 +2951,12 @@ function testHTML(){
   if(TS.free&&TS.step==='result') return tFreeResultHTML(backBtn);
   const s=surOfAyah(TS.id), p=pageOfAyah(TS.id), tNote=modeOf(s)!=='pages'?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)':(pageOfAyah(TS.pend||TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. Si tu vas plus loin, ce sera compté aussi.)':'(Récite jusqu’à la fin de la page. Si tu continues, la suite sera comptée aussi.)');
   if(TS.step==='ask'){
-    const micLab=TS.mic==='rec'?'■ Arrêter':TS.mic==='loading'?'Préparation…':TS.mic==='busy'?'Analyse…':T_MIC+' Réciter';
     return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div>
     <div class="tcard"><p class="tl">${esc(SUR[s-1].fr)} · verset ${TS.id-sFirst[s-1]+1}</p><div class="tv" lang="ar" dir="rtl">${tAyaPlay()}<button class="btn taud tvplay" data-act="taud" aria-label="${tAudSt==='play'?'Mettre en pause':'Écouter le verset'}">${tAudLabel()}</button></span></div>
     <p class="tgoal">Récite la suite.<small class="tnote">${tNote}</small></p>
-    <button class="btn primary tfull${TS.mic==='rec'?' trec':''}" data-act="trec"${TS.mic==='loading'||TS.mic==='busy'?' disabled':''}>${micLab}</button>
-    ${TS.mic==='rec'?'<div class="tlpill"><span class="teq"><b></b><b></b><b></b><b></b><b></b></span>Je t’écoute</div><div id="tlive" class="tv tres tlive" lang="ar" dir="rtl"></div>':''}
-    ${TS.msg?`<p class="tmsg">${TS.msg}</p>`:''}
-    <div class="tlinks tc"><button class="link tother" data-act="tnext">${T_SHUF}Autre verset</button></div></div></div>`;
+    ${TS.mic==='rec'?'<div id="tlive" class="tv tres tlive" lang="ar" dir="rtl"></div>':''}
+    ${(TS.mic==='idle'&&TS.msg)?`<p class="tmsg">${TS.msg}</p>`:''}
+    <div class="tlinks tc"><button class="link tother" data-act="tnext">${T_SHUF}Autre verset</button></div></div>${tMicBar()}</div>`;
   }
   const c=tCount(), manual=!TS.heard;
   const ws=TS.words.map((x,i)=>`<span class="tw${manual?'':' '+x.st}">${esc(x.w)}</span>${x.v?`<span class="tn">${x.v}</span>`:''}`).join(' ');
