@@ -1944,7 +1944,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 09h39'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 09h44'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2476,22 +2476,18 @@ function fragHTML(){
   return `<div class="notice"><p><b>${L.length>1?'Pages à marquer comme fragiles ?':'Page à marquer comme fragile ?'}</b><br>Au test, tu as souvent eu faux sur ${L.length>1?'ces passages':'ce passage'} :</p>
     ${L.map(it=>`<div class="row2" style="align-items:center;justify-content:space-between;gap:8px"><span>${esc(itemLabel(it))} · ${o[it.id].e} fois faux</span><span><button class="btn primary" data-act="fragok" data-id="${it.id}">Marquer fragile</button> <button class="link" data-act="fragno" data-id="${it.id}">Ignorer</button></span></div>`).join('')}</div>`;
 }
-const TS={hist:[],step:'setup',kind:'sur',sur:2,juz:1,hizb:1,pf:'',pt:'',id:0,end:0,showS:false,mic:'idle',msg:'',words:null,extras:[],heard:'',nq:0,good:0,bad:0};
+const TS={hist:[],step:'setup',kind:'sur',sur:2,juz:1,pf:'',pt:'',id:0,end:0,showS:false,mic:'idle',msg:'',words:null,extras:[],heard:'',nq:0,good:0,bad:0};
 const TRANGE={}; 
 function tSurRange(s){ const a=sFirst[s-1]; return [a,a+QDATA[s-1].length-1]; }
-function tHizbList(){ const r=[]; for(let h=1;h<=60;h++){ const [a,b]=tHizbRange(h); if(surOfAyah(a)===surOfAyah(b)) r.push(h); } return r; }
-function tHizbRange(h){ return [QRUB[(h-1)*4+1], h<60?QRUB[h*4+1]-1:6236]; }
 function tScope(){
   if(TS.kind==='sur') return tSurRange(TS.sur);
   if(TS.kind==='juz') return [QJUZ[TS.juz], TS.juz<30?QJUZ[TS.juz+1]-1:6236];
-  if(TS.kind==='hizb') return tHizbRange(TS.hizb);
   const [a,b]=tSurRange(TS.sur), p0=SUR[TS.sur-1].p, p1=lastPage(TS.sur);
   const pf=Math.min(p1,Math.max(p0,parseInt(TS.pf,10)||p0)), pt=Math.min(p1,Math.max(pf,parseInt(TS.pt,10)||p1));
   return [Math.max(a,QPAGE[pf]), Math.min(b, pt<604?QPAGE[pt+1]-1:6236)];
 }
 function tEnd(id){
   const s=surOfAyah(id), se=tSurRange(s)[1];
-  if(TS.kind==='hizb') return Math.min(se, tHizbRange(TS.hizb)[1]);
   if(modeOf(s)==='pages'){ const p=pageOfAyah(id); return Math.min(se, p<604?QPAGE[p+1]-1:6236); }
   return se;
 }
@@ -2502,7 +2498,7 @@ function tPick(){ tRecFree();
   for(let i=lo;i<=hi;i++) if(tEnd(i)>i) cand.push(i);
   /* Une question sur quatre (sourates en mode pages seulement) : un verset de la fin d'une page, et on continue jusqu'à la fin de la page suivante. */
   const trans=[];
-  if(TS.kind!=='hizb'&&Math.random()<0.25){
+  if(Math.random()<0.25){
     for(let i=lo;i<=hi;i++){
       const sn=surOfAyah(i); if(modeOf(sn)!=='pages') continue;
       const pg=pageOfAyah(i); if(pg>=lastPage(sn)||pg>=604) continue;
@@ -2515,14 +2511,14 @@ function tPick(){ tRecFree();
   if(trans.length){ do{ id=trans[Math.floor(Math.random()*trans.length)]; }while(trans.length>1&&id===TS.id);
     const pg=pageOfAyah(id); end=Math.min(tSurRange(surOfAyah(id))[1], pg+2<=604?QPAGE[pg+2]-1:6236, hi); }
   else { do{ id=cand[Math.floor(Math.random()*cand.length)]; }while(cand.length>1&&id===TS.id); end=tEnd(id); }
-  TS.id=id; TS.end=end; TS.showS=false; TS.words=null; TS.extras=[]; TS.heard=''; TS.msg=''; TS.nq++; TS.step='ask'; return true;
+  TS.id=id; TS.pend=end; TS.end=(modeOf(surOfAyah(id))==='pages')?tSurRange(surOfAyah(id))[1]:end; TS.showS=false; TS.words=null; TS.extras=[]; TS.heard=''; TS.msg=''; TS.nq++; TS.step='ask'; return true;
 }
 function tNorm(w){
   return w.replace(/آ/g,'ءا').replace(/[أإٱ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/ى/g,'ي')
     .replace(/[ـً-ٰٟۖ-ۭ࣓-ࣿ‌‍]/g,'').replace(/[^ء-ي]/g,'');
 }
-function tExpected(){
-  const out=[]; for(let i=TS.id+1;i<=TS.end;i++){ const s=surOfAyah(i), n=i-sFirst[s-1]+1;
+function tExpected(upTo){
+  const out=[]; for(let i=TS.id+1;i<=(upTo||TS.end);i++){ const s=surOfAyah(i), n=i-sFirst[s-1]+1;
     T_AYAH[i-1].split(/\s+/).forEach(w=>{ const nw=tNorm(w); if(nw) out.push({w,n:nw,v:0}); });
     if(out.length) out[out.length-1].v=n; }
   return out;
@@ -2717,12 +2713,13 @@ async function tToggleRec(){
       const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const s=oc.createBufferSource(); s.buffer=buf; s.connect(oc.destination); s.start();
       const pcm=(await oc.startRendering()).getChannelData(0); let text=''; for(const part of tSplit(pcm)){ const t=await tRecognize(part); if(t) text+=(text?' ':'')+t; }
       tPush(); TS.heard=text||' '; const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), A=tSeqAlign(E,R);
-      TS.words=E.map((e,i)=>({w:e.w,v:e.v,st:A.st[i],h:A.hr[i]})); TS.extras=A.ex; TS.step='result'; TS.msg='';
+      let last=-1; A.st.forEach((x,i)=>{ if(x!=='todo') last=i; }); let keep=Math.min(E.length,Math.max(tExpected(TS.pend||TS.end).length,last+1)); while(keep<E.length&&keep>0&&!E[keep-1].v) keep++;
+      TS.words=E.slice(0,keep).map((e,i)=>({w:e.w,v:e.v,st:A.st[i],h:A.hr[i]})); TS.extras=A.ex; TS.step='result'; TS.msg='';
     }catch(e){ TS.msg='Analyse impossible : '+e.message; }
     TS.mic='idle'; render(); window.scrollTo(0,0);
   };
   tMR.start(1000); TS.mic='rec'; TS.msg='Récite la suite du verset, puis touche « Arrêter ».'; render();
-  tTimer=setTimeout(()=>{ if(tMR&&tMR.state==='recording') tMR.stop(); },180000);
+  tTimer=setTimeout(()=>{ if(tMR&&tMR.state==='recording') tMR.stop(); },600000);
   tLiveStart();
 }
 function tCount(){ const w=TS.words||[]; const ok=w.filter(x=>x.st==='ok').length; return {ok,n:w.length}; }
@@ -2777,18 +2774,18 @@ function tAudPlay(){
 function tAyaPlay(){ const a=T_AYAH[TS.id-1]||'', k=a.lastIndexOf(' '); return k<0?'<span class="tnb">'+esc(a):esc(a.slice(0,k))+' <span class="tnb">'+esc(a.slice(k+1)); }
 function testHTML(){
   const backBtn=(TS.step!=='setup')?'<button class="back" data-act="tprev" aria-label="Retour"></button>':'';
-  const sels=(id,n,lab)=>`<div class="tselw"><span class="tic">${T_BOOK}</span><select id="${id}" class="tsel">${Array.from({length:n},(_,i)=>`<option value="${i+1}"${(id==='tjuz'?TS.juz:id==='thizb'?TS.hizb:TS.sur)===i+1?' selected':''}>${lab(i+1)}</option>`).join('')}</select>${T_CHEV}</div>`;
+  const sels=(id,n,lab)=>`<div class="tselw"><span class="tic">${T_BOOK}</span><select id="${id}" class="tsel">${Array.from({length:n},(_,i)=>`<option value="${i+1}"${(id==='tjuz'?TS.juz:TS.sur)===i+1?' selected':''}>${lab(i+1)}</option>`).join('')}</select>${T_CHEV}</div>`;
   const chip=(k,l)=>`<button class="tchip" data-act="tkind" data-k="${k}" aria-pressed="${TS.kind===k}">${l}</button>`;
   if(TS.step==='setup'){
     const p0=SUR[TS.sur-1].p,p1=lastPage(TS.sur);
     return `<div class="tst"><div class="thd tstart"><span class="tbadge">${T_BRAIN}</span><h1>Test</h1></div><p class="lead">Je te donne un verset, tu récites la suite.</p>
-    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Une sourate')}${chip('juz','Un juzz')}${chip('hizb','Un hizb')}${chip('pages','Des pages')}</div>
-    ${TS.kind==='hizb'?`<div class="tselw"><span class="tic">${T_BOOK}</span><select id="thizb" class="tsel">${tHizbList().map(n=>`<option value="${n}"${TS.hizb===n?' selected':''}>Hizb ${n} · ${SUR[surOfAyah(QRUB[(n-1)*4+1])-1].fr}</option>`).join('')}</select>${T_CHEV}</div>`:TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
+    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Une sourate')}${chip('juz','Un juzz')}${chip('pages','Des pages')}</div>
+    ${TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
     ${TS.kind==='pages'?`<p class="tl">De la page… à la page…</p><div class="trow"><input id="tpf" class="tsel" inputmode="numeric" placeholder="${p0}" value="${esc(TS.pf)}"><input id="tpt" class="tsel" inputmode="numeric" placeholder="${p1}" value="${esc(TS.pt)}"></div>`:''}
     <button class="btn primary tfull" data-act="tstart">Commencer${T_GO}</button>
     ${TS.msg?`<p class="tmsg">${esc(TS.msg)}</p>`:''}</div></div>`;
   }
-  const s=surOfAyah(TS.id), p=pageOfAyah(TS.id), tNote=TS.kind==='hizb'?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin du hizb.)':modeOf(s)!=='pages'?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)':(pageOfAyah(TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. L’appli ne prendra pas en compte ta récitation au-delà de la fin de cette page suivante.)':'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la page.)');
+  const s=surOfAyah(TS.id), p=pageOfAyah(TS.id), tNote=modeOf(s)!=='pages'?'(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)':(pageOfAyah(TS.pend||TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. Si tu vas plus loin, ce sera compté aussi.)':'(Récite jusqu’à la fin de la page. Si tu continues, la suite sera comptée aussi.)');
   if(TS.step==='ask'){
     const micLab=TS.mic==='rec'?'■ Arrêter':TS.mic==='loading'?'Préparation…':TS.mic==='busy'?'Analyse…':T_MIC+' Réciter';
     return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div>
@@ -3202,7 +3199,6 @@ document.addEventListener('change',e=>{
   if(id==='qmode'){ if(qPos) saveReadNow(); qVer=e.target.value; try{ localStorage.setItem('suivi-coran-ver',qVer); }catch(_){} qPos=qPosV[qVer]||null; if(qPos) qp=qPos.p; render(); return; }
   if(id==='tsur'){ TS.sur=+e.target.value; TS.pf=''; TS.pt=''; if(TS.kind==='pages') render(); }
   else if(id==='tjuz') TS.juz=+e.target.value;
-  else if(id==='thizb') TS.hizb=+e.target.value;
   else if(id==='tpf') TS.pf=e.target.value; else if(id==='tpt') TS.pt=e.target.value;
 });
 
@@ -4275,11 +4271,11 @@ const G=[
 ['Aucune sourate','لا توجد سورة'],
 /* — Test — */
 ['Je te donne un verset, tu récites la suite.','أعطيك آية وتتلو أنت ما بعدها.'],['Que veux-tu réviser ?','ماذا تريد أن تراجع؟'],
-['Une sourate','سورة'],['Un juzz','جزء'],['Un hizb','حزب'],['Des pages','صفحات'],['De la page… à la page…','من الصفحة… إلى الصفحة…'],
+['Une sourate','سورة'],['Un juzz','جزء'],['Des pages','صفحات'],['De la page… à la page…','من الصفحة… إلى الصفحة…'],
 ['Commencer','ابدأ'],['■ Arrêter','■ إيقاف'],['Préparation…','جارٍ التحضير…'],['Analyse…','جارٍ التحليل…'],['Réciter','تلاوة'],
 ['Autre verset','آية أخرى'],['La suite','التتمّة'],['Bon ✓','صحيح ✓'],['À revoir ↻','للمراجعة ↻'],
 ['Voir la page {} dans le mushaf','عرض الصفحة {} في المصحف'],['Mots en plus compris par le micro : {}','كلمات زائدة التقطها الميكروفون: {}'],
-['jusqu’à la fin de la page {}','إلى نهاية الصفحة {}'],['jusqu’à la fin de la sourate','إلى نهاية السورة'],['Récite la suite jusqu’à la fin de la page {}.','اتلُ ما بعدها إلى نهاية الصفحة {}.'],['Récite la suite jusqu’à la fin de la sourate.','اتلُ ما بعدها إلى نهاية السورة.'],['Récite la suite.','اتلُ ما بعدها.'],['(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la page.)','(لن يحتسب التطبيق تلاوتك بعد نهاية الصفحة.)'],['(Ce verset est en fin de page : continue sur la page suivante. L’appli ne prendra pas en compte ta récitation au-delà de la fin de cette page suivante.)','(هذه الآية في آخر الصفحة: تابع في الصفحة التالية. ولن يحتسب التطبيق تلاوتك بعد نهاية تلك الصفحة التالية.)'],['(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)','(لن يحتسب التطبيق تلاوتك بعد نهاية السورة.)'],['(L’appli ne prendra pas en compte ta récitation au-delà de la fin du hizb.)','(لن يحتسب التطبيق تلاوتك بعد نهاية الحزب.)'],
+['jusqu’à la fin de la page {}','إلى نهاية الصفحة {}'],['jusqu’à la fin de la sourate','إلى نهاية السورة'],['Récite la suite jusqu’à la fin de la page {}.','اتلُ ما بعدها إلى نهاية الصفحة {}.'],['Récite la suite jusqu’à la fin de la sourate.','اتلُ ما بعدها إلى نهاية السورة.'],['Récite la suite.','اتلُ ما بعدها.'],['(Récite jusqu’à la fin de la page. Si tu continues, la suite sera comptée aussi.)','(اتلُ إلى نهاية الصفحة، وإن واصلتَ فسيُحتسب ما بعدها أيضًا.)'],['(Ce verset est en fin de page : continue sur la page suivante. Si tu vas plus loin, ce sera compté aussi.)','(هذه الآية في آخر الصفحة: واصل في الصفحة التالية، وإن تجاوزتَها فسيُحتسب ذلك أيضًا.)'],['(Ce verset est en fin de page : continue sur la page suivante. L’appli ne prendra pas en compte ta récitation au-delà de la fin de cette page suivante.)','(هذه الآية في آخر الصفحة: تابع في الصفحة التالية. ولن يحتسب التطبيق تلاوتك بعد نهاية تلك الصفحة التالية.)'],['(L’appli ne prendra pas en compte ta récitation au-delà de la fin de la sourate.)','(لن يحتسب التطبيق تلاوتك بعد نهاية السورة.)'],
 ['Aucun verset ne convient dans ce choix. Élargis-le.','لا توجد آية مناسبة في هذا الاختيار. وسّعه.'],
 ['{} · verset {}','{} · الآية {}'],['Mettre en pause','إيقاف مؤقت'],['Écouter le verset','استماع إلى الآية'],
 ['Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.','الميكروفون محظور. افتح التطبيق في سفاري (وليس في نافذة مدمجة) واسمح بالميكروفون.'],
