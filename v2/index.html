@@ -1945,7 +1945,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 09h54'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 09h59'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2829,7 +2829,11 @@ async function tFreeFinish(){
     if(d<0){ TS.msg='Je n’ai pas reconnu quel passage tu récites. Recommence en récitant un peu plus longtemps et plus distinctement.'; TS.step='ask'; tFR=null; TS.mic='idle'; render(); return; }
     const s0=Math.max(0,d-20), Es=E.slice(s0), A=tAlignSemi(Es,R);
     let ok=0,er=0,f=-1,l=-1; A.st.forEach((x,i)=>{ let y=x; if(y==='miss'&&Es[i].b) y='todo'; if(y==='ok') ok++; else if(y==='bad'||y==='miss') er++; if(y!=='todo'){ if(f<0) f=i; l=i; } });
-    TS.fres={ok,er,a:f>=0?Es[f].a:0,b:l>=0?Es[l].a:0}; TS.step='result'; TS.msg='';
+    TS.fres={ok,er,a:f>=0?Es[f].a:0,b:l>=0?Es[l].a:0}; TS.words=[];
+    if(f>=0){ const pa=pageOfAyah(Es[f].a), pb=pageOfAyah(Es[l].a); let lo=s0+f, hi=s0+l;
+      while(lo>0&&pageOfAyah(E[lo-1].a)===pa) lo--; while(hi<E.length-1&&pageOfAyah(E[hi+1].a)===pb) hi++;
+      for(let x=lo;x<=hi;x++){ const i=x-s0; let y=(i>=0&&i<A.st.length)?A.st[i]:'todo'; if(y==='miss'&&E[x].b) y='todo'; TS.words.push({w:E[x].w,v:E[x].v,pg:pageOfAyah(E[x].a),st:y}); } }
+    TS.step='result'; TS.msg='';
   }catch(e){ TS.msg='Analyse impossible : '+e.message; }
   tFR=null; TS.mic='idle'; render(); window.scrollTo(0,0);
 }
@@ -2843,9 +2847,12 @@ function tFreeAskHTML(backBtn){
   ${TS.msg?`<p class="tmsg">${esc(TS.msg)}</p>`:''}</div></div>`;
 }
 function tFreeResultHTML(backBtn){
-  const r=TS.fres||{ok:0,er:0,a:0,b:0}, pl=a=>{ if(!a) return ''; const s=surOfAyah(a); return SUR[s-1].fr+' · verset '+(a-sFirst[s-1]+1); };
+  const r=TS.fres||{ok:0,er:0,a:0,b:0}, w=TS.words||[], pl=a=>{ if(!a) return ''; const q=surOfAyah(a); return SUR[q-1].fr+' · verset '+(a-sFirst[q-1]+1); };
+  let pages=[], cur=null; w.forEach(x=>{ if(!cur||cur.pg!==x.pg){ cur={pg:x.pg,h:[]}; pages.push(cur); } cur.h.push(`<span class="tw ${x.st}">${esc(x.w)}</span>${x.v?`<span class="tn">${x.v}</span>`:''}`); });
+  const body=pages.map(q=>`<div class="tcard"><p class="tl">Page ${q.pg}</p><div class="tv tres" lang="ar" dir="rtl">${q.h.join(' ')}</div></div>`).join('');
   return `<div class="tst"><div class="thd">${backBtn}<h1>Récitation libre</h1></div>
-  <div class="tcard"><p class="tsum">${r.er} ${r.er>1?'erreurs':'erreur'}</p><p class="tnote">${r.ok} mots justes</p>${r.a?`<p class="tnote">De ${esc(pl(r.a))} à ${esc(pl(r.b))}</p>`:''}</div>
+  <div class="tcard"><p class="tsum">${r.er} ${r.er>1?'erreurs':'erreur'}</p>${r.a?`<p class="tnote">De ${esc(pl(r.a))} à ${esc(pl(r.b))}</p>`:''}</div>
+  ${body}
   ${tRecUrl?`<div class="tcard trep"><p class="tl">Réécouter ma récitation</p><div class="tplayer"><button class="tpbtn" data-act="tplay" aria-label="Lecture"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="tpi" d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><div class="tpmid"><input type="range" class="tprange" min="0" max="1000" value="0" aria-label="Position"><div class="tptime"><span class="tpcur">0:00</span><span class="tpdur">–:––</span></div></div><audio class="tpa" preload="metadata" src="${tRecUrl}"></audio></div></div>`:''}
   <div class="trow trv"><button class="btn rb primary" data-act="tfagain">Recommencer</button></div></div>`;
 }
