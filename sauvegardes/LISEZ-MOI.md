@@ -1,4 +1,5 @@
-# Sauvegarde de la version en ligne avant la 1.16.4
+# Sauvegardes des versions en ligne
 
-- `1.16.3/index.html` : copie exacte du code de la racine (version 1.16.3), identique à celui du commit `e3d660e`.
-- Retour en arrière : recopier ce fichier à la racine sous le nom `index.html`, puis changer le numéro de version (APP_VERSION dans index.html ET `version.json`) en un numéro plus élevé que celui en ligne, par exemple 1.16.5. Même numéro = pas de mise à jour automatique chez les utilisateurs.
+- `1.16.3/index.html` : copie exacte de la racine en 1.16.3 (commit `e3d660e`), sauvegardée avant la 1.16.4.
+- `1.16.4/index.html` : copie exacte de la racine en 1.16.4 (commit `dfb6001`), sauvegardée avant la 1.16.5.
+- Retour en arrière : recopier le fichier voulu à la racine sous le nom `index.html`, puis mettre un numéro de version PLUS ÉLEVÉ que celui en ligne (APP_VERSION dans index.html ET `version.json`), par exemple 1.16.6. Même numéro = pas de mise à jour automatique chez les utilisateurs.
