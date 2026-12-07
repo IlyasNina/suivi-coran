@@ -772,10 +772,10 @@ body.qwhite .credit{color:#767676}
 .teq{display:inline-flex;align-items:center;gap:3px;height:18px}.teq b{width:3px;height:100%;border-radius:2px;background:currentColor;animation:teq 1s ease-in-out infinite}.teq b:nth-child(2){animation-delay:.15s}.teq b:nth-child(3){animation-delay:.3s}.teq b:nth-child(4){animation-delay:.45s}.teq b:nth-child(5){animation-delay:.6s}@keyframes teq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.teq b{animation:none}}
 .tst .tlinks .link.tlg{color:#6E6E73;text-decoration:none}
 .tnb{white-space:nowrap}
-.tfcard{min-height:46vh}.tfbar{position:sticky;bottom:92px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 6px 14px 30px;margin-top:8px;background:var(--bg)}
-.tfmic{width:84px;height:84px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 8px rgba(14,107,92,.16);-webkit-tap-highlight-color:transparent}
+.tffill{min-height:58vh;padding:12px 4px}.tfheard{font-size:20px;line-height:1.9;color:var(--ink)}.tfbar{position:sticky;bottom:92px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 6px 14px 30px;margin-top:8px;background:var(--bg)}
+.tfmic{width:84px;height:84px;border-radius:50%;border:0;background:#35C777;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 9px rgba(53,199,119,.28);-webkit-tap-highlight-color:transparent}
 .tfmic.on{animation:tfhalo 1.4s ease-out infinite}
-@keyframes tfhalo{0%{box-shadow:0 0 0 6px rgba(14,107,92,.35)}100%{box-shadow:0 0 0 26px rgba(14,107,92,0)}}
+@keyframes tfhalo{0%{box-shadow:0 0 0 8px rgba(53,199,119,.40)}100%{box-shadow:0 0 0 28px rgba(53,199,119,0)}}
 .tfsq{width:26px;height:26px;border-radius:5px;background:#fff;display:block}
 .tfspin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:tfrot .9s linear infinite;display:block}
 @keyframes tfrot{to{transform:rotate(360deg)}}
@@ -1955,7 +1955,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 10h31'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 10h40'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2769,14 +2769,29 @@ function tLocate(E,from,R){
   return bv<=n*0.45?lo+bi:0;
 }
 let tIdx=null;
+function tFindIdx(E){
+  if(tIdx&&tIdx.n===E.length) return tIdx;
+  const pos=new Map(); E.forEach((e,i)=>{ const a=pos.get(e.n); if(a) a.push(i); else pos.set(e.n,[i]); });
+  const del=new Map(); pos.forEach((_,w)=>{ if(w.length<4) return; for(let k=0;k<w.length;k++){ const v=w.slice(0,k)+w.slice(k+1); const a=del.get(v); if(a) a.push(w); else del.set(v,[w]); } });
+  tIdx={n:E.length,pos,del,cache:new Map()}; return tIdx;
+}
+function tCands(ix,r){
+  let c=ix.cache.get(r); if(c) return c; const set=new Set();
+  if(ix.pos.has(r)) set.add(r);
+  if(r.length>=4){ const a=ix.del.get(r); if(a) a.forEach(w=>set.add(w));
+    for(let k=0;k<r.length;k++){ const v=r.slice(0,k)+r.slice(k+1); if(ix.pos.has(v)&&v.length>=3) set.add(v); const b=ix.del.get(v); if(b) b.forEach(w=>set.add(w)); } }
+  c=[...set].filter(w=>w===r||tLev(w,r)/Math.max(w.length,r.length)<=0.34); ix.cache.set(r,c); return c;
+}
 function tFind(E,R){
-  if(!tIdx||tIdx.n!==E.length){ const m=new Map(); for(let i=0;i<E.length-1;i++){ const k=E[i].n+' '+E[i+1].n; const a=m.get(k); if(a) a.push(i); else m.set(k,[i]); } tIdx={n:E.length,m}; }
-  const votes=new Map(), L=Math.min(R.length,90);
-  for(let j=0;j<L-1;j++){ const a=tIdx.m.get(R[j]+' '+R[j+1]); if(!a||a.length>40) continue; const w=1/Math.sqrt(a.length); for(const p of a){ const d=p-j, b=Math.floor(d/12); votes.set(b,(votes.get(b)||0)+w); votes.set(b+1,(votes.get(b+1)||0)+w*0.5); votes.set(b-1,(votes.get(b-1)||0)+w*0.5); } }
-  let bb=null,bv=0; votes.forEach((v,b)=>{ if(v>bv){ bv=v; bb=b; } });
-  if(bb===null||bv<2.5) return -1;
-  const ds=[]; for(let j=0;j<L-1;j++){ const a=tIdx.m.get(R[j]+' '+R[j+1]); if(!a) continue; for(const p of a){ const d=p-j; if(Math.abs(d-(bb*12+6))<=24) ds.push(d); } }
-  ds.sort((x,y)=>x-y); return ds.length?ds[ds.length>>1]:bb*12;
+  const ix=tFindIdx(E), L=Math.min(R.length,120), votes=new Map();
+  for(let j=0;j<L;j++){ for(const w of tCands(ix,R[j])){ const a=ix.pos.get(w); if(a.length>50) continue; const wt=(w===R[j]?1:0.6)/Math.sqrt(a.length);
+    for(const p of a){ const b=Math.floor((p-j)/10); votes.set(b,(votes.get(b)||0)+wt); votes.set(b-1,(votes.get(b-1)||0)+wt*0.4); votes.set(b+1,(votes.get(b+1)||0)+wt*0.4); } } }
+  const top=[...votes.entries()].filter(x=>x[1]>=1.0).sort((x,y)=>y[1]-x[1]).slice(0,8);
+  let best=-1,bq=0; const RR=R.slice(0,L);
+  for(const [b] of top){ const lo=Math.max(0,b*10-30), sl=E.slice(lo,lo+L+170); if(sl.length<3) continue; const A=tAlignSemi(sl,RR);
+    let ok=0,f=-1; A.st.forEach((x,i)=>{ if(x==='ok'){ ok++; } if(f<0&&x!=='todo') f=i; });
+    const q=ok/L; if(q>bq){ bq=q; best=lo+Math.max(0,f); } }
+  return bq>=0.28?best:-1;
 }
 function tSplit16(b,N){
   const sr=16000, seg=25*sr, win=sr/10; const cuts=[0]; let pos=0;
@@ -2835,8 +2850,8 @@ async function tFreeFinish(){
     const parts=tSplit16(st.buf,st.n); let text='';
     for(let k=0;k<parts.length;k++){ TS.msg='Analyse de ta récitation… '+(k+1)+' / '+parts.length; render();
       const f=Float32Array.from(parts[k],v=>v/32768); const t=await tRecognize(f); if(t) text+=(text?' ':'')+t; await new Promise(r=>setTimeout(r,0)); }
-    const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), d=R.length>=4?tFind(E,R):-1;
-    if(d<0){ TS.msg='Je n’ai pas reconnu quel passage tu récites. Recommence en récitant un peu plus longtemps et plus distinctement.'; TS.step='ask'; tFR=null; TS.mic='idle'; render(); return; }
+    TS.fheard=''; const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), d=R.length>=4?tFind(E,R):-1;
+    if(d<0){ TS.fheard=R.slice(0,16).join(' '); TS.msg='Je n’ai pas reconnu quel passage tu récites. Voici ce que j’ai entendu :'; TS.step='ask'; tFR=null; TS.mic='idle'; render(); return; }
     const s0=Math.max(0,d-20), Es=E.slice(s0), A=tAlignSemi(Es,R);
     let ok=0,er=0,f=-1,l=-1; A.st.forEach((x,i)=>{ let y=x; if(y==='miss'&&Es[i].b) y='todo'; if(y==='ok') ok++; else if(y==='bad'||y==='miss') er++; if(y!=='todo'){ if(f<0) f=i; l=i; } });
     TS.fres={ok,er,a:f>=0?Es[f].a:0,b:l>=0?Es[l].a:0}; TS.words=[];
@@ -2851,8 +2866,7 @@ function tFreeAskHTML(backBtn){
   const m=TS.mic, big=m==='rec'?'<span class="tfsq"></span>':(m==='loading'||m==='busy')?'<span class="tfspin"></span>':T_MIC;
   const pill=m==='rec'?'<span id="tftime" class="tfpill"><span class="tfdot"></span><b>00:00</b></span>':m==='loading'?'<span class="tfpill">Préparation…</span>':m==='busy'?`<span class="tfpill">${esc(TS.msg||'Analyse…')}</span>`:'';
   return `<div class="tst"><div class="thd">${backBtn}<h1>Récitation libre</h1></div>
-  <div class="tcard tfcard"><p class="tgoal">Récite où tu veux, sans voir le texte.</p>
-  ${(m==='idle'&&TS.msg)?`<p class="tmsg">${esc(TS.msg)}</p>`:''}</div>
+  <div class="tffill">${(m==='idle'&&TS.msg)?`<p class="tmsg">${esc(TS.msg)}</p>${TS.fheard?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.fheard)}</p>`:''}`:''}</div>
   <div class="tfbar"><button class="tfmic${m==='rec'?' on':''}" data-act="trec"${m==='loading'||m==='busy'?' disabled':''} aria-label="Réciter">${big}</button>${pill}</div></div>`;
 }
 let tFTimer=null;
