@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 16h02'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 16h06'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2946,8 +2946,8 @@ function testHTML(){
   const chip=(k,l)=>`<button class="tchip" data-act="tkind" data-k="${k}" aria-pressed="${TS.kind===k}">${l}</button>`;
   if(TS.step==='setup'){
     const p0=SUR[TS.sur-1].p,p1=lastPage(TS.sur);
-    return `<div class="tst"><div class="thd tstart"><span class="tbadge">${T_BRAIN}</span><h1>Test</h1></div><p class="lead">${TS.kind==='free'?'Récite où tu veux dans le Coran : l’appli retrouve où tu es.':'Je te donne un verset, tu récites la suite.'}</p>
-    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Une sourate')}${chip('juz','Un juzz')}${chip('pages','Des pages')}${chip('free','Récitation libre')}</div>
+    return `<div class="tst"><div class="thd tstart"><span class="tbadge">${T_BRAIN}</span><h1>Test</h1></div>
+    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Sourate')}${chip('juz','Juzz')}${chip('pages','Pages')}${chip('free','Récitation libre')}</div>
     ${TS.kind==='free'?'':TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
     ${TS.kind==='pages'?`<p class="tl">De la page… à la page…</p><div class="trow"><input id="tpf" class="tsel" inputmode="numeric" placeholder="${p0}" value="${esc(TS.pf)}"><input id="tpt" class="tsel" inputmode="numeric" placeholder="${p1}" value="${esc(TS.pt)}"></div>`:''}
     <button class="btn primary tfull" data-act="tstart">Commencer${T_GO}</button>
@@ -4443,7 +4443,7 @@ const G=[
 ['Aucune sourate','لا توجد سورة'],
 /* — Test — */
 ['Je te donne un verset, tu récites la suite.','أعطيك آية وتتلو أنت ما بعدها.'],['Que veux-tu réviser ?','ماذا تريد أن تراجع؟'],
-['Une sourate','سورة'],['Un juzz','جزء'],['Récitation libre','تلاوة حرّة'],['Récite où tu veux dans le Coran : l’appli retrouve où tu es.','اتلُ من أي موضع في القرآن، وسيتعرّف التطبيق على موضعك.'],['Récite où tu veux, sans voir le texte.','اتلُ من أي موضع دون أن ترى النص.'],['Recommencer','أعد من جديد'],['Des pages','صفحات'],['De la page… à la page…','من الصفحة… إلى الصفحة…'],
+['Sourate','سورة'],['Juzz','جزء'],['Pages','صفحات'],['Récitation libre','تلاوة حرّة'],['Récite où tu veux dans le Coran : l’appli retrouve où tu es.','اتلُ من أي موضع في القرآن، وسيتعرّف التطبيق على موضعك.'],['Récite où tu veux, sans voir le texte.','اتلُ من أي موضع دون أن ترى النص.'],['Recommencer','أعد من جديد'],['Des pages','صفحات'],['De la page… à la page…','من الصفحة… إلى الصفحة…'],
 ['Commencer','ابدأ'],['■ Arrêter','■ إيقاف'],['Préparation…','جارٍ التحضير…'],['Analyse…','جارٍ التحليل…'],['Réciter','تلاوة'],
 ['Autre verset','آية أخرى'],['La suite','التتمّة'],['Bon ✓','صحيح ✓'],['À revoir ↻','للمراجعة ↻'],
 ['Voir la page {} dans le mushaf','عرض الصفحة {} في المصحف'],['Mots en plus compris par le micro : {}','كلمات زائدة التقطها الميكروفون: {}'],
