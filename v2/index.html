@@ -772,6 +772,7 @@ body.qwhite .credit{color:#767676}
 .teq{display:inline-flex;align-items:center;gap:3px;height:18px}.teq b{width:3px;height:100%;border-radius:2px;background:currentColor;animation:teq 1s ease-in-out infinite}.teq b:nth-child(2){animation-delay:.15s}.teq b:nth-child(3){animation-delay:.3s}.teq b:nth-child(4){animation-delay:.45s}.teq b:nth-child(5){animation-delay:.6s}@keyframes teq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.teq b{animation:none}}
 .tst .tlinks .link.tlg{color:#6E6E73;text-decoration:none}
 .tnb{white-space:nowrap}
+.tfstage{position:relative;height:calc(100vh - 230px);min-height:420px;margin-top:6px;border-radius:22px;background:var(--surface);border:1px solid var(--line);overflow:hidden}.tfpg{padding:14px 12px;font-size:23px;line-height:2.3;text-align:center;filter:blur(7px);opacity:.8;color:var(--ink);pointer-events:none;user-select:none}.tfcenter{position:absolute;left:0;right:0;top:50%;transform:translateY(-52%);display:flex;flex-direction:column;align-items:center;gap:18px}.tfmic.xl{width:132px;height:132px;font-size:52px}.tfmic.xl .tfsq{width:34px;height:34px}.tfposp{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:15px;font-weight:600}.tfposp.wait{background:rgba(255,255,255,.75);color:var(--muted)}.tfposp.ok{background:rgba(255,255,255,.92);border:1px solid var(--line);color:var(--accent)}.tfposp i{width:8px;height:8px;border-radius:50%;background:#35C777;display:block}
 .tffill{min-height:58vh;padding:12px 4px}.tfheard{font-size:20px;line-height:1.9;color:var(--ink)}.tfbar{position:sticky;bottom:92px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 6px 14px 30px;margin-top:8px;background:var(--bg)}
 .tfmic{width:84px;height:84px;border-radius:50%;border:0;background:#35C777;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 9px rgba(53,199,119,.28);-webkit-tap-highlight-color:transparent}
 .tfmic.on{animation:tfhalo 1.4s ease-out infinite}
@@ -1955,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 11h41'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 15h51'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const o=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)); document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2808,16 +2809,18 @@ function tFreeCapStart(stream,ac){
   src.connect(proc); proc.connect(ac.destination); return st;
 }
 function tFreeCapStop(){ const st=tFR; if(!st) return; st.gone=true; clearInterval(st.t); clearTimeout(st.cap); try{ st.proc.disconnect(); st.src.disconnect(); }catch(e){} try{ st.ac.close(); }catch(e){} try{ st.wl&&st.wl.release(); }catch(e){} }
-function tFreeDraw(){ const box=document.getElementById('tlive'), st=tFR; if(!box||!st) return; const from=Math.max(0,st.ptr-36);
-  box.innerHTML=(from>0?'… ':'')+st.E.slice(from,st.ptr).map(e=>`<span class="tw ok">${esc(e.w)}</span>`).join(' ')+'<span class="tcur"></span>'; }
-function tFreeLiveGiveUp(){ const st=tFR; if(st) clearInterval(st.t); const b=document.getElementById('tlive'); if(b) b.remove(); }
+function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el||!st) return;
+  if(st.dead){ el.className='tfposp wait'; el.textContent='Enregistrement en cours…'; return; }
+  if(!st.ayah){ el.className='tfposp wait'; el.textContent='Je cherche où tu en es…'; return; }
+  const q=surOfAyah(st.ayah); el.className='tfposp ok'; el.innerHTML='<i></i>'+esc(SUR[q-1].fr)+' · verset '+(st.ayah-sFirst[q-1]+1); }
+function tFreeLiveGiveUp(){ const st=tFR; if(st){ clearInterval(st.t); st.dead=true; } tFreeDraw(); }
 function tFreeLiveTick(){
   const st=tFR; if(!st||st.busy||TS.mic!=='rec') return; const N=st.n; if(N-st.lastN<16000*3) return; st.busy=true; const t0=Date.now();
   (async()=>{ try{
     const from=Math.max(0,N-16000*10); const pcm=Float32Array.from(st.buf.subarray(from,N),v=>v/32768);
     const text=await tRecognize(pcm); st.lastN=N; st.fail=0;
     const R=text.split(/\s+/).map(tNorm).filter(Boolean);
-    if(R.length>=3){ const loc=tLocate(st.E,st.ptr,R); if(loc>st.ptr) st.ptr=loc; }
+    if(R.length>=4){ const d=tFind(st.E,R); if(d>=0){ const k=Math.min(st.E.length-1,d+R.length); st.ayah=st.E[k].a; } }
     tFreeDraw();
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
   }catch(e){ if(++st.fail>=2) tFreeLiveGiveUp(); } st.busy=false; })();
@@ -2833,9 +2836,9 @@ async function tFreeToggle(){
   try{ await tLoadModel(); }
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message; render(); return; }
   tRecFree(); tChunks=[]; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(5000); }catch(e){ tMR=null; }
-  tFR=tFreeCapStart(tStream,ac);
+  tFR=tFreeCapStart(tStream,ac); tFR.E=tExpected();
   try{ if(navigator.wakeLock) tFR.wl=await navigator.wakeLock.request('screen'); }catch(e){}
-  TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart();
+  TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart(); tFreeDraw(); tFR.t=setInterval(tFreeLiveTick,2000);
   tFR.cap=setTimeout(tFreeStop,25*60*1000-5000);
 }
 function tFreeStop(){ clearInterval(tFTimer);
@@ -2868,9 +2871,12 @@ function tMicBar(){
   return `<div class="tfbar"><button class="tfmic${m==='rec'?' on':''}" data-act="trec"${m==='loading'||m==='busy'?' disabled':''} aria-label="Réciter">${big}</button>${pill}</div>`;
 }
 function tFreeAskHTML(backBtn){
-  const m=TS.mic;
+  const m=TS.mic, big=m==='rec'?'<span class="tfsq"></span>':(m==='loading'||m==='busy')?'<span class="tfspin"></span>':T_MIC;
+  const under=m==='rec'?'<span id="tftime" class="tfpill"><span class="tfdot"></span><b>00:00</b></span><span id="tfpos" class="tfposp wait">Je cherche où tu en es…</span>':m==='loading'?'<span class="tfpill">Préparation…</span>':m==='busy'?`<span class="tfpill">${esc(TS.msg||'Analyse…')}</span>`:'<span class="tfpill">Touche pour réciter</span>';
   return `<div class="tst"><div class="thd">${backBtn}<h1>Récitation libre</h1></div>
-  <div class="tffill">${(m==='idle'&&TS.msg)?`<p class="tmsg">${esc(TS.msg)}</p>${TS.fheard?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.fheard)}</p>`:''}`:''}</div>${tMicBar()}</div>`;
+  ${(m==='idle'&&TS.msg)?`<p class="tmsg">${esc(TS.msg)}</p>${TS.fheard?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.fheard)}</p>`:''}`:''}
+  <div class="tfstage"><div class="tfpg" lang="ar" dir="rtl" aria-hidden="true">${esc(T_AYAH.slice(1,16).join(' '))}</div>
+  <div class="tfcenter"><button class="tfmic xl${m==='rec'?' on':''}" data-act="trec"${m==='loading'||m==='busy'?' disabled':''} aria-label="Réciter">${big}</button>${under}</div></div></div>`;
 }
 let tFTimer=null;
 function tFreeTimerStart(){ const t0=Date.now(); clearInterval(tFTimer); tFTimer=setInterval(()=>{ const e=document.querySelector('#tftime b'); if(!e) return; const sec=Math.floor((Date.now()-t0)/1000); e.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); },500); }
