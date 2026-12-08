@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 17h15'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 17h40'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2818,8 +2818,11 @@ async function tToggleRec(){
   try{ tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}); }
   catch(e){ TS.msg='Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.'; render(); return; }
   TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (73 Mo, une seule fois)…'; render();
+  const qlWas=!!qlSess;
   try{ await qlLoad(); }
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message+'. Vérifie ta connexion.'; render(); return; }
+  /* le modèle vient d'être chargé : on ne démarre pas l'enregistrement tout de suite (elle aurait pu commencer à réciter pendant l'attente) */
+  if(!qlWas){ tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; TS.msg='Le modèle est prêt. Touche « Réciter » pour commencer.'; render(); return; }
   tRecFree(); tChunks=[]; tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); };
   tMR.onstop=async()=>{
     clearTimeout(tTimer); clearInterval(tFTimer); tLiveStop(); try{ await tLiveP; }catch(e){} tStream.getTracks().forEach(t=>t.stop()); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
@@ -3114,7 +3117,7 @@ Object.assign(handlers,{
   tdiag(){ TS.dshow=!TS.dshow; render(); },
   lang(el){ const l=el.dataset.l==='ar'?'ar':'fr'; if(l===LANG) return; try{ localStorage.setItem('suivi-coran-lang',l); if(setOpen) sessionStorage.setItem('suivi-open-set','1'); }catch(e){} location.reload(); },
   tkind(el){ TS.kind=el.dataset.k; TS.pf=''; TS.pt=''; render(); },
-  tstart(){ if(TS.kind==='free') TS.kind='sur'; if(false){ TS.free=true; const [a,b]=tFreeRange(); TS.id=a-1; TS.end=b; TS.pend=b; TS.words=null; TS.heard=''; TS.errs=[]; TS.msg=''; TS.mic='idle'; TS.step='ask'; tRecFree(); render(); window.scrollTo(0,0); return; } TS.free=false; TS.hist=[]; TS.id=0; if(!tPick()) TS.msg='Aucun verset ne convient dans ce choix. Élargis-le.'; else TS.msg=''; render(); window.scrollTo(0,0); },
+  tstart(){ if(!qlSess&&!qlLoading) qlLoad().catch(()=>{ qlLoading=null; }); if(TS.kind==='free') TS.kind='sur'; if(false){ TS.free=true; const [a,b]=tFreeRange(); TS.id=a-1; TS.end=b; TS.pend=b; TS.words=null; TS.heard=''; TS.errs=[]; TS.msg=''; TS.mic='idle'; TS.step='ask'; tRecFree(); render(); window.scrollTo(0,0); return; } TS.free=false; TS.hist=[]; TS.id=0; if(!tPick()) TS.msg='Aucun verset ne convient dans ce choix. Élargis-le.'; else TS.msg=''; render(); window.scrollTo(0,0); },
   tsurah(){ TS.showS=true; render(); },
   taud(){ if(tAud&&tAudFor===TS.id&&tAudSt!=='err'&&!tAud.paused){ tAud.pause(); return; } tAudPlay(); },
   trec(){ tAudStop(); tAudUI(); if(TS.free) tFreeToggle(); else tToggleRec(); },
@@ -4591,6 +4594,7 @@ const G=[
 ['{} · verset {}','{} · الآية {}'],['Mettre en pause','إيقاف مؤقت'],['Écouter le verset','استماع إلى الآية'],
 ['Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.','الميكروفون محظور. افتح التطبيق في سفاري (وليس في نافذة مدمجة) واسمح بالميكروفون.'],
 ['Préparation du modèle de reconnaissance (19 Mo, une seule fois)…','جارٍ تحضير نموذج التعرّف (19 ميغابايت، مرة واحدة فقط)…'],
+['Le modèle est prêt. Touche « Réciter » pour commencer.','النموذج جاهز. اضغط على زر التلاوة لتبدأ.'],
 ['Préparation du modèle de reconnaissance (73 Mo, une seule fois)…','جارٍ تحضير نموذج التعرّف (73 ميغابايت، مرة واحدة فقط)…'],
 ['Le modèle n’a pas pu être chargé : {}. Vérifie ta connexion.','تعذّر تحميل النموذج: {}. تحقّق من اتصالك.'],
 ['Analyse de ta récitation…','جارٍ تحليل تلاوتك…'],['Analyse impossible : {}','تعذّر التحليل: {}'],
