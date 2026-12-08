@@ -3,3 +3,4 @@
 - `1.16.3/index.html` : copie exacte de la racine en 1.16.3 (commit `e3d660e`), sauvegardée avant la 1.16.4.
 - `1.16.4/index.html` : copie exacte de la racine en 1.16.4 (commit `dfb6001`), sauvegardée avant la 1.16.5.
 - Retour en arrière : recopier le fichier voulu à la racine sous le nom `index.html`, puis mettre un numéro de version PLUS ÉLEVÉ que celui en ligne (APP_VERSION dans index.html ET `version.json`), par exemple 1.16.6. Même numéro = pas de mise à jour automatique chez les utilisateurs.
+- `1.16.5/index.html` : copie exacte de la racine en 1.16.5 (commit `245f5ac`), sauvegardée avant la 1.16.6 (nouvelle reconnaissance par phonèmes dans l'onglet Test ; dossier `ql/` ajouté à la racine avec le modèle).
