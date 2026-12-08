@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 14h40'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 14h58'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2986,7 +2986,7 @@ function testHTML(){
   if(TS.step==='setup'){
     const p0=SUR[TS.sur-1].p,p1=lastPage(TS.sur);
     return `<div class="tst"><div class="thd tstart"><span class="tbadge">${T_BRAIN}</span><h1>Test</h1></div>
-    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Sourate')}${chip('juz','Juzz')}${chip('pages','Page(s)')}${chip('free','Récitation libre')}</div>
+    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Sourate')}${chip('juz','Juzz')}${chip('pages','Page(s)')}</div>
     ${TS.kind==='free'?'':TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
     ${TS.kind==='pages'?`<p class="tl">De la page… à la page…</p><div class="trow"><input id="tpf" class="tsel" inputmode="numeric" placeholder="${p0}" value="${esc(TS.pf)}"><input id="tpt" class="tsel" inputmode="numeric" placeholder="${p1}" value="${esc(TS.pt)}"></div>`:''}
     <button class="btn primary tfull" data-act="tstart">Commencer${T_GO}</button>
@@ -3015,7 +3015,7 @@ function testHTML(){
 Object.assign(handlers,{
   lang(el){ const l=el.dataset.l==='ar'?'ar':'fr'; if(l===LANG) return; try{ localStorage.setItem('suivi-coran-lang',l); if(setOpen) sessionStorage.setItem('suivi-open-set','1'); }catch(e){} location.reload(); },
   tkind(el){ TS.kind=el.dataset.k; TS.pf=''; TS.pt=''; render(); },
-  tstart(){ if(TS.kind==='free'){ TS.free=true; const [a,b]=tFreeRange(); TS.id=a-1; TS.end=b; TS.pend=b; TS.words=null; TS.heard=''; TS.errs=[]; TS.msg=''; TS.mic='idle'; TS.step='ask'; tRecFree(); render(); window.scrollTo(0,0); return; } TS.free=false; TS.hist=[]; TS.id=0; if(!tPick()) TS.msg='Aucun verset ne convient dans ce choix. Élargis-le.'; else TS.msg=''; render(); window.scrollTo(0,0); },
+  tstart(){ if(TS.kind==='free') TS.kind='sur'; if(false){ TS.free=true; const [a,b]=tFreeRange(); TS.id=a-1; TS.end=b; TS.pend=b; TS.words=null; TS.heard=''; TS.errs=[]; TS.msg=''; TS.mic='idle'; TS.step='ask'; tRecFree(); render(); window.scrollTo(0,0); return; } TS.free=false; TS.hist=[]; TS.id=0; if(!tPick()) TS.msg='Aucun verset ne convient dans ce choix. Élargis-le.'; else TS.msg=''; render(); window.scrollTo(0,0); },
   tsurah(){ TS.showS=true; render(); },
   taud(){ if(tAud&&tAudFor===TS.id&&tAudSt!=='err'&&!tAud.paused){ tAud.pause(); return; } tAudPlay(); },
   trec(){ tAudStop(); tAudUI(); if(TS.free) tFreeToggle(); else tToggleRec(); },
