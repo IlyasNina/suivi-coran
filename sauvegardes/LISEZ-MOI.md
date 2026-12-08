@@ -5,3 +5,4 @@
 - Retour en arrière : recopier le fichier voulu à la racine sous le nom `index.html`, puis mettre un numéro de version PLUS ÉLEVÉ que celui en ligne (APP_VERSION dans index.html ET `version.json`), par exemple 1.16.6. Même numéro = pas de mise à jour automatique chez les utilisateurs.
 - `1.16.5/index.html` : copie exacte de la racine en 1.16.5 (commit `245f5ac`), sauvegardée avant la 1.16.6 (nouvelle reconnaissance par phonèmes dans l'onglet Test ; dossier `ql/` ajouté à la racine avec le modèle).
 - `1.16.6/index.html` : copie exacte de la racine en 1.16.6 (commit `693188b`), sauvegardée avant la 1.16.7 (onglet Test : choix par hizb, solution en pages du mushaf noir et blanc).
+- `1.16.7/index.html` : copie exacte de la racine en 1.16.7 (commit `4fb99c0`), sauvegardée avant la 1.16.8 (retrait du lien « Voir ce que l’appli a entendu »).
