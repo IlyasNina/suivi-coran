@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 10h20'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 09h58'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2529,6 +2529,8 @@ function tNorm(w){
   return w.replace(/آ/g,'ءا').replace(/[أإٱ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/ى/g,'ي')
     .replace(/[ـً-ٰٟۖ-ۭ࣓-ࣿ‌‍]/g,'').replace(/[^ء-ي]/g,'');
 }
+/* la reconnaissance confond des lettres proches (ر/ل, ق/ك, ت/ط…) et oublie les lettres longues : pour comparer, on les rapproche */
+function tFold(w){ const f=w.replace(/[اويءى]/g,'').replace(/[رل]/g,'ل').replace(/[قك]/g,'ك').replace(/[تط]/g,'ت').replace(/[دذضظز]/g,'د').replace(/[سصثش]/g,'س').replace(/[حخهعغ]/g,'ح'); return f||w; }
 function tExpected(upTo){
   const out=[]; for(let i=TS.id+1;i<=(upTo||TS.end);i++){ const s=surOfAyah(i), n=i-sFirst[s-1]+1;
     if(TS.free&&n===1&&s!==1&&s!==9) QDATA[0][0].split(/\s+/).forEach(w=>{ const nw=tNorm(w); if(nw) out.push({w,n:nw,v:0,b:1,a:i}); });
@@ -2742,8 +2744,8 @@ const T_FMAX=25*60*16000;
 let tFR=null;
 /* alignement sur toute la récitation, avec une bande autour de la diagonale ; la fin du texte attendu est libre (on s'arrête quand on veut) */
 function tAlignSemi(E,R){
-  const m=E.length,n=R.length,A=150,B=800,W=A+B+1, en=E.map(e=>e.n), INF=1e9;
-  const cost=(a,b)=>{ if(a===b) return 0; const d=a.length-b.length; if(d>3||d<-3) return 1; const l=tLev(a,b)/Math.max(a.length,b.length,1); return l<=0.34?l*0.5:1; };
+  const m=E.length,n=R.length,A=150,B=800,W=A+B+1, en=E.map(e=>e.f||(e.f=tFold(e.n))), Rr=R, INF=1e9; R=R.map(tFold);
+  const cost=(a,b)=>{ if(a===b) return a.length>=3?-0.7:-0.2; const d=a.length-b.length; if(d>3||d<-3) return 0.9; const l=tLev(a,b)/Math.max(a.length,b.length,1); return l<=0.34?(a.length>=3?-0.4:0.2):(l<=0.5?0.6:0.9); };
   let prev=new Float32Array(W).fill(INF), cur=new Float32Array(W); const BT=new Uint8Array((n+1)*W);
   for(let k=0;k<W;k++){ const i=k-A; prev[k]=(i>=0&&i<=m)?(i<=60?0:i):INF; BT[k]=1; }
   for(let j=1;j<=n;j++){ cur.fill(INF);
@@ -2756,8 +2758,8 @@ function tAlignSemi(E,R){
   let bi=0,bv=INF; for(let k=0;k<W;k++){ const i=n-A+k; if(i<0||i>m) continue; if(prev[k]<bv){ bv=prev[k]; bi=i; } }
   const st=new Array(m).fill('todo'), hr=new Array(m).fill(''), ex=[]; let i=bi,j=n;
   while(i>0||j>0){ if(j===0) break; const k=i-(j-A); let mv=(j===0)?1:(k>=0&&k<W?BT[j*W+k]:(i>0?1:2)); if(i===0) mv=2; if(j===0) mv=1;
-    if(mv===0){ const c=tLev(en[i-1],R[j-1])/Math.max(en[i-1].length,R[j-1].length,1); st[i-1]=c<=0.34?'ok':'bad'; hr[i-1]=R[j-1]; i--; j--; }
-    else if(mv===1){ st[i-1]='miss'; i--; } else { ex.unshift(R[j-1]); j--; } }
+    if(mv===0){ const c=tLev(en[i-1],R[j-1])/Math.max(en[i-1].length,R[j-1].length,1); st[i-1]=c<=0.34?'ok':'bad'; hr[i-1]=Rr[j-1]; i--; j--; }
+    else if(mv===1){ st[i-1]='miss'; i--; } else { ex.unshift(Rr[j-1]); j--; } }
   return {st,hr,ex,end:bi};
 }
 /* repère, dans le texte attendu, jusqu'où va la récitation entendue (affichage en direct) */
@@ -2773,9 +2775,9 @@ function tLocate(E,from,R){
 let tIdx=null;
 function tFindIdx(E){
   if(tIdx&&tIdx.n===E.length) return tIdx;
-  const pos=new Map(); E.forEach((e,i)=>{ const a=pos.get(e.n); if(a) a.push(i); else pos.set(e.n,[i]); });
+  const pos=new Map(); const fpos=new Map(); E.forEach((e,i)=>{ const a=pos.get(e.n); if(a) a.push(i); else pos.set(e.n,[i]); const k=e.f||(e.f=tFold(e.n)); if(k.length>=4){ const c=fpos.get(k); if(c){ if(c.length<=12) c.push(i); } else fpos.set(k,[i]); } });
   const del=new Map(); pos.forEach((_,w)=>{ if(w.length<4) return; for(let k=0;k<w.length;k++){ const v=w.slice(0,k)+w.slice(k+1); const a=del.get(v); if(a) a.push(w); else del.set(v,[w]); } });
-  tIdx={n:E.length,pos,del,cache:new Map()}; return tIdx;
+  tIdx={n:E.length,pos,del,fpos,cache:new Map()}; return tIdx;
 }
 function tCands(ix,r){
   let c=ix.cache.get(r); if(c) return c; const set=new Set();
@@ -2785,8 +2787,9 @@ function tCands(ix,r){
   c=[...set].filter(w=>w===r||tLev(w,r)/Math.max(w.length,r.length)<=0.34); ix.cache.set(r,c); return c;
 }
 function tFind(E,R){
-  const ix=tFindIdx(E), L=Math.min(R.length,120), votes=new Map();
-  for(let j=0;j<L;j++){ for(const w of tCands(ix,R[j])){ const a=ix.pos.get(w); if(a.length>50) continue; const wt=(w===R[j]?1:0.6)/Math.sqrt(a.length);
+  const ix=tFindIdx(E), L=Math.min(R.length,120), votes=new Map(), Rf=R.map(tFold);
+  for(let j=0;j<L;j++){ const fa=Rf[j].length>=4?ix.fpos.get(Rf[j]):null; if(fa&&fa.length<=12){ const wf=0.5/Math.sqrt(fa.length); for(const p of fa){ const b=Math.floor((p-j)/10); votes.set(b,(votes.get(b)||0)+wf); votes.set(b-1,(votes.get(b-1)||0)+wf*0.4); votes.set(b+1,(votes.get(b+1)||0)+wf*0.4); } }
+    for(const w of tCands(ix,R[j])){ const a=ix.pos.get(w); if(a.length>50) continue; const wt=(w===R[j]?1:0.6)/Math.sqrt(a.length);
     for(const p of a){ const b=Math.floor((p-j)/10); votes.set(b,(votes.get(b)||0)+wt); votes.set(b-1,(votes.get(b-1)||0)+wt*0.4); votes.set(b+1,(votes.get(b+1)||0)+wt*0.4); } } }
   const top=[...votes.entries()].filter(x=>x[1]>=1.0).sort((x,y)=>y[1]-x[1]).slice(0,8);
   let best=-1,bq=0; const RR=R.slice(0,L);
@@ -2811,7 +2814,7 @@ function tFreeCapStart(stream,ac){
 }
 function tFreeCapStop(){ const st=tFR; if(!st) return; st.gone=true; clearInterval(st.t); clearTimeout(st.cap); try{ st.proc.disconnect(); st.src.disconnect(); }catch(e){} try{ st.ac.close(); }catch(e){} try{ st.wl&&st.wl.release(); }catch(e){} }
 /* le modèle perd parfois les derniers mots quand l'enregistrement s'arrête net : on ajoute 1 s de léger bruit de fond à la fin */
-function tPadTail(f){ const W=1600; let mn=1e9; for(let i=0;i+W<=f.length;i+=W){ let e=0; for(let k=0;k<W;k++) e+=f[i+k]*f[i+k]; if(e<mn) mn=e; } const a=Math.min(0.01,Math.sqrt(mn/W||0)*1.2)||0.0005, P=16000, o=new Float32Array(f.length+P); o.set(f); for(let i=0;i<P;i++) o[f.length+i]=(Math.random()*2-1)*a; return o; }
+function tPadTail(f){ const W=1600; let mn=1e9; for(let i=0;i+W<=f.length;i+=W){ let e=0; for(let k=0;k<W;k++) e+=f[i+k]*f[i+k]; if(e<mn) mn=e; } const a=Math.min(0.01,Math.sqrt(mn/W||0)*1.2)||0.0005, P=16000, S=9600, o=new Float32Array(S+f.length+P); o.set(f,S); for(let i=0;i<S;i++) o[i]=(Math.random()*2-1)*a; for(let i=0;i<P;i++) o[S+f.length+i]=(Math.random()*2-1)*a; return o; }
 /* la basmala au début de la récitation ne sert pas à retrouver le passage (elle est la même partout) : on la met de côté pour chercher */
 function tStripBas(R){ const B=['بسم','الله','الرحمن','الرحيم']; let ok=0; for(let i=0;i<4&&i<R.length;i++){ if(tLev(B[i],R[i])/Math.max(B[i].length,R[i].length,1)<=0.4) ok++; } return (ok>=3&&R.length>4)?R.slice(4):R; }
 function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el||!st) return;
@@ -2857,8 +2860,8 @@ async function tFreeFinish(){
     if(tChunks.length){ try{ tRecUrl=URL.createObjectURL(new Blob(tChunks,{type:(tMR&&tMR.mimeType)||'audio/mp4'})); }catch(e){ tRecUrl=''; } }
     const parts=tSplit16(st.buf,st.n); let text='';
     for(let k=0;k<parts.length;k++){ TS.msg='Analyse de ta récitation… '+(k+1)+' / '+parts.length; render();
-      let f=Float32Array.from(parts[k],v=>v/32768); if(k===parts.length-1) f=tPadTail(f); const t=await tRecognize(f); if(t) text+=(text?' ':'')+t; await new Promise(r=>setTimeout(r,0)); }
-    TS.fheard=''; TS.fraw=text; TS.fshow=false; const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), Rq=tStripBas(R), d=Rq.length>=4?tFind(E,Rq):-1;
+      let f=Float32Array.from(parts[k],v=>v/32768); f=tPadTail(f); const t=await tRecognize(f); if(t) text+=(text?' ':'')+t; await new Promise(r=>setTimeout(r,0)); }
+    TS.fheard=''; TS.fraw=text; TS.fshow=false; TS.frms=(()=>{ const o=[]; for(let a=0;a+16000<=st.n&&o.length<40;a+=16000){ let e=0; for(let k=0;k<16000;k++){ const v=st.buf[a+k]/32768; e+=v*v; } o.push(Math.round(Math.sqrt(e/16000)*1000)); } return o; })(); const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), Rq=tStripBas(R), d=Rq.length>=4?tFind(E,Rq):-1;
     if(d<0){ TS.fheard=R.slice(0,16).join(' '); TS.msg='Je n’ai pas reconnu quel passage tu récites. Voici ce que j’ai entendu :'; TS.step='ask'; tFR=null; TS.mic='idle'; render(); return; }
     const s0=Math.max(0,d-20), Es=E.slice(s0), A=tAlignSemi(Es,R);
     let ok=0,er=0,f=-1,l=-1; A.st.forEach((x,i)=>{ let y=x; if(y==='miss'&&Es[i].b) y='todo'; if(y==='ok') ok++; else if(y==='bad'||y==='miss') er++; if(y!=='todo'){ if(f<0) f=i; l=i; } });
@@ -2892,7 +2895,7 @@ function tFreeResultHTML(backBtn){
   return `<div class="tst"><div class="thd">${backBtn}<h1>Récitation libre</h1></div>
   ${body}
   ${tRecUrl?`<div class="tcard trep"><p class="tl">Réécouter ma récitation</p><div class="tplayer"><button class="tpbtn" data-act="tplay" aria-label="Lecture"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="tpi" d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><div class="tpmid"><input type="range" class="tprange" min="0" max="1000" value="0" aria-label="Position"><div class="tptime"><span class="tpcur">0:00</span><span class="tpdur">–:––</span></div></div><audio class="tpa" preload="metadata" src="${tRecUrl}"></audio></div></div>`:''}
-  ${TS.fraw?`<div class="tlinks tc"><button class="link" data-act="tfraw">${TS.fshow?'Masquer':'Voir'} ce que l’appli a entendu</button></div>${TS.fshow?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.fraw)}</p>`:''}`:''}
+  ${TS.fraw?`<div class="tlinks tc"><button class="link" data-act="tfraw">${TS.fshow?'Masquer':'Voir'} ce que l’appli a entendu</button></div>${TS.fshow?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.fraw)}</p><p class="tnote">Niveau du son, seconde par seconde : ${(TS.frms||[]).join(' · ')}</p>`:''}`:''}
   <div class="trow trv"><button class="btn rb primary" data-act="tfagain">Recommencer</button></div></div>`;
 }
 function tCount(){ const w=TS.words||[]; const ok=w.filter(x=>x.st==='ok').length; return {ok,n:w.length}; }
