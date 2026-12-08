@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 14h58'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 15h05'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2523,7 +2523,7 @@ function tPick(){ tRecFree();
   if(trans.length){ do{ id=trans[Math.floor(Math.random()*trans.length)]; }while(trans.length>1&&id===TS.id);
     const pg=pageOfAyah(id); end=Math.min(tSurRange(surOfAyah(id))[1], pg+2<=604?QPAGE[pg+2]-1:6236, hi); }
   else { do{ id=cand[Math.floor(Math.random()*cand.length)]; }while(cand.length>1&&id===TS.id); end=tEnd(id); }
-  TS.id=id; TS.pend=end; TS.end=(modeOf(surOfAyah(id))==='pages')?tSurRange(surOfAyah(id))[1]:end; TS.showS=false; TS.words=null; TS.extras=[]; TS.heard=''; TS.msg=''; TS.nq++; TS.step='ask'; return true;
+  TS.id=id; TS.pend=end; TS.end=(modeOf(surOfAyah(id))==='pages')?tSurRange(surOfAyah(id))[1]:end; TS.showS=false; TS.words=null; TS.extras=[]; TS.heard=''; TS.dshow=false; TS.msg=''; TS.nq++; TS.step='ask'; return true;
 }
 function tNorm(w){
   return w.replace(/آ/g,'ءا').replace(/[أإٱ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/ى/g,'ي')
@@ -3009,10 +3009,12 @@ function testHTML(){
   <div class="tcard"><p class="tl">${esc(SUR[s-1].fr)} · verset ${TS.id-sFirst[s-1]+1}</p><div class="tv" lang="ar" dir="rtl">${esc(T_AYAH[TS.id-1])}</div></div>
   <div class="tcard">${manual?'<p class="tl">La suite</p>':''}<div class="tv tres" lang="ar" dir="rtl">${ws}</div></div>
   ${tRecUrl&&!manual?`<div class="tcard trep"><p class="tl">Réécouter ma récitation</p><div class="tplayer"><button class="tpbtn" data-act="tplay" aria-label="Lecture"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="tpi" d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><div class="tpmid"><input type="range" class="tprange" min="0" max="1000" value="0" aria-label="Position"><div class="tptime"><span class="tpcur">0:00</span><span class="tpdur">–:––</span></div></div><audio class="tpa" preload="metadata" src="${tRecUrl}"></audio></div></div>`:''}
+  ${(!manual&&TS.heard)?`<div class="tlinks tc"><button class="link" data-act="tdiag">${TS.dshow?'Masquer':'Voir'} ce que l’appli a entendu</button></div>${TS.dshow?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.heard)}</p><p class="tnote" lang="ar" dir="rtl">${TS.words.filter(x=>x.st==='bad'||x.st==='unk').map(x=>esc(x.w)+' ← '+(x.h?esc(x.h):'rien')).join(' ، ')}</p>`:''}`:''}
   <div class="trow trv"><button class="btn rb primary" data-act="tgood">Validé</button><button class="btn rb" data-act="tbad">À revoir</button></div>
   <div class="tlinks tc"><button class="link tlg" data-act="qread" data-p="${p}">Voir la page ${p} dans le mushaf<span aria-hidden="true"> ↗</span></button></div></div>`;
 }
 Object.assign(handlers,{
+  tdiag(){ TS.dshow=!TS.dshow; render(); },
   lang(el){ const l=el.dataset.l==='ar'?'ar':'fr'; if(l===LANG) return; try{ localStorage.setItem('suivi-coran-lang',l); if(setOpen) sessionStorage.setItem('suivi-open-set','1'); }catch(e){} location.reload(); },
   tkind(el){ TS.kind=el.dataset.k; TS.pf=''; TS.pt=''; render(); },
   tstart(){ if(TS.kind==='free') TS.kind='sur'; if(false){ TS.free=true; const [a,b]=tFreeRange(); TS.id=a-1; TS.end=b; TS.pend=b; TS.words=null; TS.heard=''; TS.errs=[]; TS.msg=''; TS.mic='idle'; TS.step='ask'; tRecFree(); render(); window.scrollTo(0,0); return; } TS.free=false; TS.hist=[]; TS.id=0; if(!tPick()) TS.msg='Aucun verset ne convient dans ce choix. Élargis-le.'; else TS.msg=''; render(); window.scrollTo(0,0); },
