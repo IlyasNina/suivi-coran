@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 10h05'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 10h50'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2818,6 +2818,14 @@ function tFreeCapStop(){ const st=tFR; if(!st) return; st.gone=true; clearInterv
 function tPadTail(f){ const W=1600; let mn=1e9; for(let i=0;i+W<=f.length;i+=W){ let e=0; for(let k=0;k<W;k++) e+=f[i+k]*f[i+k]; if(e<mn) mn=e; } const a=Math.min(0.01,Math.sqrt(mn/W||0)*1.2)||0.0005, P=16000, S=9600, o=new Float32Array(S+f.length+P); o.set(f,S); for(let i=0;i<S;i++) o[i]=(Math.random()*2-1)*a; for(let i=0;i<P;i++) o[S+f.length+i]=(Math.random()*2-1)*a; return o; }
 /* la basmala au début de la récitation ne sert pas à retrouver le passage (elle est la même partout) : on la met de côté pour chercher */
 function tStripBas(R){ const B=['بسم','الله','الرحمن','الرحيم']; let ok=0; for(let i=0;i<4&&i<R.length;i++){ if(tLev(B[i],R[i])/Math.max(B[i].length,R[i].length,1)<=0.4) ok++; } return (ok>=3&&R.length>4)?R.slice(4):R; }
+/* suivi de la position : on avance de façon continue ; un saut vers un tout autre endroit n'est accepté que s'il se confirme plusieurs fois de suite */
+function tFreeTrack(st,k){
+  if(st.idx==null){ st.idx=k; st.ayah=st.E[k].a; st.jump=null; return; }
+  const dl=k-st.idx;
+  if(dl>=-40&&dl<=150){ st.idx=k; st.ayah=st.E[k].a; st.jump=null; return; }
+  if(st.jump&&Math.abs(k-st.jump.k)<=40){ st.jump.n++; st.jump.k=k; } else st.jump={k,n:1};
+  if(st.jump.n>=4){ st.idx=k; st.ayah=st.E[k].a; st.jump=null; }
+}
 function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el||!st) return;
   if(st.dead){ el.className='tfposp wait'; el.textContent='Enregistrement en cours…'; return; }
   if(!st.ayah){ el.className='tfposp wait'; el.textContent='Je cherche où tu en es…'; return; }
@@ -2829,7 +2837,7 @@ function tFreeLiveTick(){
     const from=Math.max(0,N-16000*6); const pcm=Float32Array.from(st.buf.subarray(from,N),v=>v/32768);
     const text=await tRecognize(pcm); st.lastN=N; st.fail=0;
     const R=text.split(/\s+/).map(tNorm).filter(Boolean);
-    const Rq=tStripBas(R); if(Rq.length>=4){ const d=tFind(st.E,Rq); if(d>=0){ const k=Math.min(st.E.length-1,d+Rq.length); st.ayah=st.E[k].a; } }
+    const Rq=tStripBas(R); if(Rq.length>=4){ const d=tFind(st.E,Rq); if(d>=0){ const k=Math.min(st.E.length-1,d+Rq.length); tFreeTrack(st,k); } }
     tFreeDraw();
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
   }catch(e){ if(++st.fail>=2) tFreeLiveGiveUp(); } st.busy=false; })();
