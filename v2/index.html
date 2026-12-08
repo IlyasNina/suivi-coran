@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 09h50'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 10h00'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2574,6 +2574,7 @@ async function tGet(name,asText){
   const r=await fetch(url); if(!r.ok) throw new Error('Téléchargement impossible ('+r.status+')'); if(!cache) return asText?r.text():r.arrayBuffer();
   await cache.put(url,r); const hit=await cache.match(url); return asText?hit.text():hit.arrayBuffer();
 }
+var tWarm=0; /* première analyse à blanc : la première est toujours plus lente */
 function tLoadModel(){
   if(tSess) return Promise.resolve();
   if(!tLoading) tLoading=(async()=>{
@@ -2819,9 +2820,9 @@ function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el|
   const q=surOfAyah(st.ayah); el.className='tfposp ok'; el.innerHTML='<i></i>'+esc(SUR[q-1].fr)+' · verset '+(st.ayah-sFirst[q-1]+1); }
 function tFreeLiveGiveUp(){ const st=tFR; if(st){ clearInterval(st.t); st.dead=true; } tFreeDraw(); }
 function tFreeLiveTick(){
-  const st=tFR; if(!st||st.busy||TS.mic!=='rec') return; const N=st.n; if(N-st.lastN<16000*2) return; st.busy=true; const t0=Date.now();
+  const st=tFR; if(!st||st.busy||TS.mic!=='rec') return; const N=st.n; if(N-st.lastN<16000*1.5) return; st.busy=true; const t0=Date.now();
   (async()=>{ try{
-    const from=Math.max(0,N-16000*10); const pcm=Float32Array.from(st.buf.subarray(from,N),v=>v/32768);
+    const from=Math.max(0,N-16000*6); const pcm=Float32Array.from(st.buf.subarray(from,N),v=>v/32768);
     const text=await tRecognize(pcm); st.lastN=N; st.fail=0;
     const R=text.split(/\s+/).map(tNorm).filter(Boolean);
     const Rq=tStripBas(R); if(Rq.length>=4){ const d=tFind(st.E,Rq); if(d>=0){ const k=Math.min(st.E.length-1,d+Rq.length); st.ayah=st.E[k].a; } }
@@ -2837,12 +2838,12 @@ async function tFreeToggle(){
   catch(e){ try{ ac&&ac.close(); }catch(_){} TS.msg='Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.'; render(); return; }
   if(!ac){ tStream.getTracks().forEach(t=>t.stop()); TS.msg='Ce navigateur ne permet pas l’enregistrement continu.'; render(); return; }
   TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (19 Mo, une seule fois)…'; render();
-  try{ await tLoadModel(); }
+  try{ await tLoadModel(); if(!tWarm){ tWarm=1; try{ await tRecognize(new Float32Array(16000*3)); }catch(_){} } }
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message; render(); return; }
   tRecFree(); tChunks=[]; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(5000); }catch(e){ tMR=null; }
   tFR=tFreeCapStart(tStream,ac); tFR.E=tExpected();
   try{ if(navigator.wakeLock) tFR.wl=await navigator.wakeLock.request('screen'); }catch(e){}
-  TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart(); tFreeDraw(); tFR.t=setInterval(tFreeLiveTick,2000);
+  TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart(); tFreeDraw(); tFR.t=setInterval(tFreeLiveTick,1500);
   tFR.cap=setTimeout(tFreeStop,25*60*1000-5000);
 }
 function tFreeStop(){ clearInterval(tFTimer);
