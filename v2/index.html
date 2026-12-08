@@ -1960,7 +1960,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 22h30'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 22h35'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -3136,7 +3136,7 @@ function testHTML(){
     <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Sourate')}${chip('juz','Juzz')}${chip('hizb','Hizb')}</div>
     ${TS.kind==='free'||TS.kind==='hizb'?'':TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
     ${TS.kind==='hizb'?`<p class="tl">Quel hizb ?</p><div class="tselw"><span class="tic">${T_BOOK}</span><select id="thz" class="tsel">${Array.from({length:60},(_,i)=>`<option value="${i+1}"${TS.hz===i+1?' selected':''}>Hizb ${i+1} · ${esc(SUR[surOfAyah(QRUB[i*4+1])-1].fr)}</option>`).join('')}</select>${T_CHEV}</div>
-    <div class="tseg tsegm">${[['h','Hizb entier'],['1','Demi hizb 1/2'],['2','Demi hizb 2/2']].map(x=>`<button class="tchip" data-act="thp" data-k="${x[0]}" aria-pressed="${TS.hp===x[0]}">${x[1]}</button>`).join('')}</div>
+    <div class="tseg tsegm">${[['h','Hizb entier'],['1','1ère moitié'],['2','2ème moitié']].map(x=>`<button class="tchip" data-act="thp" data-k="${x[0]}" aria-pressed="${TS.hp===x[0]}">${x[1]}</button>`).join('')}</div>
     <p class="tl">Comment ?</p><div class="tseg tsegm">${[['s','Début du hizb'],['r','Au hasard']].map(x=>`<button class="tchip" data-act="thm" data-k="${x[0]}" aria-pressed="${TS.hm===x[0]}">${x[1]}</button>`).join('')}</div>`:''}
     <button class="btn primary tfull" data-act="tstart">Commencer${T_GO}</button>
     ${TS.msg?`<p class="tmsg">${esc(TS.msg)}</p>`:''}</div></div>`;
