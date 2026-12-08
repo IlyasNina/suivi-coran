@@ -9,7 +9,7 @@
 .trow{display:flex;gap:10px}.trow .btn{flex:1}.trow .tsel{margin:4px 0}.tfull{width:100%;margin:12px 0 4px}.tgoal{text-align:center;font-weight:700;margin:10px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .tnote{display:block;font-weight:400;color:var(--muted);font-size:.85rem;line-height:1.35;margin-top:4px}
 .tv{font-family:'KFGQPCHafs','Scheherazade New',serif;font-size:1.45rem;line-height:2.25;text-align:justify;text-align-last:right}
-.tres{text-align:justify;text-align-last:right;font-size:1.45rem;line-height:2.25}.tres .tw{display:inline;padding:0;margin:0}.tw.ok{color:#5BAA1E}.tw.bad,.tw.miss{color:#C62828}.tw.unk{color:#7d7d73}.tw.todo{color:#d2d2c8}
+.tres{text-align:justify;text-align-last:right;font-size:1.45rem;line-height:2.25}.tres .tw{display:inline;padding:0;margin:0}.tmcard{padding:10px 6px}.tmpn{margin:10px 0 2px;text-align:center;font-size:.75rem;color:var(--muted)}.tmpg{min-height:0;padding:0}.tmpg .qs-ok{color:#5BAA1E}.tmpg .qs-bad,.tmpg .qs-miss{color:#C62828}.tmpg .qs-unk{color:#7d7d73}.tmpg .qs-todo,.tmpg .qo{color:#d2d2c8}.tmpg .qg{color:#111;font-palette:--tpink}.tmpg .qs-ok{font-palette:--tpok}.tmpg .qs-bad,.tmpg .qs-miss{font-palette:--tpbad}.tmpg .qs-unk{font-palette:--tpunk}.tmpg .qs-todo,.tmpg .qo{font-palette:--tptodo}.tw.ok{color:#5BAA1E}.tw.bad,.tw.miss{color:#C62828}.tw.unk{color:#7d7d73}.tw.todo{color:#d2d2c8}
 
 .tw small{display:block;font-family:system-ui,sans-serif;font-size:.7rem;line-height:1.2;color:var(--muted);text-align:center}
 .tn{font-family:system-ui,sans-serif;font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:50%;padding:0 5px;margin:0 3px}
@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 20h25'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 21h05'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -1998,7 +1998,7 @@ function render(){
   qbackEl.hidden=(main!=='muta');
   if(main==='muta'){ app.hidden=true; mutaHost.hidden=false; ensureMuta(); }
   else if(main==='quran'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=quranHTML(); afterQuran(); }
-  else if(main==='test'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=testHTML(); }
+  else if(main==='test'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=testHTML(); if(TS.step==='result'&&!TS.free) tMushaf(); }
   else { mutaHost.hidden=true; app.hidden=false; app.innerHTML=helpOpen?helpHTML():setOpen?gsetHTML():(screen==='home'?((main==='seance'&&state.teacher)?seanceHTML():homeHTML()):profileHTML())+creditHTML(); }
   navEl.innerHTML=navHTML();
   window.scrollTo(0,y);
@@ -2846,7 +2846,7 @@ async function tToggleRec(){
       const pcm=await tPcm(recBlob); if(!qlR) qlR=qlNew(); await qlFeed(pcm,true);
       const hyp=qlHyp(qlR); tPush(); TS.heard=hyp||' '; const E=tExpected(), Al=qlAlign(E,hyp), A={st:qlClass(Al,E),hr:Al.hr,ex:[]};
       let last=-1; A.st.forEach((x,i)=>{ if(x!=='todo') last=i; }); let keep=Math.min(E.length,Math.max(tExpected(TS.pend||TS.end).length,last+1)); while(keep<E.length&&keep>0&&!E[keep-1].v) keep++;
-      TS.words=E.slice(0,keep).map((e,i)=>({w:e.w,v:e.v,st:A.st[i],h:A.hr[i]})); TS.extras=A.ex; TS.step='result'; TS.msg='';
+      TS.words=E.slice(0,keep).map((e,i)=>({w:e.w,v:e.v,a:e.a,st:A.st[i],h:A.hr[i]})); TS.extras=A.ex; TS.step='result'; TS.msg='';
     }catch(e){ TS.msg='Analyse impossible : '+e.message; }
     TS.mic='idle'; render(); window.scrollTo(0,0);
   };
@@ -3094,6 +3094,34 @@ function tAudPlay(){
   if(p&&p.catch) p.catch(e=>{ if(e&&e.name==='NotAllowedError'){ tAudSt='idle'; tAudUI(); } });
 }
 function tAyaPlay(){ const a=T_AYAH[TS.id-1]||'', k=a.lastIndexOf(' '); return k<0?'<span class="tnb">'+esc(a):esc(a.slice(0,k))+' <span class="tnb">'+esc(a.slice(k+1)); }
+/* solution : pages du mushaf (même mise en page que l'onglet Coran), mots en vert / rouge / gris */
+function tMPages(){
+  const W=TS.words||[]; if(!W.length) return '';
+  const a0=W[0].a, a1=W[W.length-1].a, p0=pageOfAyah(a0), p1=pageOfAyah(a1); let h='';
+  for(let p=p0;p<=p1;p++) h+='<p class="tmpn">Page '+p+'</p><div class="qpage tmpg" data-p="'+p+'" lang="ar" dir="rtl"></div>';
+  return h;
+}
+const tPalDone=new Set();
+/* les polices du mushaf sont en couleur : on remplace toute leur palette par une seule couleur (vert, rouge, gris…) */
+function tPalettes(p){
+  let css=''; const C={ok:'#5BAA1E',bad:'#C62828',unk:'#7d7d73',todo:'#d2d2c8',ink:'#111111'};
+  qPagesOf(p).forEach(n=>{ if(tPalDone.has(n)) return; tPalDone.add(n);
+    Object.keys(C).forEach(k=>{ css+='@font-palette-values --tp'+k+'{font-family:p'+n+';base-palette:0;override-colors:'+Array.from({length:16},(_,i)=>i+' '+C[k]).join(',')+'}'; }); });
+  if(css){ const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); }
+}
+function tMushaf(){
+  const boxes=document.querySelectorAll('.tmpg'); if(!boxes.length||!TS.words) return;
+  boxes.forEach(b=>tPalettes(+b.dataset.p));
+  const manual=!TS.heard, byA={}; TS.words.forEach(x=>{ (byA[x.a]=byA[x.a]||[]).push(x.st); });
+  const first=a=>a>1?QEND[a-2]+1:1;
+  const cf=i=>{ if(QMK.has(i)) return ''; const a=QAY(i);
+    if(!TS.start&&a===TS.id) return 'qg'; const arr=byA[a]; if(!arr) return 'qo'; if(manual) return '';
+    const ord=i-first(a), nm=QEND[a-1]-first(a), tw=T_AYAH[a-1].split(/\s+/).filter(w=>tNorm(w)).length, st=arr[nm===tw?ord:Math.floor(ord*tw/Math.max(nm,1))];
+    return st?'qs-'+st:'qo'; };
+  const draw=()=>boxes.forEach(b=>qLayoutInto(b,+b.dataset.p,false,cf));
+  draw();
+  if(document.fonts&&document.fonts.load){ const ps=[...boxes].map(b=>qFonts(+b.dataset.p)); Promise.all(ps).then(()=>{ if(main==='test'&&TS.step==='result') draw(); }); }
+}
 function testHTML(){
   const backBtn=(TS.step!=='setup')?'<button class="back" data-act="tprev" aria-label="Retour"></button>':'';
   const sels=(id,n,lab)=>`<div class="tselw"><span class="tic">${T_BOOK}</span><select id="${id}" class="tsel">${Array.from({length:n},(_,i)=>`<option value="${i+1}"${(id==='tjuz'?TS.juz:TS.sur)===i+1?' selected':''}>${lab(i+1)}</option>`).join('')}</select>${T_CHEV}</div>`;
@@ -3124,7 +3152,7 @@ function testHTML(){
   const ws=TS.words.map((x,i)=>`<span class="tw${manual?'':' '+x.st}">${esc(x.w)}</span>${x.v?`<span class="tn">${x.v}</span>`:''}`).join(' ');
   return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div>
   <div class="tcard"><p class="tl">${esc(SUR[s-1].fr)} · verset ${TS.id-sFirst[s-1]+1}</p><div class="tv" lang="ar" dir="rtl">${esc(T_AYAH[TS.id-1])}</div></div>
-  <div class="tcard">${manual?'<p class="tl">La suite</p>':''}<div class="tv tres" lang="ar" dir="rtl">${ws}</div></div>
+  <div class="tcard tmcard">${manual?'<p class="tl">La suite</p>':''}${tMPages()}</div>
   ${tRecUrl&&!manual?`<div class="tcard trep"><p class="tl">Réécouter ma récitation</p><div class="tplayer"><button class="tpbtn" data-act="tplay" aria-label="Lecture"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="tpi" d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><div class="tpmid"><input type="range" class="tprange" min="0" max="1000" value="0" aria-label="Position"><div class="tptime"><span class="tpcur">0:00</span><span class="tpdur">–:––</span></div></div><audio class="tpa" preload="metadata" src="${tRecUrl}"></audio></div></div>`:''}
   ${(!manual&&TS.heard)?`<div class="tlinks tc"><button class="link" data-act="tdiag">${TS.dshow?'Masquer':'Voir'} ce que l’appli a entendu</button></div>${TS.dshow?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.heard)}</p><p class="tnote" lang="ar" dir="rtl">${TS.words.filter(x=>x.st==='bad'||x.st==='unk').map(x=>esc(x.w)+' ← '+(x.h?esc(x.h):'rien')).join(' ، ')}</p>`:''}`:''}
   <div class="trow trv"><button class="btn rb primary" data-act="tgood">Validé</button><button class="btn rb" data-act="tbad">À revoir</button></div>
@@ -3656,7 +3684,7 @@ function qLayout(){
   const box=document.getElementById('qtext'); if(!box) return;
   qLayoutInto(box,qp,false);
 }
-function qLayoutInto(box,p,tag){
+function qLayoutInto(box,p,tag,cf){
   const L=pageLines(p);
   const W=box.clientWidth; if(!W) return;
   const availH=Math.max(200,window.innerHeight-56-84-6-(tag?58:0));
@@ -3668,7 +3696,7 @@ function qLayoutInto(box,p,tag){
   L.forEach(l=>{
     if(l.k==='s') html+=`<div class="qban" data-n="${l.n}" data-v="${QDATA[l.n-1].length}" style="height:${lh}px"><span class="qbt">${QSV[l.n]?`<svg class="qsv" viewBox="${QSV[l.n][0]}" aria-label="سورة ${SUR[l.n-1].ar}"><path d="${QSV[l.n][1]}"/></svg>`:`سُورَةُ ${SUR[l.n-1].ar}`}</span></div>`;
     else if(l.k==='b') html+=`<div class="qbism" style="height:${lh}px">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`;
-    else html+=`<div class="qline ${l.c?'c':'j'}" style="height:${lh}px">${l.ids.map(i=>'<span'+(QMK.has(i)?' class="qmk"':'')+(tag?' data-g="'+QAY(i)+'"':'')+'>'+wordHTML(i,p)+'</span>').join('')}</div>`;
+    else html+=`<div class="qline ${l.c?'c':'j'}" style="height:${lh}px">${l.ids.map(i=>'<span'+((QMK.has(i)||cf)?' class="'+(QMK.has(i)?'qmk':'')+(cf?' '+cf(i):'')+'"':'')+(tag?' data-g="'+QAY(i)+'"':'')+'>'+wordHTML(i,p)+'</span>').join('')}</div>`;
   });
   box.innerHTML=html; qGap=0; box.style.setProperty('--qg','0em');
   let mx=0; box.querySelectorAll('.qline.j').forEach(ln=>{ let t=0; for(const k of ln.children) t+=k.getBoundingClientRect().width; t+=(ln.children.length-1)*qGap*f; if(t>mx) mx=t; });
