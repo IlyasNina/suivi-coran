@@ -9,7 +9,11 @@
 .trow{display:flex;gap:10px}.trow .btn{flex:1}.trow .tsel{margin:4px 0}.tfull{width:100%;margin:12px 0 4px}.tgoal{text-align:center;font-weight:700;margin:10px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .tnote{display:block;font-weight:400;color:var(--muted);font-size:.85rem;line-height:1.35;margin-top:4px}
 .tv{font-family:'KFGQPCHafs','Scheherazade New',serif;font-size:1.45rem;line-height:2.25;text-align:justify;text-align-last:right}
-.tres{text-align:justify;text-align-last:right;font-size:1.45rem;line-height:2.25}.tres .tw{display:inline;padding:0;margin:0}.tmcard{padding:10px 6px}.tmpn{margin:10px 0 2px;text-align:center;font-size:.75rem;color:var(--muted)}.tmpg{min-height:0;padding:0}.tmpg .qs-ok{color:#5BAA1E}.tmpg .qs-bad,.tmpg .qs-miss{color:#C62828}.tmpg .qs-unk{color:#7d7d73}.tmpg .qs-todo,.tmpg .qo{color:#d2d2c8}.tmpg .qg{color:#111;font-palette:--tpink}.tmpg .qs-ok{font-palette:--tpok}.tmpg .qs-bad,.tmpg .qs-miss{font-palette:--tpbad}.tmpg .qs-unk{font-palette:--tpunk}.tmpg .qs-todo,.tmpg .qo{font-palette:--tptodo}.tw.ok{color:#5BAA1E}.tw.bad,.tw.miss{color:#C62828}.tw.unk{color:#7d7d73}.tw.todo{color:#d2d2c8}
+.tres{text-align:justify;text-align-last:right;font-size:1.45rem;line-height:2.25}.tres .tw{display:inline;padding:0;margin:0}.tmcard{padding:10px 6px;background:#fff}.tmpg{background:#fff}
+.tmpg .qban{background:#fff;color:#111;box-shadow:inset 0 0 0 .05em #111,inset 0 0 0 .12em #fff,inset 0 0 0 .17em #111;border-radius:0;padding:0 .6em}
+.tmpg .qban .qbt{background:#fff;color:#111;box-shadow:0 0 0 .05em #111,0 0 0 .11em #fff,0 0 0 .16em #111}
+.tmpg .qban::before,.tmpg .qban::after{content:'';font-size:1em;height:60%;aspect-ratio:2.6;border-radius:.08em;background:radial-gradient(circle,#111 0 .09em,transparent .1em) 0 0/.33em .33em,#fff;box-shadow:0 0 0 .04em #111;color:#111}
+.tmpg .qban::before{right:.5em}.tmpg .qban::after{left:.5em}.tmpn{margin:10px 0 2px;text-align:center;font-size:.75rem;color:var(--muted)}.tmpg{min-height:0;padding:0}.tmpg .qs-ok{color:#5BAA1E}.tmpg .qs-bad,.tmpg .qs-miss{color:#C62828}.tmpg .qs-unk{color:#9a9a8f}.tmpg .qs-todo,.tmpg .qo{color:#111}.tmpg .qg{color:#111;font-palette:--tpink}.tmpg .qs-ok{font-palette:--tpok}.tmpg .qs-bad,.tmpg .qs-miss{font-palette:--tpbad}.tmpg .qs-unk{font-palette:--tpunk}.tmpg .qs-todo,.tmpg .qo{font-palette:--tpink}.tmpg .qmi{font-palette:--tajm}.tw.ok{color:#5BAA1E}.tw.bad,.tw.miss{color:#C62828}.tw.unk{color:#7d7d73}.tw.todo{color:#d2d2c8}
 
 .tw small{display:block;font-family:system-ui,sans-serif;font-size:.7rem;line-height:1.2;color:var(--muted);text-align:center}
 .tn{font-family:system-ui,sans-serif;font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:50%;padding:0 5px;margin:0 3px}
@@ -1956,7 +1960,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 21h05'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 21h25'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2504,7 +2508,7 @@ function tScope(){
   return [Math.max(a,QPAGE[pf]), Math.min(b, pt<604?QPAGE[pt+1]-1:6236)];
 }
 function tEnd(id){
-  if(TS.kind==='hizb'){ const pg=pageOfAyah(id); return Math.min(tHizbRange()[1], pg<604?QPAGE[pg+1]-1:6236); }
+  if(TS.kind==='hizb') return Math.min(tHizbRange()[1], id+1);
   const s=surOfAyah(id), se=tSurRange(s)[1];
   if(modeOf(s)==='pages'){ const p=pageOfAyah(id); return Math.min(se, p<604?QPAGE[p+1]-1:6236); }
   return se;
@@ -2514,7 +2518,7 @@ function tPick(){ tRecFree();
   tPush();
   const [lo,hi]=tScope(); const cand=[];
   if(TS.kind==='hizb'&&TS.hm==='s'){
-    TS.id=Math.max(lo-1,1); TS.start=true; TS.pend=tEnd(lo); TS.end=hi; TS.showS=false; TS.words=null; TS.extras=[]; TS.heard=''; TS.dshow=false; TS.msg=''; TS.nq++; TS.step='ask'; return true;
+    TS.id=lo; TS.start=true; TS.pend=tEnd(lo); TS.end=hi; TS.showS=false; TS.words=null; TS.extras=[]; TS.heard=''; TS.dshow=false; TS.msg=''; TS.nq++; TS.step='ask'; return true;
   }
   TS.start=false;
   for(let i=lo;i<=hi;i++) if(tEnd(i)>i) cand.push(i);
@@ -3104,7 +3108,7 @@ function tMPages(){
 const tPalDone=new Set();
 /* les polices du mushaf sont en couleur : on remplace toute leur palette par une seule couleur (vert, rouge, gris…) */
 function tPalettes(p){
-  let css=''; const C={ok:'#5BAA1E',bad:'#C62828',unk:'#7d7d73',todo:'#d2d2c8',ink:'#111111'};
+  let css=''; const C={ok:'#5BAA1E',bad:'#C62828',unk:'#9a9a8f',todo:'#111111',ink:'#111111'};
   qPagesOf(p).forEach(n=>{ if(tPalDone.has(n)) return; tPalDone.add(n);
     Object.keys(C).forEach(k=>{ css+='@font-palette-values --tp'+k+'{font-family:p'+n+';base-palette:0;override-colors:'+Array.from({length:16},(_,i)=>i+' '+C[k]).join(',')+'}'; }); });
   if(css){ const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); }
@@ -3114,7 +3118,7 @@ function tMushaf(){
   boxes.forEach(b=>tPalettes(+b.dataset.p));
   const manual=!TS.heard, byA={}; TS.words.forEach(x=>{ (byA[x.a]=byA[x.a]||[]).push(x.st); });
   const first=a=>a>1?QEND[a-2]+1:1;
-  const cf=i=>{ if(QMK.has(i)) return ''; const a=QAY(i);
+  const cf=i=>{ if(QMK.has(i)) return 'qmi'; const a=QAY(i);
     if(!TS.start&&a===TS.id) return 'qg'; const arr=byA[a]; if(!arr) return 'qo'; if(manual) return '';
     const ord=i-first(a), nm=QEND[a-1]-first(a), tw=T_AYAH[a-1].split(/\s+/).filter(w=>tNorm(w)).length, st=arr[nm===tw?ord:Math.floor(ord*tw/Math.max(nm,1))];
     return st?'qs-'+st:'qo'; };
@@ -3139,10 +3143,10 @@ function testHTML(){
   }
   if(TS.free&&TS.step==='ask') return tFreeAskHTML(backBtn);
   if(TS.free&&TS.step==='result') return tFreeResultHTML(backBtn);
-  const s=surOfAyah(TS.id), p=pageOfAyah(TS.start?TS.id+1:TS.id), tNote=(TS.kind!=='hizb'&&modeOf(s)!=='pages')?'':(pageOfAyah(TS.pend||TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. Si tu vas plus loin, ce sera compté aussi.)':'(Récite jusqu’à la fin de la page. Si tu continues, la suite sera comptée aussi.)');
+  const s=surOfAyah(TS.id), p=pageOfAyah(TS.id), tNote=(TS.kind==='hizb'||modeOf(s)!=='pages')?'':(pageOfAyah(TS.pend||TS.end)!==p?'(Ce verset est en fin de page : continue sur la page suivante. Si tu vas plus loin, ce sera compté aussi.)':'(Récite jusqu’à la fin de la page. Si tu continues, la suite sera comptée aussi.)');
   if(TS.step==='ask'){
     return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div>
-    <div class="tcard">${TS.start?`<p class="tl">Hizb ${TS.hz}${TS.hp==='1'?' · 1er demi':TS.hp==='2'?' · 2e demi':''}</p><p class="tgoal tstartmsg">Récite depuis le début : ${esc(SUR[surOfAyah(TS.id+1)-1].fr)}, verset ${TS.id+1-sFirst[surOfAyah(TS.id+1)-1]+1}.</p>`:`<p class="tl">${esc(SUR[s-1].fr)} · verset ${TS.id-sFirst[s-1]+1}</p><div class="tv" lang="ar" dir="rtl">${tAyaPlay()}<button class="btn taud tvplay" data-act="taud" aria-label="${tAudSt==='play'?'Mettre en pause':'Écouter le verset'}">${tAudLabel()}</button></span></div>`}
+    <div class="tcard"><p class="tl">${esc(SUR[s-1].fr)} · verset ${TS.id-sFirst[s-1]+1}</p><div class="tv" lang="ar" dir="rtl">${tAyaPlay()}<button class="btn taud tvplay" data-act="taud" aria-label="${tAudSt==='play'?'Mettre en pause':'Écouter le verset'}">${tAudLabel()}</button></span></div>
     ${tNote?`<p class="tgoal"><small class="tnote">${tNote}</small></p>`:''}
     ${TS.mic==='rec'?'<div id="tlive" class="tv tres tlive" lang="ar" dir="rtl"></div>':''}
     ${(TS.mic==='idle'&&TS.msg)?`<p class="tmsg">${TS.msg}</p>`:''}
