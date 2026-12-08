@@ -783,7 +783,7 @@ body.qwhite .credit{color:#767676}
 .tfpill{display:inline-flex;align-items:center;gap:8px;background:var(--soft);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:600;font-variant-numeric:tabular-nums}
 .tfdot{width:11px;height:11px;border-radius:50%;background:#E5322D;animation:tfblink 1s steps(2) infinite}
 @keyframes tfblink{50%{opacity:.25}}
-.tsum{font-weight:700;margin:2px 0 10px}.terr{margin:6px 0 0;padding:0 0 0 18px;line-height:1.9}
+.tbasl{display:block;text-align:center;text-align-last:center;margin:2px 0}.tsum{font-weight:700;margin:2px 0 10px}.terr{margin:6px 0 0;padding:0 0 0 18px;line-height:1.9}
 :root[data-theme="dark"] .tbadge,:root[data-theme="dark"] .tselw,:root[data-theme="dark"] .tother{background:linear-gradient(145deg,#1D2E28,#15211D);box-shadow:4px 4px 10px rgba(0,0,0,.5),-2px -2px 6px rgba(255,255,255,.04)}:root[data-theme="dark"] .tselw .tic{background:#15211D}:root[data-theme="dark"] .tseg{background:#0F1A16;box-shadow:inset 2px 2px 5px rgba(0,0,0,.5)}:root[data-theme="dark"] .tseg .tchip[aria-pressed=true]{background:#22362F;box-shadow:none}:root[data-theme="dark"] .tst .trow .tsel{background:#1B2A25;box-shadow:none}:root[data-theme="dark"] .tst .btn.primary.tfull{background:var(--accent);color:var(--accent-ink);box-shadow:none}:root[data-theme="dark"] .tst .btn.primary.tfull.trec{color:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tdk:1}:root:not([data-theme="light"]) .tbadge,:root:not([data-theme="light"]) .tselw,:root:not([data-theme="light"]) .tother{background:linear-gradient(145deg,#1D2E28,#15211D);box-shadow:4px 4px 10px rgba(0,0,0,.5),-2px -2px 6px rgba(255,255,255,.04)}:root:not([data-theme="light"]) .tselw .tic{background:#15211D}:root:not([data-theme="light"]) .tseg{background:#0F1A16;box-shadow:inset 2px 2px 5px rgba(0,0,0,.5)}:root:not([data-theme="light"]) .tseg .tchip[aria-pressed=true]{background:#22362F;box-shadow:none}:root:not([data-theme="light"]) .tst .trow .tsel{background:#1B2A25;box-shadow:none}:root:not([data-theme="light"]) .tst .btn.primary.tfull{background:var(--accent);color:var(--accent-ink);box-shadow:none}:root:not([data-theme="light"]) .tst .btn.primary.tfull.trec{color:#fff}}
 
@@ -1956,7 +1956,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.5';
-const BUILD_TAG=' · test 18h50'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 09h50'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -2811,18 +2811,20 @@ function tFreeCapStart(stream,ac){
 function tFreeCapStop(){ const st=tFR; if(!st) return; st.gone=true; clearInterval(st.t); clearTimeout(st.cap); try{ st.proc.disconnect(); st.src.disconnect(); }catch(e){} try{ st.ac.close(); }catch(e){} try{ st.wl&&st.wl.release(); }catch(e){} }
 /* le modèle perd parfois les derniers mots quand l'enregistrement s'arrête net : on ajoute 1 s de léger bruit de fond à la fin */
 function tPadTail(f){ const W=1600; let mn=1e9; for(let i=0;i+W<=f.length;i+=W){ let e=0; for(let k=0;k<W;k++) e+=f[i+k]*f[i+k]; if(e<mn) mn=e; } const a=Math.min(0.01,Math.sqrt(mn/W||0)*1.2)||0.0005, P=16000, o=new Float32Array(f.length+P); o.set(f); for(let i=0;i<P;i++) o[f.length+i]=(Math.random()*2-1)*a; return o; }
+/* la basmala au début de la récitation ne sert pas à retrouver le passage (elle est la même partout) : on la met de côté pour chercher */
+function tStripBas(R){ const B=['بسم','الله','الرحمن','الرحيم']; let ok=0; for(let i=0;i<4&&i<R.length;i++){ if(tLev(B[i],R[i])/Math.max(B[i].length,R[i].length,1)<=0.4) ok++; } return (ok>=3&&R.length>4)?R.slice(4):R; }
 function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el||!st) return;
   if(st.dead){ el.className='tfposp wait'; el.textContent='Enregistrement en cours…'; return; }
   if(!st.ayah){ el.className='tfposp wait'; el.textContent='Je cherche où tu en es…'; return; }
   const q=surOfAyah(st.ayah); el.className='tfposp ok'; el.innerHTML='<i></i>'+esc(SUR[q-1].fr)+' · verset '+(st.ayah-sFirst[q-1]+1); }
 function tFreeLiveGiveUp(){ const st=tFR; if(st){ clearInterval(st.t); st.dead=true; } tFreeDraw(); }
 function tFreeLiveTick(){
-  const st=tFR; if(!st||st.busy||TS.mic!=='rec') return; const N=st.n; if(N-st.lastN<16000*3) return; st.busy=true; const t0=Date.now();
+  const st=tFR; if(!st||st.busy||TS.mic!=='rec') return; const N=st.n; if(N-st.lastN<16000*2) return; st.busy=true; const t0=Date.now();
   (async()=>{ try{
     const from=Math.max(0,N-16000*10); const pcm=Float32Array.from(st.buf.subarray(from,N),v=>v/32768);
     const text=await tRecognize(pcm); st.lastN=N; st.fail=0;
     const R=text.split(/\s+/).map(tNorm).filter(Boolean);
-    if(R.length>=4){ const d=tFind(st.E,R); if(d>=0){ const k=Math.min(st.E.length-1,d+R.length); st.ayah=st.E[k].a; } }
+    const Rq=tStripBas(R); if(Rq.length>=4){ const d=tFind(st.E,Rq); if(d>=0){ const k=Math.min(st.E.length-1,d+Rq.length); st.ayah=st.E[k].a; } }
     tFreeDraw();
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
   }catch(e){ if(++st.fail>=2) tFreeLiveGiveUp(); } st.busy=false; })();
@@ -2855,14 +2857,14 @@ async function tFreeFinish(){
     const parts=tSplit16(st.buf,st.n); let text='';
     for(let k=0;k<parts.length;k++){ TS.msg='Analyse de ta récitation… '+(k+1)+' / '+parts.length; render();
       let f=Float32Array.from(parts[k],v=>v/32768); if(k===parts.length-1) f=tPadTail(f); const t=await tRecognize(f); if(t) text+=(text?' ':'')+t; await new Promise(r=>setTimeout(r,0)); }
-    TS.fheard=''; const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), d=R.length>=4?tFind(E,R):-1;
+    TS.fheard=''; const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), Rq=tStripBas(R), d=Rq.length>=4?tFind(E,Rq):-1;
     if(d<0){ TS.fheard=R.slice(0,16).join(' '); TS.msg='Je n’ai pas reconnu quel passage tu récites. Voici ce que j’ai entendu :'; TS.step='ask'; tFR=null; TS.mic='idle'; render(); return; }
     const s0=Math.max(0,d-20), Es=E.slice(s0), A=tAlignSemi(Es,R);
     let ok=0,er=0,f=-1,l=-1; A.st.forEach((x,i)=>{ let y=x; if(y==='miss'&&Es[i].b) y='todo'; if(y==='ok') ok++; else if(y==='bad'||y==='miss') er++; if(y!=='todo'){ if(f<0) f=i; l=i; } });
     TS.fres={ok,er,a:f>=0?Es[f].a:0,b:l>=0?Es[l].a:0}; TS.words=[];
     if(f>=0){ const pa=pageOfAyah(Es[f].a), pb=pageOfAyah(Es[l].a); let lo=s0+f, hi=s0+l;
       while(lo>0&&pageOfAyah(E[lo-1].a)===pa) lo--; while(hi<E.length-1&&pageOfAyah(E[hi+1].a)===pb) hi++;
-      for(let x=lo;x<=hi;x++){ const i=x-s0; let y=(i>=0&&i<A.st.length)?A.st[i]:'todo'; if(y==='miss'&&E[x].b) y='todo'; TS.words.push({w:E[x].w,v:E[x].v,pg:pageOfAyah(E[x].a),a:E[x].a,st:y}); } }
+      for(let x=lo;x<=hi;x++){ const i=x-s0; let y=(i>=0&&i<A.st.length)?A.st[i]:'todo'; if(y==='miss'&&E[x].b) y='todo'; TS.words.push({w:E[x].w,v:E[x].v,pg:pageOfAyah(E[x].a),a:E[x].a,b:E[x].b||0,st:y}); } }
     TS.step='result'; TS.msg='';
   }catch(e){ TS.msg='Analyse impossible : '+e.message; }
   tFR=null; TS.mic='idle'; render(); window.scrollTo(0,0);
@@ -2884,7 +2886,7 @@ let tFTimer=null;
 function tFreeTimerStart(){ const t0=Date.now(); clearInterval(tFTimer); tFTimer=setInterval(()=>{ const e=document.querySelector('#tftime b'); if(!e) return; const sec=Math.floor((Date.now()-t0)/1000); e.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); },500); }
 function tFreeResultHTML(backBtn){
   const r=TS.fres||{ok:0,er:0,a:0,b:0}, w=TS.words||[], pl=a=>{ if(!a) return ''; const q=surOfAyah(a); return SUR[q-1].fr+' · verset '+(a-sFirst[q-1]+1); };
-  let pages=[], cur=null; w.forEach(x=>{ if(!cur||cur.pg!==x.pg){ cur={pg:x.pg,h:[],er:0,su:[]}; pages.push(cur); } const q=x.a?surOfAyah(x.a):0; if(q&&cur.su.indexOf(q)<0) cur.su.push(q); if(x.st==='bad'||x.st==='miss') cur.er++; cur.h.push(`<span class="tw ${x.st}">${esc(x.w)}</span>${x.v?`<span class="tn">${x.v}</span>`:''}`); });
+  let pages=[], cur=null; w.forEach(x=>{ if(!cur||cur.pg!==x.pg){ cur={pg:x.pg,h:[],er:0,su:[]}; pages.push(cur); } const q=x.a?surOfAyah(x.a):0; if(q&&cur.su.indexOf(q)<0) cur.su.push(q); if(x.st==='bad'||x.st==='miss') cur.er++; if(x.b&&!(cur.inb)){ cur.h.push('<span class="tbasl">'); cur.inb=1; } if(!x.b&&cur.inb){ cur.h.push('</span>'); cur.inb=0; } cur.h.push(`<span class="tw ${x.st}">${esc(x.w)}</span>${x.v?`<span class="tn">${x.v}</span>`:''}`); }); pages.forEach(q=>{ if(q.inb){ q.h.push('</span>'); q.inb=0; } });
   const body=pages.map(q=>`<div class="tcard"><p class="tl">${esc(q.su.map(i=>SUR[i-1].fr).join(' · '))} · Page ${q.pg}</p><div class="tv tres" lang="ar" dir="rtl">${q.h.join(' ')}</div></div>`).join('');
   return `<div class="tst"><div class="thd">${backBtn}<h1>Récitation libre</h1></div>
   ${body}
