@@ -1390,7 +1390,10 @@ function hizbLines(atoms){
   atoms.forEach((z,ai)=>z.parts.forEach(p=>{ const key=(p.it.kind==='b'&&p.it.sn!==1)?'b'+p.it.sn:'s';
     if(!g||g.key!==key||(g.last!==z&&!(z.r===g.last.r+1&&z.rep===g.last.rep))){ g={key:key,rows:[],last:z}; groups.push(g); }
     g.rows.push({r:z.r,p:p}); g.last=z; }));
-  const li=(t,sub)=>`<li>${esc(t)}${sub?`<small class="hzp">${esc(sub)}</small>`:''}</li>`;
+  const hzAr=x=>{ if(typeof LANG==='undefined'||LANG!=='ar') return x; let r=x;
+    SUR.slice().sort((a,b)=>b.fr.length-a.fr.length).forEach(u=>{ if(r.indexOf(u.fr)>=0) r=r.split(u.fr).join(u.ar); });
+    return r.replace(/\(entiers\)/g,'(كاملة)').replace(/\(entier\)/g,'(كامل)').replace(/1ère moitié/g,'النصف الأول').replace(/2ème moitié/g,'النصف الثاني').replace(/hizb/gi,'حزب').replace(/P\. /g,'ص ').replace(/ et /g,' و').replace(/ à /g,' إلى '); };
+  const li=(t,sub)=>`<li>${esc(hzAr(t))}${sub?`<small class="hzp">${esc(hzAr(sub))}</small>`:''}</li>`;
   const out=[];
   groups.forEach(gr=>{
     if(gr.key!=='s'){
@@ -1960,7 +1963,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.8';
-const BUILD_TAG=' · test 21h11'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 21h59'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
