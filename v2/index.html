@@ -1960,7 +1960,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.8';
-const BUILD_TAG=' · test 08h57'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 13h06'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
@@ -3967,7 +3967,7 @@ function lHL(){
   box.querySelectorAll('.lbar').forEach(e=>e.remove());
   const els=box.querySelectorAll('[data-g="'+g+'"]'); els.forEach(e=>e.classList.add('lhl'));
   const by=new Map(); els.forEach(e=>{ const ln=e.closest('.qline'); if(!ln) return; const r=e.getBoundingClientRect(); const o=by.get(ln)||{l:1e9,r:-1e9}; o.l=Math.min(o.l,r.left); o.r=Math.max(o.r,r.right); by.set(ln,o); });
-  by.forEach((o,ln)=>{ const lr=ln.getBoundingClientRect(), d=document.createElement('div'); d.className='lbar'; const pad=lr.height*.06; d.style.left=(o.l-lr.left-pad)+'px'; d.style.width=(o.r-o.l+2*pad)+'px'; ln.appendChild(d); });
+  by.forEach((o,ln)=>{ const lr=ln.getBoundingClientRect(), d=document.createElement('div'); d.className='lbar'; const sc=(ln.offsetWidth&&lr.width)?lr.width/ln.offsetWidth:1, pad=lr.height*.06/sc, Wu=ln.offsetWidth; /* la ligne peut être resserrée (scaleX, origine à droite) : on calcule la barre dans l'espace non resserré, sinon elle rate le mot du bord droit */ const rU=Wu-(lr.right-o.r)/sc, lU=Wu-(lr.right-o.l)/sc; d.style.left=(lU-pad)+'px'; d.style.width=(rU-lU+2*pad)+'px'; ln.appendChild(d); });
 }
 const L_MI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 const L_PI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
