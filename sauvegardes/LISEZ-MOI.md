@@ -8,3 +8,4 @@
 - `1.16.7/index.html` : copie exacte de la racine en 1.16.7 (commit `4fb99c0`), sauvegardée avant la 1.16.8 (retrait du lien « Voir ce que l’appli a entendu »).
 - `1.16.8/index.html` : copie exacte de la racine en 1.16.8 (commit `185c2c2`), sauvegardée avant la 1.16.9 (vidéos d’aide refaites : voix arabes, audios de l’onglet Test, écran Réglages à jour, lecteur de réécoute avec durée et de gauche à droite).
 - `1.16.9/index.html` : copie exacte de la racine en 1.16.9 (commit `c54a1a3`), sauvegardée avant la 1.16.10 (traduction arabe des lignes hizb/pages de la Mouraja’a et de quelques libellés).
+- `1.16.10/index.html` : copie exacte de la racine en 1.16.10 (commit `3223176`), sauvegardée avant la 1.16.11 (barre du bas : décalage iOS plus prudent).
