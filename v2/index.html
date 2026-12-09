@@ -238,7 +238,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .vshare{all:unset;cursor:pointer;position:absolute;top:50%;right:14px;margin-top:-22px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .vshare svg{width:22px;height:22px;stroke:#0E6B5C;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .trv .btn{min-height:46px;font-size:1rem}.tlg{color:#6E6E73;text-decoration:none}
-.tplayer{display:flex;align-items:center;gap:10px;background:linear-gradient(#F7F7F9,#E6E6EA);border:.5px solid #CFCFD4;border-radius:999px;padding:6px 16px 6px 6px}
+.tplayer{direction:ltr;display:flex;align-items:center;gap:10px;background:linear-gradient(#F7F7F9,#E6E6EA);border:.5px solid #CFCFD4;border-radius:999px;padding:6px 16px 6px 6px}
 .tpbtn{flex:none;width:34px;height:34px;border-radius:50%;border:.5px solid #BDBDC3;background:linear-gradient(#fff,#D9D9DE);color:#3A3A3F;display:grid;place-items:center;padding:0;cursor:pointer}
 .tpmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tptime{display:flex;justify-content:space-between;font-size:.68rem;color:#6E6E73;font-variant-numeric:tabular-nums;line-height:1}
 .tprange{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;background:transparent;--p:0%}
@@ -1759,7 +1759,7 @@ function vcard(k,t,p,poster,src,dur){
 }
 function helpHTML(){
   return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Aide</h2></header>`+
-  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=14':'aide.mp4?v=33',LANG==='ar'?'5 min 2':'3 min 55')+
+  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=15':'aide.mp4?v=33',LANG==='ar'?'5 min 2':'3 min 55')+
   vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.',LANG==='ar'?'aide-enseignant-ar-poster.jpg':'aide-enseignant-poster.jpg',LANG==='ar'?'aide-enseignant-ar.mp4?v=8':'aide-enseignant.mp4?v=26',LANG==='ar'?'4 min 47':'3 min 50')+
   `<div class="faqsep"><h3>Questions fréquentes</h3></div>${FAQHTML()}`;
 }
@@ -1960,7 +1960,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.8';
-const BUILD_TAG=' · test 21h06'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 21h11'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.02; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>setTimeout(q,50)); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
