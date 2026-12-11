@@ -649,10 +649,10 @@ body.qwhite .credit{color:#767676}
 .muchip{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);border-radius:99px;padding:7px 11px;font:inherit;font-size:.82rem;font-weight:700;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mupal i,.mupals i{display:inline-block;width:20px;height:20px;border-radius:99px;border:1.5px solid rgba(0,0,0,.18)}
 .mupals{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 2px 10px}.mupals span{font-size:.85rem;color:var(--muted);margin-inline-end:4px}.mupals button{border:0;background:none;padding:4px;border-radius:99px}.mupals button[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
-.mupsel{flex:1;min-width:0;max-width:none!important;height:40px;font-weight:700}.mupg{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;height:40px}.mupg button{border:0;background:none;font-size:1.4rem;width:40px;height:38px;color:var(--ink);padding:0}.mupg button:disabled{opacity:.3}.mupn{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mupn input{width:64px;border:0;background:none;text-align:center;font:inherit;font-weight:700;font-size:1rem;color:var(--ink);padding:0;-moz-appearance:textfield}.mupn input::-webkit-outer-spin-button,.mupn input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.mupn small{font-size:.68rem;color:#767676}
+.mupsel{flex:1;min-width:0;max-width:none!important;height:44px;font-weight:700;text-align:center;text-align-last:center}.qtools .mupal{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}.mupg{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;height:40px}.mupg button{border:0;background:none;font-size:1.4rem;width:40px;height:38px;color:var(--ink);padding:0}.mupg button:disabled{opacity:.3}.mupn{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mupn input{width:64px;border:0;background:none;text-align:center;font:inherit;font-weight:700;font-size:1rem;color:var(--ink);padding:0;-moz-appearance:textfield}.mupn input::-webkit-outer-spin-button,.mupn input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.mupn small{font-size:.68rem;color:#767676}
 .mubar{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;gap:8px;align-items:center}
 .mubar .mur{flex:1;min-width:0;border:0;background:#1B2B26;color:#fff;border-radius:99px;padding:12px 14px;font:inherit;font-weight:700;font-size:.92rem;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mubar .mun{display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px}.mubar .mun button{border:0;background:none;font-size:1.3rem;width:38px;height:38px;color:var(--ink)}.mubar .mun b{font-size:.9rem;min-width:30px;text-align:center}
+.mubar .mun{display:flex;align-items:center;gap:2px;border-radius:99px;padding:3px;color:#1B2B26;flex:none}.mubar .mun b small{display:block;font-weight:400;font-size:.62rem}.mubar .mun button{border:0;background:none;font-size:1.6rem;width:40px;height:40px;color:#1B2B26;padding:0}.mubar .mun b{font-size:.95rem;min-width:56px;text-align:center;line-height:1.1}
 .muset h3{margin:18px 0 10px;font-size:1.05rem}.museg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:0 0 10px}.museg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font:inherit;color:var(--muted)}.museg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:700}
 .murow{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 8px;font:inherit;color:var(--ink);text-align:start}.murow.on{border:2px solid var(--accent)}
 .murow i{width:18px;height:18px;border-radius:99px;border:2px solid var(--line);flex:none}.murow.on i{border:6px solid var(--accent)}
@@ -1998,7 +1998,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 14h11'; /* test */
+const BUILD_TAG=' · test 14h23'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3792,13 +3792,13 @@ function muTargets(idsStr){
   return {list:out,i:st};
 }
 function muBarHTML(){
-  if(!qMuJump) return ''; const f=qMuJump.from, s=SUR[surOfAyah(QPAGE[f])-1], n=qMuJump.list.length;
-  return `<div class="mubar"><button class="mur" data-act="muback">${MU_T('← Revenir à','→ العودة إلى')} ${esc(LANG==='ar'?s.ar:s.fr)} · ${MU_T('p.','ص')} ${f}</button>${n>1?`<span class="mun"><button data-act="mustep" data-d="-1" aria-label="${MU_T('Précédent','السابق')}">‹</button><b>${qMuJump.i+1}/${n}</b><button data-act="mustep" data-d="1" aria-label="${MU_T('Suivant','التالي')}">›</button></span>`:''}</div>`;
+  if(!qMuJump) return ''; const f=qMuJump.from, n=qMuJump.list.length, hc=MU_COLS[muCol][0].replace(/[\d.]+\)$/,'.85)');
+  return `<div class="mubar"><button class="mur" data-act="muback">${MU_T('← Revenir','→ العودة')} · ${MU_T('p.','ص')} ${f}</button>${n>1?`<span class="mun" style="background:${hc}"><button data-act="mustep" data-d="-1" aria-label="${MU_T('Précédent','السابق')}">‹</button><b>${qMuJump.i+1}/${n}<small>${MU_T('similaires','متشابهة')}</small></b><button data-act="mustep" data-d="1" aria-label="${MU_T('Suivant','التالي')}">›</button></span>`:''}</div>`;
 }
 const MU_RNG={baqara:[2,49],imran:[50,76],amma:[582,604],tabarak:[562,581],qad:[542,561]};
 function muRange(){ if(!qMu) return [1,604]; if(qMu.mode==='with') return [2,76]; return MU_RNG[qMu.sec]||[1,604]; }
 function muToolsHTML(){
-  const R=muRange(), opts=[]; for(let n=R[0];n<=R[1];n++){ const sr=SUR[surOfAyah(QPAGE[n])-1]; opts.push(`<option value="${n}"${n===qp?' selected':''}>${n} · ${esc(LANG==='ar'?sr.ar:sr.fr)}</option>`); }
+  const R=muRange(), opts=[]; for(let n=R[0];n<=R[1];n++){ const sr=SUR[surOfAyah(QPAGE[n])-1]; opts.push(`<option value="${n}"${n===qp?' selected':''}>${MU_T('p. ','ص ')}${n} · ${esc(LANG==='ar'?sr.ar:sr.fr)}</option>`); }
   return `<select id="mupg" class="qsel mupsel" aria-label="${MU_T('Aller à la page','انتقل إلى الصفحة')}">${opts.join('')}</select><div class="qtools"><button class="vbtn mupal" data-act="mupal" aria-label="${MU_T('Couleur du surlignage','لون التظليل')}"><i style="background:${MU_COLS[muCol][0]}"></i></button></div></header>`
   +(qMuPal?`<div class="mupals"><span>${MU_T('Couleur du surlignage','لون التظليل')}</span>${Object.keys(MU_COLS).map(k=>`<button data-act="mucol" data-c="${k}" aria-pressed="${k===muCol}" aria-label="${MU_T(MU_COLS[k][1],MU_COLS[k][2])}"><i style="background:${MU_COLS[k][0]}"></i></button>`).join('')}</div>`:'');
 }
