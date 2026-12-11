@@ -1304,7 +1304,7 @@ function foEff(P){
   return state.settings.fo;
 }
 /* Découpe la suite en N jours aussi égaux que possible, de préférence aux débuts de hizb. */
-function hzSolve(seq,N,spaced){
+function hzSolve(seq,N,spaced,gvMin){
   const n=seq.length, M=Math.min(N,n), pre=[0]; seq.forEach(z=>pre.push(pre[pre.length-1]+z.w));
   const T=pre[n]/M;
   const pen=j=>{ if(j===0||j===n) return 0; const a=seq[j-1], b=seq[j]; if(a.rep!==b.rep||b.r!==a.r+1) return Math.ceil(a.r/2)!==Math.ceil(b.r/2)?0:1; return (b.r-1)%2===0?0:1; };
@@ -1315,12 +1315,27 @@ function hzSolve(seq,N,spaced){
     for(let j=i-1;j>=d-1;j--){ if(seen.has(seq[j].r)) dp=true; seen.add(seq[j].r); const w=pre[i]-pre[j]; if(w>T*2.5&&j<i-1) break;
       const v=best[d-1][j]+(w-T)*(w-T)+pen(i)+(dp?100000:0); if(v<best[d][i]){ best[d][i]=v; bk[d][i]=j; } } }
   let days=[]; for(let d=M,i=n;d>0;d--){ const j=bk[d][i]; if(!(j>=0)) return null; days.unshift(seq.slice(j,i)); i=j; }
-  const occ={}; let dd=0; days.forEach((g,i)=>{ if(new Set(g.map(z=>z.r)).size!==g.length) dd++; g.forEach(z=>(occ[z.r]=occ[z.r]||[]).push(i)); });
-  let gv=0; Object.keys(occ).forEach(r=>{ const a=occ[r]; if(a.length>1) a.forEach((d,i)=>{ const nx=i+1<a.length?a[i+1]:a[0]+M; if(nx-d<=1) gv++; }); });
-  const w=days.map(g=>g.reduce((a,z)=>a+z.w,0)), sp=Math.max.apply(null,w)-Math.min.apply(null,w), sse=w.reduce((a,v)=>a+(v-T)*(v-T),0)/M;
-  const score=dd*1e6+(spaced?gv*1e4:gv*3)+Math.max(0,sp-6)*100+sp*5+sse;
+  const ev=ds=>{ const occ={}; let dd=0; ds.forEach((g,i)=>{ if(new Set(g.map(z=>z.r)).size!==g.length) dd++; g.forEach(z=>(occ[z.r]=occ[z.r]||[]).push(i)); });
+    let gv=0; Object.keys(occ).forEach(r=>{ const a=occ[r]; if(a.length>1) a.forEach((d,i)=>{ const nx=i+1<a.length?a[i+1]:a[0]+M; if(nx-d<=1) gv++; }); });
+    Object.keys(occ).forEach(r=>{ const st=new Set(occ[r]); occ[r].forEach(d=>{ if(M>2&&st.has((d+1)%M)&&st.has((d+2)%M)) gv+=2; }); });
+    const w=ds.map(g=>g.reduce((a,z)=>a+z.w,0)), sp=Math.max.apply(null,w)-Math.min.apply(null,w), sse=w.reduce((a,v)=>a+(v-T)*(v-T),0)/M;
+    return {dd:dd,gv:gv,sp:sp,score:dd*1e6+(spaced?gv*1e4:gv*400)+Math.max(0,sp-6)*100+sp*5+sse}; };
+  let cur=ev(days);
+  /* Amélioration locale : on déplace ou échange des passages entre jours pour éloigner les répétitions d'un même hizb. */
+  if(M>=3&&cur.gv>(gvMin||0)){
+    for(let it=0;it<60;it++){ let imp=false;
+      for(let a=0;a<M&&!imp;a++) for(let x=0;x<days[a].length&&!imp;x++) for(let b=0;b<M&&!imp;b++){ if(b===a) continue; const z=days[a][x]; if(!z.rep) continue;
+        if(days[b].some(y=>y.r===z.r)) continue;
+        const A=days[a].slice(), B=days[b].slice(); A.splice(x,1); B.push(z);
+        if(!A.length) continue;
+        const nd=days.slice(); nd[a]=A; nd[b]=B; const e=ev(nd); if(e.score<cur.score-1e-9){ days=nd; cur=e; imp=true; }
+        else { for(let y=0;y<days[b].length&&!imp;y++){ const q=days[b][y]; if(!q.rep||q.r===z.r||days[a].some(t=>t.r===q.r&&t!==z)) continue; const A2=days[a].slice(), B2=days[b].slice(); A2[x]=q; B2[y]=z; const nd2=days.slice(); nd2[a]=A2; nd2[b]=B2; const e2=ev(nd2); if(e2.score<cur.score-1e-9){ days=nd2; cur=e2; imp=true; } } } }
+      if(!imp) break; }
+    days=days.map(g=>g.slice().sort((p,q)=>p.r-q.r||(p.rep?1:0)-(q.rep?1:0)));
+  }
+  const gv=cur.gv, dd=cur.dd, sp=cur.sp, score=cur.score;
   if(M<N){ const all=Array.from({length:N},()=>[]); days.forEach((g,i)=>{ all[Math.floor(i*N/M)]=g; }); days=all; }
-  return {days:days,score:score,good:!dd&&(!spaced||!gv)&&sp<=6};
+  return {days:days,score:score,good:!dd&&gv<=(gvMin||0)&&sp<=6};
 }
 const _hzc=new Map();
 function buildHizb(pk,k){
@@ -1343,9 +1358,10 @@ function buildHizb(pk,k){
             const bst=cands.reduce((p,q)=>d(q)<d(p)?q:p); (ins[bst.i]=ins[bst.i]||[]).push.apply(ins[bst.i],at.map(z=>({r:z.r,w:z.w,v:z.v,parts:z.parts,rep:f.sn}))); } });
         const sq=[]; B.forEach((z,i)=>{ if(ins[i]) sq.push.apply(sq,ins[i]); sq.push(z); }); return sq; };
       const maxL=freq.reduce((a,f)=>Math.max(a,f.l),1), spaced=N>=7&&N>=2*maxL;
-      const ph=freq.map(()=>0); let bs=hzSolve(mkSeq(ph,bounds),N,spaced), budget=90;
+      const gvMin=freq.reduce((a,f)=>a+hzAtoms(qad.filter(it=>it.sn===f.sn)).length*Math.max(0,f.l-Math.floor(N/2)),0);
+      const ph=freq.map(()=>0); let bs=hzSolve(mkSeq(ph,bounds),N,spaced,gvMin), budget=90;
       for(let pass=0;pass<2&&bs&&!bs.good&&budget>0;pass++) for(let f=0;f<freq.length&&!bs.good&&budget>0;f++){ let keep=ph[f];
-        for(const cands of [bounds,half]) for(const t of [0,-1,1,-2,2,-3,3,-4,4,-6,6,-8,8,-10,10]){ if(budget<=0||bs.good) break; budget--; ph[f]=t/20; const r=hzSolve(mkSeq(ph,cands),N,spaced); if(r&&r.score<bs.score){ bs=r; keep=ph[f]; } }
+        for(const cands of [bounds,half]) for(const t of [0,-1,1,-2,2,-3,3,-4,4,-6,6,-8,8,-10,10]){ if(budget<=0||bs.good) break; budget--; ph[f]=t/20; const r=hzSolve(mkSeq(ph,cands),N,spaced,gvMin); if(r&&r.score<bs.score){ bs=r; keep=ph[f]; } }
         ph[f]=keep; }
       if(bs) bs.days.forEach((g,i)=>{ days[i].hz=g; const seen={}; g.forEach(z=>z.parts.forEach(p=>{ if(!seen[p.it.id]){ seen[p.it.id]=1; days[i].block.push(p.it); } })); });
     }
@@ -1963,7 +1979,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.11';
-const BUILD_TAG=' · test 22h28'; /* repère de la version test : à retirer avant le déploiement */
+const BUILD_TAG=' · test 08h41'; /* repère de la version test : à retirer avant le déploiement */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.1; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o<12||o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>{ setTimeout(q,50); setTimeout(q,400); setTimeout(q,1200); }); window.addEventListener('touchend',()=>setTimeout(q,300),{passive:true}); window.addEventListener('resize',q); f(); })();
 /* Mise à jour automatique : compare avec version.json (tout petit fichier) à l'ouverture et au retour au premier plan */
