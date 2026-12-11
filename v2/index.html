@@ -1999,7 +1999,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 15h44'; /* test */
+const BUILD_TAG=' · test 15h46'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3830,9 +3830,7 @@ function muVTick(){
   if(rms<r.floor) r.floor=Math.max(40,rms); const thr=Math.max(380,r.floor*3.5); r.k++;
   if(rms>thr){ r.voiced+=0.2; r.lastVoice=n; }
   const sec=n/16000, since=(n-r.lastVoice)/16000;
-  if(r.voiced>=0.8&&since>=1.4) muVStop();
-  else if(r.voiced<0.8&&sec>=12){ muVEnd(r); muVR=null; muVSet('idle',MU_T('Je n’ai rien entendu. Réessaie.','لم أسمع شيئًا. أعد المحاولة.')); }
-  else if(sec>=24) muVStop();
+  if(sec>=24) muVStop();
 }
 async function muVStop(){
   const r=muVR; if(!r) return; muVR=null; const n=r.st.n, pcm=Float32Array.from(r.st.buf.subarray(0,n),v=>v/32768); muVEnd(r); muVSet('busy');
@@ -3879,7 +3877,7 @@ function muHelpHTML(){
   ${st(1,MU_T('<b>Choisis</b> une sourate ou un juzz, puis touche « Commencer ».','<b>اختر</b> سورة أو جزءًا ثم المس «ابدأ».'))}
   ${st(2,MU_T('Les passages qui <b>se ressemblent</b> sont surlignés. Tu peux changer la couleur avec la pastille en haut à droite.','تُظلَّل المقاطع <b>المتشابهة</b>. يمكنك تغيير اللون من الدائرة الملوّنة في الأعلى.'))}
   ${st(3,MU_T('<b>Touche un passage surligné</b> : tu vas au verset similaire. Les flèches ‹ › passent aux autres, et « Revenir » te ramène où tu étais.','<b>المس مقطعًا مظلَّلًا</b> للانتقال إلى الآية المتشابهة. الأسهم ‹ › تنقلك إلى باقي المواضع، و«العودة» ترجعك إلى مكانك.'))}
-  ${st(4,MU_T('<b>Récite à voix haute</b> : touche le micro vert, dis quelques mots, puis touche « ‖ » (pause) pour envoyer. L’appli ouvre le passage.','<b>اقرأ بصوت مرتفع</b>: المس الميكروفون الأخضر، اقرأ بضع كلمات ثم المس زر « ‖ » (إيقاف مؤقت) للإرسال، فيفتح التطبيق المقطع.'))}
+  ${st(4,MU_T('<b>Récite</b> : touche le micro vert puis récite le verset. Touche ensuite « ‖ » (pause) pour envoyer. L’appli te trouve les mutashabihat correspondants à ta récitation.','<b>اقرأ</b>: المس الميكروفون الأخضر ثم اقرأ الآية. بعدها المس زر « ‖ » (إيقاف مؤقت) للإرسال. سيجد لك التطبيق المتشابهات المطابقة لقراءتك.'))}
   ${st('+',MU_T('Pour changer de page, utilise le menu en haut ou <b>glisse</b> à gauche ou à droite.','لتغيير الصفحة استخدم القائمة في الأعلى أو <b>اسحب</b> يمينًا أو يسارًا.'))}
   <button class="btn primary tfull" data-act="muhelpx">${MU_T('J’ai compris','فهمت')}</button></div>`;
 }
