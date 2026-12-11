@@ -583,6 +583,11 @@ html.kbd .nav,html.kbd .ctlbar{visibility:hidden}
 .qtools .qbmk{display:flex;align-items:center;justify-content:center;padding:0}.qtools .qbmk.on{border-color:#8E3B46}
 .qshbg{position:fixed;inset:0;z-index:100;background:rgba(27,43,38,.4)}
 .qsheet{position:fixed;left:0;right:0;bottom:0;z-index:101;box-sizing:border-box;background:#fff;color:#1B2B26;border-radius:24px 24px 0 0;padding:12px 18px calc(26px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(27,43,38,.18)}
+.lselbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:inherit;cursor:pointer;width:100%}.lselbtn>span:first-child{flex:1;min-width:0}.lselbtn .lmod{color:#6B665A;white-space:nowrap}.lselbtn:disabled{opacity:.5}
+.lshs{top:90px;display:flex;flex-direction:column}.lshs .lshint{margin:0 0 6px;color:#6B665A;font-size:.9rem}.lslist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lsrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid #E6E0D0;background:none;font:inherit;font-size:1.05rem;color:inherit;text-align:left;cursor:pointer}
+.lsck{width:24px;height:24px;border-radius:7px;border:2px solid #3A362C;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex:none}.lsrow.on .lsck{background:#3A362C}
+.lsfoot{display:flex;align-items:center;gap:10px;padding-top:12px}.lsfoot span{flex:1;color:#6B665A}.lsfoot .btn{min-width:110px}
 .qsheet .grip{width:40px;height:5px;border-radius:3px;background:#D9D5C5;margin:0 auto 14px}
 .qsheet h3{margin:0 0 12px;font-size:1.1rem}
 .qsheet .mk{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid #8E3B46;border-radius:16px;background:#FBF3F4}
@@ -1531,6 +1536,7 @@ function hasPages(pk){ return trackedFor(pk,state.profiles[pk].extra).some(n=>mo
 /* ---------- Interface ---------- */
 const app=document.getElementById('app'), mutaHost=document.getElementById('mutaHost'), navEl=document.getElementById('nav');
 let qv='menu', qp=1, qPop=false, qMu=null, qMuJump=null, qMuPal=false, qMuSet={t:'s',sec:'baqara',mode:'in'};
+let lSh=false;
 let LP={on:false,playing:false,done:false,s:1,a:1,b:1,i:1,tour:1,rep:1,phase:'verse',page:0,urlIdx:0};
 let LS={s:1,a:1,b:7,pa:0,pb:0,rAll:0,rAya:1,pause:0,speed:1,next:false,rec:'husary'};
 try{ const o=JSON.parse(localStorage.getItem('suivi-coran-ecouter')||'null'); if(o&&typeof o==='object'){ Object.keys(LS).forEach(k=>{ if(o[k]!==undefined) LS[k]=o[k]; }); } }catch(e){}
@@ -1997,7 +2003,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.15';
-const BUILD_TAG=' · test 15h57'; /* test */
+const BUILD_TAG=' · test 17h33'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2247,7 +2253,7 @@ const handlers={
   qmkset(){ go(()=>{ qMark={p:qp,t:Date.now()}; saveMark(); }); },
   qmkdel(){ go(()=>{ qMark=null; saveMark(); }); },
   qmkgo(){ go(()=>{ if(qMark){ qp=qMark.p; qPos={p:qp,t:Date.now()}; saveReadNow(); } }); },
-  qmenu(){ go(()=>{ if(main==='quran'&&qv==='read') saveReadNow(); main='quran'; if(qMu&&qv==='read'){ qMuSet.sec=qMu.sec; qMuSet.mode=qMu.mode; qMuSet.t=MU_SECS.find(x=>x.k===qMu.sec).t; qMu=null; qMuJump=null; qMuPal=false; qv='mset'; } else qv='menu'; }); },
+  qmenu(){ go(()=>{ lSh=false; if(main==='quran'&&qv==='read') saveReadNow(); main='quran'; if(qMu&&qv==='read'){ qMuSet.sec=qMu.sec; qMuSet.mode=qMu.mode; qMuSet.t=MU_SECS.find(x=>x.k===qMu.sec).t; qMu=null; qMuJump=null; qMuPal=false; qv='mset'; } else qv='menu'; }); },
   muturn(el){ qTurn(+el.dataset.d); },
   qpopclose(){ go(()=>{ qPop=false; }); },
   qmuta(){ go(()=>{ qPop=false; main='quran'; qv='mset'; }); },
@@ -2275,7 +2281,15 @@ const handlers={
     else LS[k]=(+LS[k]||0)+d;
     if(k==='b'&&LS.b<LS.a) LS.a=LS.b;
     lClamp(); lSave(); render(); },
-  lnext(){ LS.next=!LS.next; lSave(); render(); },
+  lsh(){ go(()=>{ lSh=true; }); },
+  lshx(){ lClamp(); lSave(); go(()=>{ lSh=false; }); },
+  ltog(el){ const n=+el.dataset.n, i=LS.sel.indexOf(n);
+    if(i>=0){ if(LS.sel.length<=1) return; LS.sel.splice(i,1); } else { LS.sel.push(n); LS.sel.sort((a,b)=>a-b); }
+    if(LS.sel.length===1&&LS.sel[0]!==LS.s){ LS.s=LS.sel[0]; LS.a=1; LS.b=lNb(LS.s); LS.pa=LS.pb=0; }
+    if(LS.sel.length>1) LS.pa=LS.pb=0;
+    lClamp(); lSave();
+    const on=LS.sel.includes(n); el.classList.toggle('on',on); el.setAttribute('aria-checked',on); el.firstElementChild.textContent=on?'✓':'';
+    const c=document.getElementById('lscnt'); if(c) c.textContent=lShCnt(); },
   lverses(el){ const f=el.dataset.f; LS.pa=0; LS.pb=0; lClamp(); lSave(); render(); if(f==='lva'||f==='lvb'){ const i=document.getElementById(f); if(i){ i.focus(); try{ i.select(); }catch(e){} } } },
   lplay(){ lStart(); go(()=>{}); },
   lstop(){ go(()=>{ lStop(); }); },
@@ -4062,6 +4076,10 @@ function lSpd(){ return LS.speed.toFixed(2).replace('.',',')+'×'; }
 function lSave(){ try{ localStorage.setItem('suivi-coran-ecouter',JSON.stringify(LS)); }catch(e){} }
 function lClamp(){
   if(!RECS.some(r=>r.k===LS.rec)) LS.rec='husary';
+  if(!Array.isArray(LS.sel)) LS.sel=[];
+  LS.sel=[...new Set(LS.sel.map(Number).filter(x=>x>=1&&x<=114))].sort((a,b)=>a-b);
+  if(!LS.sel.length) LS.sel=[clamp(Math.round(+LS.s)||1,1,114)];
+  if(LS.sel.length===1) LS.s=LS.sel[0]; else LS.pa=LS.pb=0;
   LS.s=clamp(Math.round(+LS.s)||1,1,114); const n=lNb(LS.s);
   LS.a=clamp(Math.round(+LS.a)||1,1,n); LS.b=clamp(Math.round(+LS.b)||n,LS.a,n);
   LS.rAll=clamp(Math.round(+LS.rAll)||0,0,10); LS.rAya=clamp(Math.round(+LS.rAya)||1,1,20);
@@ -4069,7 +4087,7 @@ function lClamp(){
   if(L_SPEEDS.indexOf(LS.speed)<0){ const v=+LS.speed||1; LS.speed=L_SPEEDS.reduce((b,x)=>Math.abs(x-v)<Math.abs(b-v)?x:b,1); }
   LS.pa=clamp(Math.round(+LS.pa)||0,0,604); LS.pb=clamp(Math.round(+LS.pb)||0,0,604);
   if(LS.pa||LS.pb){ LS.pa=LS.pa||LS.pb; LS.pb=LS.pb||LS.pa; if(LS.pb<LS.pa) LS.pb=LS.pa; }
-  LS.next=!!LS.next;
+  LS.next=false;
 }
 lClamp();
 const L_I={
@@ -4155,7 +4173,8 @@ function lFinish(){
 function lStart(){
   lClamp(); lSave();
   LP={on:true,playing:false,done:false,s:LS.s,a:LS.a,b:LS.b,i:LS.a,tour:1,rep:1,phase:'verse',page:0,urlIdx:0};
-  if(LS.pa>0){ LP.segs=lSegsOfPages(LS.pa,LS.pb); LP.pr=[LS.pa,LS.pb]; lSeg(0); }
+  if(LS.sel.length>1){ LP.segs=LS.sel.map(x=>({s:x,a:1,b:lNb(x)})); lSeg(0); }
+  else if(LS.pa>0){ LP.segs=lSegsOfPages(LS.pa,LS.pb); LP.pr=[LS.pa,LS.pb]; lSeg(0); }
   lPlayVerse();
 }
 function lStop(){
@@ -4189,6 +4208,11 @@ function lHL(){
 const L_MI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 const L_PI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
 const L_AR='<span class="larr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>';
+function lShHTML(){
+  const rows=SUR.map(x=>`<button type="button" class="lsrow${LS.sel.includes(x.n)?' on':''}" data-act="ltog" data-n="${x.n}" role="checkbox" aria-checked="${LS.sel.includes(x.n)}"><span class="lsck">${LS.sel.includes(x.n)?'✓':''}</span><span>${x.n} · ${esc(x.fr)}</span></button>`).join('');
+  return `<div class="qshbg" data-act="lshx"></div><div class="qsheet lshs" role="dialog" aria-label="${MU_T('Choisis tes sourates','اختر السور')}"><div class="grip"></div><h3>${MU_T('Choisis tes sourates','اختر السور')}</h3><p class="lshint">${MU_T('Touche pour cocher. La lecture suit l’ordre du Coran.','المس للتحديد. تتبع القراءة ترتيب المصحف.')}</p><div class="lslist" id="lslist">${rows}</div><div class="lsfoot"><span id="lscnt">${lShCnt()}</span><button class="btn primary" data-act="lshx">OK</button></div></div>`;
+}
+function lShCnt(){ const n=LS.sel.length; return n+' '+(n>1?MU_T('choisies','محددة'):MU_T('choisie','محددة')); }
 function listenHTML(){
   if(LP.on) return `<header class="top"><button class="back" data-act="lstop" aria-label="Fermer">‹</button><div class="qhead"><b id="ltitle"></b><span>Écouter</span></div><span style="width:44px"></span></header>
     <div class="qpage" id="ltext" lang="ar" dir="rtl"></div>
@@ -4196,9 +4220,9 @@ function listenHTML(){
       <div class="lctl"><button data-act="lskip" data-d="-1" aria-label="Verset précédent">${L_I.prev}</button><button class="lpp" id="lpp" data-act="lpp" aria-label="Pause">${L_I.pause}</button><button data-act="lskip" data-d="1" aria-label="Verset suivant">${L_I.next}</button></div></div>`;
   const st=(k,label,v)=>`<div class="lr"><span class="ll">${label}</span><div class="cc"><button data-act="lset" data-k="${k}" data-d="-1" aria-label="Moins">${L_MI}</button><output>${v}</output><button data-act="lset" data-k="${k}" data-d="1" aria-label="Plus">${L_PI}</button></div></div>`;
   const inp=(id,v,n,lab)=>`<input class="lnum" id="${id}" type="number" inputmode="numeric" min="1" max="${n}" value="${v}" aria-label="${lab}">`;
-  const n=lNb(LS.s);
+  const n=lNb(LS.s), multi=LS.sel.length>1;
   const pm=LS.pa>0, dis=pm?' disabled':'';
-  const range=pm?(LS.pa===LS.pb?'page '+LS.pa:'pages '+LS.pa+' à '+LS.pb):(LS.a===LS.b?'verset '+LS.a:'versets '+LS.a+' à '+LS.b);
+  const range=multi?(LS.sel.length+' sourates'):pm?(LS.pa===LS.pb?'page '+LS.pa:'pages '+LS.pa+' à '+LS.pb):(LS.a===LS.b?'verset '+LS.a:'versets '+LS.a+' à '+LS.b);
   const inpP=(id,v,lab)=>`<input class="lnum" id="${id}" type="number" inputmode="numeric" min="1" max="604" value="${v||''}" placeholder="—" aria-label="${lab}">`;
   const gw=(id,h)=>pm?`<div class="lgrey" data-act="lverses" data-f="${id}">${h}</div>`:h;
   return `<header class="top"><button class="back" data-act="qmenu" aria-label="Retour au choix">‹</button><h2>Écouter</h2></header>
@@ -4207,15 +4231,14 @@ function listenHTML(){
       <div><div class="lab">RÉCITATEUR</div>
       <select id="lrec" class="field" style="width:100%" aria-label="Récitateur">${RECS.map(r=>`<option value="${r.k}"${r.k===LS.rec?' selected':''}>${esc(r.n)}</option>`).join('')}</select>
       ${lRec().warsh?'<p class="shint">Warsh : le découpage des versets peut différer un peu du texte affiché.</p>':''}</div>
-      <div><div class="lab">SOURATE · ${n} VERSETS</div>
-      ${gw('lsur',`<select id="lsur" class="field" style="width:100%" aria-label="Sourate"${dis}>${SUR.map(s=>`<option value="${s.n}"${s.n===LS.s?' selected':''}>${s.n} · ${esc(s.fr)}</option>`).join('')}</select>`)}</div>
-      <div class="lrow"><div><div class="lab">DU VERSET</div>${gw('lva',inp('lva',LS.a,n,'Du verset').replace('<input','<input'+dis))}</div>${L_AR}<div><div class="lab">AU VERSET</div>${gw('lvb',inp('lvb',LS.b,n,'Au verset').replace('<input','<input'+dis))}</div></div>
-      <div class="lrow"><div><div class="lab">DE LA PAGE</div>${inpP('lpa',LS.pa,'De la page')}</div>${L_AR}<div><div class="lab">À LA PAGE</div>${inpP('lpb',LS.pb,'À la page')}</div></div></section>
+      <div><div class="lab">${multi?MU_T('SOURATES','السور'):MU_T('SOURATE','السورة')}</div>
+      <button type="button" class="field lselbtn" data-act="lsh"${pm?' disabled':''}><span>${LS.sel.map(x=>esc(SUR[x-1].fr)).join(', ')}</span><span class="lmod">${MU_T('Modifier','تعديل')} ›</span></button></div>
+      ${multi?`<p class="shint">${MU_T('Chaque sourate est lue en entier, dans l’ordre du Coran.','تُقرأ كل سورة كاملة بترتيب المصحف.')}</p>`:`<div class="lrow"><div><div class="lab">DU VERSET</div>${gw('lva',inp('lva',LS.a,n,'Du verset').replace('<input','<input'+dis))}</div>${L_AR}<div><div class="lab">AU VERSET</div>${gw('lvb',inp('lvb',LS.b,n,'Au verset').replace('<input','<input'+dis))}</div></div>
+      <div class="lrow"><div><div class="lab">DE LA PAGE</div>${inpP('lpa',LS.pa,'De la page')}</div>${L_AR}<div><div class="lab">À LA PAGE</div>${inpP('lpb',LS.pb,'À la page')}</div></div>`}</section>
     <section class="lcard lset">
-      ${st('rAya','Chaque verset',LS.rAya+'×')}${st('rAll','Toute la plage',LS.rAll?LS.rAll+'×':'∞')}${st('pause','Pause entre deux',LS.pause+' s')}${st('speed','Vitesse',lSpd())}
-      <div class="lr"><span class="ll">Sourate suivante<small>${pm?'Pas disponible avec les pages.':LS.rAll?'Quand tous les tours sont finis.':'Choisis un nombre de tours, pas ∞.'}</small></span><button class="ltg" data-act="lnext" role="switch" aria-checked="${LS.next}" aria-label="Passer à la sourate suivante"><span></span></button></div></section>
+      ${st('rAya','Chaque verset',LS.rAya+'×')}${st('rAll','Toute la plage',LS.rAll?LS.rAll+'×':'∞')}${st('pause','Pause entre deux',LS.pause+' s')}${st('speed','Vitesse',lSpd())}</section>
     <div class="savebar"><button class="btn primary" data-act="lplay" aria-label="Lancer l’écoute, ${range}">▶ Lancer l’écoute</button></div>
-    </div>`;
+    </div>${lSh?lShHTML():''}`;
 }
 document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.id==='lrec'){ LS.rec=t.value; lClamp(); lSave(); render(); return; }
