@@ -1950,9 +1950,8 @@ const SHARE_MSG={fr:`Je vous présente مراجعتنا, une appli web gratuite 
 🆕 *MAJ §V§ - LES NOUVEAUTÉS*
 ━━━━━━━━━━━━━━━
 
-🎓 *Mode enseignant(e)* : vous enseignez le Coran ? Suivez la mémorisation de vos élèves par classe et plus encore 
-🎬 *Vidéos d’aide* en français et en arabe, qu’on peut partager.
-📖 *Mode Hizb* : suivez désormais votre mémorisation par hizb.
+📖 *Lecture de sourate Al Kahf* : chaque vendredi, tu dois cocher la lecture de sourate Al Kahf.
+🔎 *Mutashabihat* : découvre les mutashabihat en tournant les pages de ton mushaf. Elles sont désormais directement surlignées et faciles à repérer.
 
 ━━━━━━━━━━━━━━━
 
@@ -1974,9 +1973,8 @@ Vous l’avez déjà ? Fermez complètement l’appli puis rouvrez-la (parfois p
 🆕 *تحديث §V§ — الجديد*
 ━━━━━━━━━━━━━━━
 
-🎓 *وضع المعلّم(ة)*: هل تعلّمون القرآن؟ يمكنكم الآن متابعة حفظ طلابكم حسب الأقسام، وغيرها من المزايا.
-🎬 *فيديوهات مساعدة* بالفرنسية والعربية، قابلة للمشاركة.
-📖 *وضع الحزب*: إمكانية متابعة الحفظ والمراجعة حسب الأحزاب.
+📖 *قراءة سورة الكهف*: كل يوم جمعة، تذكّر أن تضع علامة على قراءة سورة الكهف.
+🔎 *المتشابهات*: اكتشف المتشابهات وأنت تقلّب صفحات مصحفك. أصبحت الآن مظلَّلة مباشرةً وسهلة التمييز.
 
 ━━━━━━━━━━━━━━━
 
@@ -1999,7 +1997,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 15h46'; /* test */
+const BUILD_TAG=' · test 15h57'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
