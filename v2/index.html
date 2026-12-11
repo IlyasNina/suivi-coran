@@ -642,7 +642,7 @@ body.qwhite .credit{color:#767676}
 .qgo label{flex:1 0 100%;font-size:.88rem;color:var(--muted)}
 .qgo input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface);color:var(--ink);font:inherit}
 .muov{position:absolute;inset:0;pointer-events:none;z-index:0}.muov .mub{position:absolute;pointer-events:auto;border:0;padding:0;margin:0;background:var(--muc);border-radius:7px;mix-blend-mode:multiply;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.muov.dim .mub{opacity:.35}.muov .mub.mut,.muov.dim .mub.mut{opacity:1;background:rgba(14,107,92,.32)}
+.muov.dim .mub{opacity:.35}.muov .mub.mut,.muov.dim .mub.mut{opacity:1;animation:muhalo 2s ease-out 3}@keyframes muhalo{0%{box-shadow:0 0 0 0 var(--muh)}70%{box-shadow:0 0 0 12px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}.muspace{height:84px}
 .muon .qline,.muon .qban,.muon .qbism{position:relative;z-index:1;pointer-events:none}
 .muchip{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);border-radius:99px;padding:7px 11px;font:inherit;font-size:.82rem;font-weight:700;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mupal i,.mupals i{display:inline-block;width:20px;height:20px;border-radius:99px;border:1.5px solid rgba(0,0,0,.18)}
@@ -1995,7 +1995,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 12h43'; /* test */
+const BUILD_TAG=' · test 13h10'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3768,7 +3768,7 @@ function muInk(sp){ const r=sp.getBoundingClientRect(), g=sp.firstElementChild||
   return {l:r.right-m.actualBoundingBoxLeft*sx, r:r.right+m.actualBoundingBoxRight*sx}; }
 function muBands(box){
   const X=muIndex(); box.style.position='relative'; box.classList.add('muon'); const old=box.querySelector('.muov'); if(old) old.remove();
-  const ov=document.createElement('div'); ov.className='muov'; ov.style.setProperty('--muc',MU_COLS[muCol][0]); const br=box.getBoundingClientRect();
+  const ov=document.createElement('div'); ov.className='muov'; ov.style.setProperty('--muc',MU_COLS[muCol][0]); ov.style.setProperty('--muh',MU_COLS[muCol][0].replace(/[\d.]+\)$/,'.9)')); const br=box.getBoundingClientRect();
   const cur=qMuJump&&qMuJump.list[qMuJump.i], T=cur&&cur.p===qp?new Set(cur.ids):null;
   ov.classList.toggle('dim',!!T);
   box.querySelectorAll('.qline').forEach(ln=>{ const kids=[...ln.children]; const ids=kids.map(k=>{ const m=k.className.match(/\bw(\d+)/); return m?+m[1]:0; }); const ink=kids.map(muInk); const lr=ln.getBoundingClientRect();
@@ -3852,7 +3852,7 @@ function quranHTML(){
     return `<header class="top"><button class="back" data-act="qmenu" aria-label="Retour au choix">‹</button>
       <div class="qhead"><b>Page ${p}</b><span>${esc(SUR[s1-1].fr)}</span></div>
       ${qMu?muToolsHTML():`<div class="qtools"><select id="qmode" class="qsel" aria-label="Version du mushaf">${Object.keys(QVERS).map(k=>`<option value="${k}"${k===qVer?' selected':''}>${QVERS[k][0]}</option>`).join('')}</select><button class="vbtn qbmk${qMark?' on':''}" data-act="qmkopen" aria-label="Marque-page">${BMK_SVG(!!qMark,22)}</button><button class="vbtn" data-act="qlist" aria-label="Liste des sourates et aller à une page">☰</button></div></header>`}
-      <div class="qpage${qTaj()?' qtaj':''}${qImg()?' qimg':''}" id="qtext" lang="ar" dir="rtl">${qImg()?`<img class="qpic" alt="Page ${p}" src="${qImgUrl(p,0)}" data-k="0" onerror="qImgErr(this)">`:''}</div><div id="qmeas" class="qmeas" lang="ar" dir="rtl" aria-hidden="true"></div>${qMu?muBarHTML():''}${sh?markSheetHTML(p):''}`;
+      <div class="qpage${qTaj()?' qtaj':''}${qImg()?' qimg':''}" id="qtext" lang="ar" dir="rtl">${qImg()?`<img class="qpic" alt="Page ${p}" src="${qImgUrl(p,0)}" data-k="0" onerror="qImgErr(this)">`:''}</div><div id="qmeas" class="qmeas" lang="ar" dir="rtl" aria-hidden="true"></div>${qMu?muBarHTML()+(qMuJump?'<div class="muspace"></div>':''):''}${sh?markSheetHTML(p):''}`;
   }
   const r=qPos?SUR[surOfAyah(QPAGE[qPos.p])-1]:null;
   return `<div class="qmenu"><h1>Coran</h1>
