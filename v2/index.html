@@ -641,6 +641,19 @@ body.qwhite .credit{color:#767676}
 .qgo{display:flex;gap:8px;align-items:center;padding-top:14px;flex-wrap:wrap}
 .qgo label{flex:1 0 100%;font-size:.88rem;color:var(--muted)}
 .qgo input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface);color:var(--ink);font:inherit}
+.muov{position:absolute;inset:0;pointer-events:none;z-index:0}.muov .mub{position:absolute;pointer-events:auto;border:0;padding:0;margin:0;background:var(--muc);border-radius:7px;mix-blend-mode:multiply;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.muov.dim .mub{opacity:.35}.muov .mub.mut,.muov.dim .mub.mut{opacity:1;background:rgba(14,107,92,.32)}
+.muon .qline,.muon .qban,.muon .qbism{position:relative;z-index:1;pointer-events:none}
+.muchip{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);border-radius:99px;padding:7px 11px;font:inherit;font-size:.82rem;font-weight:700;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mupal i,.mupals i{display:inline-block;width:20px;height:20px;border-radius:99px;border:1.5px solid rgba(0,0,0,.18)}
+.mupals{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 2px 10px}.mupals span{font-size:.85rem;color:var(--muted);margin-inline-end:4px}.mupals button{border:0;background:none;padding:4px;border-radius:99px}.mupals button[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
+.mubar{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;gap:8px;align-items:center}
+.mubar .mur{flex:1;min-width:0;border:0;background:#1B2B26;color:#fff;border-radius:99px;padding:12px 14px;font:inherit;font-weight:700;font-size:.92rem;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mubar .mun{display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px}.mubar .mun button{border:0;background:none;font-size:1.3rem;width:38px;height:38px;color:var(--ink)}.mubar .mun b{font-size:.9rem;min-width:30px;text-align:center}
+.muset h3{margin:18px 0 10px;font-size:1.05rem}.museg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:0 0 10px}.museg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font:inherit;color:var(--muted)}.museg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:700}
+.murow{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 8px;font:inherit;color:var(--ink);text-align:start}.murow.on{border:2px solid var(--accent)}
+.murow i{width:18px;height:18px;border-radius:99px;border:2px solid var(--line);flex:none}.murow.on i{border:6px solid var(--accent)}
+.mustart{width:100%;margin-top:16px;min-height:50px}.muhint{color:var(--muted);font-size:.88rem;margin:12px 2px}.mufiche{display:block;margin:6px auto 0}
 .qrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);border-radius:14px;min-height:52px;padding:6px 14px;width:100%;text-align:left}
 .qrow .num{min-width:2ch;color:var(--muted);font-variant-numeric:tabular-nums}
 .qrow .fr{flex:1;min-width:0;font-weight:600}
@@ -1512,13 +1525,13 @@ function hasPages(pk){ return trackedFor(pk,state.profiles[pk].extra).some(n=>mo
 
 /* ---------- Interface ---------- */
 const app=document.getElementById('app'), mutaHost=document.getElementById('mutaHost'), navEl=document.getElementById('nav');
-let qv='menu', qp=1, qPop=false;
+let qv='menu', qp=1, qPop=false, qMu=null, qMuJump=null, qMuPal=false, qMuSet={t:'s',sec:'baqara',mode:'in'};
 let LP={on:false,playing:false,done:false,s:1,a:1,b:1,i:1,tour:1,rep:1,phase:'verse',page:0,urlIdx:0};
 let LS={s:1,a:1,b:7,pa:0,pb:0,rAll:0,rAya:1,pause:0,speed:1,next:false,rec:'husary'};
 try{ const o=JSON.parse(localStorage.getItem('suivi-coran-ecouter')||'null'); if(o&&typeof o==='object'){ Object.keys(LS).forEach(k=>{ if(o[k]!==undefined) LS[k]=o[k]; }); } }catch(e){}
 const QVERS={tajwid:['Hafs · Tajwîd','easyquran.com/hafs-tajweed/','jpg','abarizqon/quran-pages-images'],madina:['Hafs · Médine','kfgqpc/hafs-wasat/','jpg'],warsh:['Warch','kfgqpc/warsh/','jpg']};
 let qVer='tajwid'; try{ const v=localStorage.getItem('suivi-coran-ver'); if(v&&QVERS[v]) qVer=v; }catch(e){}
-const qImg=()=>!!QVERS[qVer][1], qTaj=()=>qVer==='ttaj';
+const qImg=()=>!qMu&&!!QVERS[qVer][1], qTaj=()=>qVer==='ttaj';
 const Q_CDN=[r=>'https://cdn.jsdelivr.net/gh/'+r+'@main/',r=>'https://raw.githubusercontent.com/'+r+'/main/'];
 function qImgUrl(p,k){ const v=QVERS[qVer]; return Q_CDN[k||0](v[3]||'QuranHub/quran-pages-images')+v[1]+p+'.'+v[2]; }
 const qbackEl=document.getElementById('qback');
@@ -1982,7 +1995,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 12h05'; /* test */
+const BUILD_TAG=' · test 12h43'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2234,7 +2247,20 @@ const handlers={
   qmkgo(){ go(()=>{ if(qMark){ qp=qMark.p; qPos={p:qp,t:Date.now()}; saveReadNow(); } }); },
   qmenu(){ go(()=>{ if(main==='quran'&&qv==='read') saveReadNow(); main='quran'; qv='menu'; }); },
   qpopclose(){ go(()=>{ qPop=false; }); },
-  qmuta(){ go(()=>{ qPop=false; main='muta'; }); },
+  qmuta(){ go(()=>{ qPop=false; main='quran'; qv='mset'; }); },
+  mut(el){ go(()=>{ qMuSet.t=el.dataset.t; }); },
+  musec(el){ go(()=>{ qMuSet.sec=el.dataset.k; }); },
+  mumode(el){ go(()=>{ qMuSet.mode=el.dataset.m; }); },
+  mustart(){ go(()=>{ const sec=MU_SECS.find(x=>x.k===qMuSet.sec); qMu={sec:qMuSet.sec,mode:qMuSet.mode}; qMuJump=null; qMuPal=false; main='quran'; qv='read'; qp=sec.p; }); },
+  muset(){ go(()=>{ if(qMu){ qMuSet.sec=qMu.sec; qMuSet.mode=qMu.mode; qMuSet.t=MU_SECS.find(x=>x.k===qMu.sec).t; } qv='mset'; }); },
+  muoff(){ go(()=>{ qMu=null; qMuJump=null; qMuPal=false; }); },
+  mupal(){ go(()=>{ qMuPal=!qMuPal; }); },
+  mucol(el){ go(()=>{ muCol=el.dataset.c; try{ localStorage.setItem('suivi-coran-mucol',muCol); }catch(e){} qMuPal=false; }); },
+  mufiches(){ go(()=>{ qMu=null; qMuJump=null; main='muta'; }); },
+  mugo(el){ const t=muTargets(el.dataset.ids); if(!t.list.length) return; go(()=>{ qMuJump={list:t.list,i:t.i,from:(qMuJump?qMuJump.from:qp)}; qp=t.list[t.i].p; }); },
+  mustep(el){ if(!qMuJump) return; go(()=>{ const n=qMuJump.list.length; qMuJump.i=(qMuJump.i+(+el.dataset.d)+n)%n; qp=qMuJump.list[qMuJump.i].p; }); },
+  muback(){ if(!qMuJump) return; go(()=>{ qp=qMuJump.from; qMuJump=null; }); },
+
   qlisten(){ go(()=>{ qPop=false; main='quran'; qv='listen'; }); },
   qvclose(){ qSelClear(); },
   lset(el){ const k=el.dataset.k, d=+el.dataset.d;
@@ -2253,7 +2279,7 @@ const handlers={
     if(n<LP.a||n>LP.b){ if(!LP.segs) return; const k=LP.si+d; if(k<0||k>=LP.segs.length) return; lSeg(k); if(d<0) LP.i=LP.b; } else LP.i=n;
     LP.rep=1; LP.done=false; lPlayVerse(); },
   lspd(el){ const i=L_SPEEDS.indexOf(LS.speed); LS.speed=L_SPEEDS[clamp(i+(+el.dataset.d),0,L_SPEEDS.length-1)]; lSave(); if(lAud&&LP.phase==='verse'){ lAud.defaultPlaybackRate=LS.speed; lAud.playbackRate=LS.speed; } const o=document.getElementById('lspd'); if(o) o.textContent=lSpd(); },
-  qread(el){ go(()=>{ qPop=false; main='quran'; qv='read'; if(el.dataset.p){ qp=+el.dataset.p; qPos={p:qp,t:Date.now()}; saveReadNow(); } else if(qPos){ qp=qPos.p; } }); },
+  qread(el){ go(()=>{ qPop=false; main='quran'; qv='read'; qMu=null; qMuJump=null; if(el.dataset.p){ qp=+el.dataset.p; qPos={p:qp,t:Date.now()}; saveReadNow(); } else if(qPos){ qp=qPos.p; } }); },
   qlist(){ go(()=>{ saveReadNow(); qv='list'; }); },
   qsur(el){ go(()=>{ qp=pageOfAyah(sFirst[+el.dataset.n-1]); qPos={p:qp,t:Date.now()}; saveReadNow(); qv='read'; }); },
   qstep(el){ qTurn(+el.dataset.d); },
@@ -3711,8 +3737,80 @@ function qImgErr(im){ const k=+im.dataset.k+1; if(k<Q_CDN.length){ im.dataset.k=
 function qLayout(){
   if(qImg()) return;
   const box=document.getElementById('qtext'); if(!box) return;
+  if(qMu){ qLayoutInto(box,qp,false,id=>'w'+id); muBands(box); return; }
   qLayoutInto(box,qp,false);
 }
+/* ===== Mutashabihat dans le Coran : passages communs (4 mots et plus) surlignés sur la page ===== */
+const MU_T=(fr,ar)=>LANG==='ar'?ar:fr;
+const MU_SECS=[{k:'baqara',t:'s',n:2,p:2},{k:'imran',t:'s',n:3,p:50},{k:'amma',t:'j',j:30,p:582},{k:'tabarak',t:'j',j:29,p:562},{k:'qad',t:'j',j:28,p:542}];
+const MU_COLS={bleu:['rgba(80,200,220,.40)','Bleu','أزرق'],jaune:['rgba(255,210,60,.50)','Jaune','أصفر'],vert:['rgba(110,200,120,.40)','Vert','أخضر'],rose:['rgba(240,140,185,.40)','Rose','وردي'],orange:['rgba(255,160,70,.42)','Orange','برتقالي'],violet:['rgba(160,140,235,.40)','Violet','بنفسجي']};
+let muCol='bleu'; try{ const c=localStorage.getItem('suivi-coran-mucol'); if(c&&MU_COLS[c]) muCol=c; }catch(e){}
+function muName(k){ const x=MU_SECS.find(z=>z.k===k); if(!x) return k; if(x.t==='s') return LANG==='ar'?SUR[x.n-1].ar:SUR[x.n-1].fr; const j=JUZ.find(z=>z.num===x.j); return LANG==='ar'?('جزء '+(j?j.ar:x.j)):('Juzz '+(j?j.fr.replace(/^Juzz /,''):x.j)); }
+function muOther(k){ return k==='baqara'?'imran':k==='imran'?'baqara':null; }
+function muLabel(m){ return m.mode==='with'?muName(m.sec)+' ↔ '+muName(muOther(m.sec)):muName(m.sec); }
+let muW2A=null, muA2W=null;
+function muBase(){ if(muW2A) return; muW2A=new Int32Array(QG.length+2); muA2W={}; let a=1; for(let i=1;i<=QG.length;i++){ muW2A[i]=a; if(QMK.has(i)) a++; else (muA2W[a]=muA2W[a]||[]).push(i); } }
+function muPageOf(id){ let lo=1, hi=604; while(lo<hi){ const m=(lo+hi+1)>>1; if(QSTART[m]<=id) lo=m; else hi=m-1; } return lo; }
+let muIdx=null;
+function muIndex(){
+  const key=qMu.sec+'|'+qMu.mode; if(muIdx&&muIdx.key===key) return muIdx;
+  if(!window.__MSECS) ensureMuta(); muBase();
+  const sk=qMu.mode==='with'?'bqim':qMu.sec, D=window.__MSECS[sk].data, multi=['amma','tabarak','qad','bqim'].includes(sk);
+  const byN={}; D.verses.forEach(v=>byN[v.n]=v);
+  const gA=n=>{ const v=byN[n]; return multi?sFirst[v.s-1]+v.a-1:sFirst[(sk==='imran'?3:2)-1]+n-1; };
+  const W=new Map(), G=[];
+  D.groups.filter(g=>g.nw>=4).forEach(g=>{ const occ=[]; g.occ.forEach(o=>{ const A=gA(o.v), ids=muA2W[A]||[], set=[]; o.sp.forEach(([a,b])=>{ for(let k=a;k<=b;k++) if(ids[k]) set.push(ids[k]); }); if(set.length) occ.push({A,ids:set,p:muPageOf(set[0])}); });
+    if(occ.length<2) return; const gi=G.length; G.push(occ); occ.forEach((o,oi)=>o.ids.forEach(id=>{ const L=W.get(id)||[]; L.push([gi,oi]); W.set(id,L); })); });
+  muIdx={key,W,G}; return muIdx;
+}
+function muInk(sp){ const r=sp.getBoundingClientRect(), g=sp.firstElementChild||sp, cs=getComputedStyle(g); const cv=muInk.c||(muInk.c=document.createElement('canvas').getContext('2d'));
+  cv.font=cs.fontSize+' '+cs.fontFamily; cv.direction='rtl'; cv.textAlign='right'; const m=cv.measureText(g.textContent); const sx=m.width?r.width/m.width:1;
+  return {l:r.right-m.actualBoundingBoxLeft*sx, r:r.right+m.actualBoundingBoxRight*sx}; }
+function muBands(box){
+  const X=muIndex(); box.style.position='relative'; box.classList.add('muon'); const old=box.querySelector('.muov'); if(old) old.remove();
+  const ov=document.createElement('div'); ov.className='muov'; ov.style.setProperty('--muc',MU_COLS[muCol][0]); const br=box.getBoundingClientRect();
+  const cur=qMuJump&&qMuJump.list[qMuJump.i], T=cur&&cur.p===qp?new Set(cur.ids):null;
+  ov.classList.toggle('dim',!!T);
+  box.querySelectorAll('.qline').forEach(ln=>{ const kids=[...ln.children]; const ids=kids.map(k=>{ const m=k.className.match(/\bw(\d+)/); return m?+m[1]:0; }); const ink=kids.map(muInk); const lr=ln.getBoundingClientRect();
+    let i=0; while(i<kids.length){ if(!X.W.has(ids[i])){ i++; continue; } let j=i; while(j+1<kids.length&&X.W.has(ids[j+1])) j++;
+      const mid=(k,side)=>{ const n=side==='L'?k+1:k-1; if(n<0||n>=kids.length) return side==='L'?ink[k].l-3:ink[k].r+3; return side==='L'?(ink[k].l+ink[n].r)/2:(ink[k].r+ink[n].l)/2; };
+      let L=1e9,R=-1e9; for(let k=i;k<=j;k++){ L=Math.min(L,mid(k,'L')); R=Math.max(R,mid(k,'R')); }
+      const run=ids.slice(i,j+1), on=T&&run.some(id=>T.has(id));
+      const b=document.createElement('button'); b.type='button'; b.className='mub'+(on?' mut':''); b.dataset.act='mugo'; b.dataset.ids=run.join(','); b.setAttribute('aria-label',MU_T('Voir le verset similaire','عرض الآية المتشابهة'));
+      b.style.cssText='left:'+(L-br.left)+'px;width:'+(R-L)+'px;top:'+(lr.top-br.top+lr.height*0.08)+'px;height:'+(lr.height*0.84)+'px'; ov.appendChild(b); i=j+1; } });
+  box.prepend(ov);
+}
+function muTargets(idsStr){
+  const X=muIndex(), ids=idsStr.split(',').map(Number), mine=new Set(ids), A0=muW2A[ids[0]], seen=new Set(), out=[];
+  ids.forEach(id=>(X.W.get(id)||[]).forEach(([gi,oi])=>{ X.G[gi].forEach((o,k)=>{ if(k===oi||o.ids.some(x=>mine.has(x))||seen.has(o.A)) return; seen.add(o.A); out.push(o); }); }));
+  out.sort((a,b)=>a.A-b.A); let st=out.findIndex(o=>o.A>A0); if(st<0) st=0;
+  if(qMu.mode==='with'){ const s0=surOfAyah(A0), oth=out.filter(o=>surOfAyah(o.A)!==s0), same=out.filter(o=>surOfAyah(o.A)===s0); return {list:oth.concat(same),i:0}; }
+  return {list:out,i:st};
+}
+function muBarHTML(){
+  if(!qMuJump) return ''; const f=qMuJump.from, s=SUR[surOfAyah(QPAGE[f])-1], n=qMuJump.list.length;
+  return `<div class="mubar"><button class="mur" data-act="muback">${MU_T('← Revenir à','→ العودة إلى')} ${esc(LANG==='ar'?s.ar:s.fr)} · ${MU_T('p.','ص')} ${f}</button>${n>1?`<span class="mun"><button data-act="mustep" data-d="-1" aria-label="${MU_T('Précédent','السابق')}">‹</button><b>${qMuJump.i+1}/${n}</b><button data-act="mustep" data-d="1" aria-label="${MU_T('Suivant','التالي')}">›</button></span>`:''}</div>`;
+}
+function muToolsHTML(){
+  return `<div class="qtools"><button class="muchip" data-act="muset">${esc(muLabel(qMu))} ▾</button><button class="vbtn mupal" data-act="mupal" aria-label="${MU_T('Couleur du surlignage','لون التظليل')}"><i style="background:${MU_COLS[muCol][0]}"></i></button><button class="vbtn" data-act="muoff" aria-label="${MU_T('Quitter les mutashabihat','الخروج من المتشابهات')}">✕</button></div></header>`
+   +(qMuPal?`<div class="mupals"><span>${MU_T('Couleur du surlignage','لون التظليل')}</span>${Object.keys(MU_COLS).map(k=>`<button data-act="mucol" data-c="${k}" aria-pressed="${k===muCol}" aria-label="${MU_T(MU_COLS[k][1],MU_COLS[k][2])}"><i style="background:${MU_COLS[k][0]}"></i></button>`).join('')}</div>`:'');
+}
+function muSetHTML(){
+  const S=qMuSet, list=MU_SECS.filter(x=>x.t===S.t);
+  if(!list.some(x=>x.k===S.sec)) S.sec=list[0].k; const oth=muOther(S.sec); if(S.mode==='with'&&!oth) S.mode='in';
+  const row=(act,attrs,on,txt)=>`<button class="murow${on?' on':''}" data-act="${act}" ${attrs} aria-pressed="${on}"><span>${txt}</span><i aria-hidden="true"></i></button>`;
+  return `<header class="top"><button class="back" data-act="qmenu" aria-label="${MU_T('Retour','رجوع')}">‹</button><h2>Mutashabihat</h2></header>
+  <div class="muset"><h3>${MU_T('Où veux-tu réviser les moutachabihat ?','أين تريد مراجعة المتشابهات؟')}</h3>
+  <div class="museg"><button data-act="mut" data-t="s" aria-pressed="${S.t==='s'}">${MU_T('Une sourate','سورة')}</button><button data-act="mut" data-t="j" aria-pressed="${S.t==='j'}">${MU_T('Un juzz','جزء')}</button></div>
+  ${list.map(x=>row('musec',`data-k="${x.k}"`,S.sec===x.k,esc(muName(x.k)))).join('')}
+  <h3>${MU_T('Quels versets similaires ?','أيّ الآيات المتشابهة؟')}</h3>
+  ${row('mumode','data-m="in"',S.mode==='in',LANG==='ar'?'داخل '+esc(muName(S.sec))+' فقط':'Seulement dans '+esc(muName(S.sec)))}
+  ${oth?row('mumode','data-m="with"',S.mode==='with',MU_T('Avec ','مع ')+esc(muName(oth))):''}
+  <button class="btn primary mustart" data-act="mustart">${MU_T('Commencer la lecture','ابدأ القراءة')}</button>
+  <p class="muhint">${MU_T('Les passages communs de 4 mots ou plus sont surlignés. Touche un passage pour aller au verset similaire.','تُظلَّل المقاطع المشتركة من 4 كلمات فأكثر. المس مقطعًا للانتقال إلى الآية المتشابهة.')}</p>
+  <button class="link mufiche" data-act="mufiches">${MU_T('Voir les fiches (ancien écran)','عرض البطاقات (الشاشة القديمة)')}</button></div>`;
+}
+
 function qLayoutInto(box,p,tag,cf){
   const L=pageLines(p);
   const W=box.clientWidth; if(!W) return;
@@ -3748,12 +3846,13 @@ function quranHTML(){
     <div class="qgo"><label for="qpg">Aller à la page</label><input id="qpg" type="number" inputmode="numeric" min="1" max="604" placeholder="1 à 604"><button class="vbtn" data-act="qgoto">Ouvrir</button></div>
     <div class="qlist">${SUR.map(s=>`<button class="qrow" data-act="qsur" data-n="${s.n}" ${qPos&&surOfAyah(QPAGE[qPos.p])===s.n?'aria-current="true"':''}><span class="num">${s.n}</span><span class="fr">${esc(s.fr)}</span><span class="ar" lang="ar" dir="rtl">${s.ar}</span></button>`).join('')}</div>`+credit;
   }
+  if(qv==='mset') return muSetHTML();
   if(qv==='read'){
     const p=qp, first=QPAGE[p], s1=surOfAyah(first), sh=qSheet; qSheet=false;
     return `<header class="top"><button class="back" data-act="qmenu" aria-label="Retour au choix">‹</button>
       <div class="qhead"><b>Page ${p}</b><span>${esc(SUR[s1-1].fr)}</span></div>
-      <div class="qtools"><select id="qmode" class="qsel" aria-label="Version du mushaf">${Object.keys(QVERS).map(k=>`<option value="${k}"${k===qVer?' selected':''}>${QVERS[k][0]}</option>`).join('')}</select><button class="vbtn qbmk${qMark?' on':''}" data-act="qmkopen" aria-label="Marque-page">${BMK_SVG(!!qMark,22)}</button><button class="vbtn" data-act="qlist" aria-label="Liste des sourates et aller à une page">☰</button></div></header>
-      <div class="qpage${qTaj()?' qtaj':''}${qImg()?' qimg':''}" id="qtext" lang="ar" dir="rtl">${qImg()?`<img class="qpic" alt="Page ${p}" src="${qImgUrl(p,0)}" data-k="0" onerror="qImgErr(this)">`:''}</div><div id="qmeas" class="qmeas" lang="ar" dir="rtl" aria-hidden="true"></div>${sh?markSheetHTML(p):''}`;
+      ${qMu?muToolsHTML():`<div class="qtools"><select id="qmode" class="qsel" aria-label="Version du mushaf">${Object.keys(QVERS).map(k=>`<option value="${k}"${k===qVer?' selected':''}>${QVERS[k][0]}</option>`).join('')}</select><button class="vbtn qbmk${qMark?' on':''}" data-act="qmkopen" aria-label="Marque-page">${BMK_SVG(!!qMark,22)}</button><button class="vbtn" data-act="qlist" aria-label="Liste des sourates et aller à une page">☰</button></div></header>`}
+      <div class="qpage${qTaj()?' qtaj':''}${qImg()?' qimg':''}" id="qtext" lang="ar" dir="rtl">${qImg()?`<img class="qpic" alt="Page ${p}" src="${qImgUrl(p,0)}" data-k="0" onerror="qImgErr(this)">`:''}</div><div id="qmeas" class="qmeas" lang="ar" dir="rtl" aria-hidden="true"></div>${qMu?muBarHTML():''}${sh?markSheetHTML(p):''}`;
   }
   const r=qPos?SUR[surOfAyah(QPAGE[qPos.p])-1]:null;
   return `<div class="qmenu"><h1>Coran</h1>
@@ -4064,6 +4163,7 @@ function isMulti(){ return MULTI.indexOf(SEC)>=0; }
 const JUZNAME={amma:'Juzz Amma',tabarak:'Juzz Tabarak',qad:'Juzz Qad Sami’a',bqim:'entre Al Baqara et Al Imran'};
 let V, G, byN = {}, SEC = 'baqara';
 const SECS = {baqara:{data:DATA}, imran:{data:DATA_IMRAN}, amma:{data:DATA_AMMA}, tabarak:{data:DATA_TABARAK}, qad:{data:DATA_QAD}, bqim:{data:DATA_BQIM}};
+  window.__MSECS=SECS;
 function vnum(v){ return isMulti() ? v.s+':'+v.a : String(v.n); }
 function vlabel(v){ return isMulti() ? (LANG==='ar'&&SUR[v.s-1]?SUR[v.s-1].ar:v.sn)+' · verset '+v.a+'' : 'Verset '+v.n; }
 function inTxt(){ return isMulti() ? 'dans '+JUZNAME[SEC] : 'dans la sourate'; }
