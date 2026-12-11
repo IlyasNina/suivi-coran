@@ -586,7 +586,7 @@ html.kbd .nav,html.kbd .ctlbar{visibility:hidden}
 .lselbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:inherit;cursor:pointer;width:100%}.lselbtn>span:first-child{flex:1;min-width:0}.lselbtn .lmod{color:#6B665A;white-space:nowrap}.lselbtn:disabled{opacity:.5}
 .lshs{top:90px;display:flex;flex-direction:column}.lshs .lshint{margin:0 0 6px;color:#6B665A;font-size:.9rem}.lslist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .lsrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid #E6E0D0;background:none;font:inherit;font-size:1.05rem;color:inherit;text-align:left;cursor:pointer}
-.lsck{width:24px;height:24px;border-radius:7px;border:2px solid #3A362C;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex:none}.lsrow.on .lsck{background:#3A362C}
+.lsck{touch-action:none;width:24px;height:24px;border-radius:7px;border:2px solid #3A362C;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex:none}.lsrow.on .lsck{background:#3A362C}
 .lsfoot{display:flex;align-items:center;gap:10px;padding-top:12px}.lsfoot span{flex:1;color:#6B665A}.lsfoot .btn{min-width:110px}
 .qsheet .grip{width:40px;height:5px;border-radius:3px;background:#D9D5C5;margin:0 auto 14px}
 .qsheet h3{margin:0 0 12px;font-size:1.1rem}
@@ -2003,7 +2003,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.15';
-const BUILD_TAG=' · test 17h40'; /* test */
+const BUILD_TAG=' · test 17h46'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2283,13 +2283,7 @@ const handlers={
     lClamp(); lSave(); render(); },
   lsh(){ go(()=>{ lSh=true; }); },
   lshx(){ lClamp(); lSave(); go(()=>{ lSh=false; }); },
-  ltog(el){ const n=+el.dataset.n, i=LS.sel.indexOf(n);
-    if(i>=0){ LS.sel.splice(i,1); } else { LS.sel.push(n); LS.sel.sort((a,b)=>a-b); }
-    if(LS.sel.length===1&&LS.sel[0]!==LS.s){ LS.s=LS.sel[0]; LS.a=1; LS.b=lNb(LS.s); LS.pa=LS.pb=0; }
-    if(LS.sel.length>1) LS.pa=LS.pb=0;
-    lClamp(); lSave();
-    const on=LS.sel.includes(n); el.classList.toggle('on',on); el.setAttribute('aria-checked',on); el.firstElementChild.textContent=on?'✓':'';
-    const c=document.getElementById('lscnt'); if(c) c.textContent=lShCnt(); },
+  ltog(el){ if(lDragSkip) return; const n=+el.dataset.n; lSetRow(n,!LS.sel.includes(n)); lSelPost(); },
   lverses(el){ const f=el.dataset.f; LS.pa=0; LS.pb=0; lClamp(); lSave(); render(); if(f==='lva'||f==='lvb'){ const i=document.getElementById(f); if(i){ i.focus(); try{ i.select(); }catch(e){} } } },
   lplay(){ if(!LS.sel.length) return; lStart(); go(()=>{}); },
   lstop(){ go(()=>{ lStop(); }); },
@@ -4207,9 +4201,37 @@ function lHL(){
 const L_MI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 const L_PI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
 const L_AR='<span class="larr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>';
+let lDragSkip=false, lDrag=null;
+function lSetRow(n,on){
+  const i=LS.sel.indexOf(n);
+  if(on&&i<0){ LS.sel.push(n); LS.sel.sort((a,b)=>a-b); } else if(!on&&i>=0) LS.sel.splice(i,1); else return;
+  const el=document.querySelector('.lsrow[data-n="'+n+'"]'); if(el){ el.classList.toggle('on',on); el.setAttribute('aria-checked',on); el.firstElementChild.textContent=on?'✓':''; }
+}
+function lSelPost(){
+  if(LS.sel.length===1&&LS.sel[0]!==LS.s){ LS.s=LS.sel[0]; LS.a=1; LS.b=lNb(LS.s); LS.pa=LS.pb=0; }
+  if(LS.sel.length>1) LS.pa=LS.pb=0;
+  lClamp(); lSave(); const c=document.getElementById('lscnt'); if(c) c.textContent=lShCnt();
+}
+/* glisser le doigt sur les cases pour cocher (ou décocher) plusieurs sourates d'un coup */
+document.addEventListener('pointerdown',e=>{
+  const ck=e.target.closest&&e.target.closest('.lsck'); if(!ck||!lSh) return;
+  const row=ck.closest('.lsrow'), n=+row.dataset.n; lDragSkip=true;
+  lDrag={on:!LS.sel.includes(n),last:n,y:e.clientY,t:null};
+  lSetRow(n,lDrag.on); lSelPost();
+  lDrag.t=setInterval(()=>{ const L=document.getElementById('lslist'); if(!L||!lDrag) return; const r=L.getBoundingClientRect(), y=lDrag.y;
+    if(y<r.top+50) L.scrollTop-=12; else if(y>r.bottom-50) L.scrollTop+=12; lDragAt(lDrag.x,y); },30);
+  lDrag.x=e.clientX;
+});
+function lDragAt(x,y){
+  if(!lDrag||x==null) return; const el=document.elementFromPoint(x,y), row=el&&el.closest&&el.closest('.lsrow'); if(!row) return;
+  const n=+row.dataset.n, a=Math.min(n,lDrag.last), b=Math.max(n,lDrag.last);
+  if(n!==lDrag.last){ for(let k=a;k<=b;k++) lSetRow(k,lDrag.on); lDrag.last=n; lSelPost(); }
+}
+document.addEventListener('pointermove',e=>{ if(!lDrag) return; lDrag.x=e.clientX; lDrag.y=e.clientY; lDragAt(e.clientX,e.clientY); });
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{ if(!lDrag) return; clearInterval(lDrag.t); lDrag=null; setTimeout(()=>{ lDragSkip=false; },80); }));
 function lShHTML(){
   const rows=SUR.map(x=>`<button type="button" class="lsrow${LS.sel.includes(x.n)?' on':''}" data-act="ltog" data-n="${x.n}" role="checkbox" aria-checked="${LS.sel.includes(x.n)}"><span class="lsck">${LS.sel.includes(x.n)?'✓':''}</span><span>${x.n} · ${esc(x.fr)}</span></button>`).join('');
-  return `<div class="qshbg" data-act="lshx"></div><div class="qsheet lshs" role="dialog" aria-label="${MU_T('Choisis tes sourates','اختر السور')}"><div class="grip"></div><h3>${MU_T('Choisis tes sourates','اختر السور')}</h3><p class="lshint">${MU_T('Touche pour cocher. La lecture suit l’ordre du Coran.','المس للتحديد. تتبع القراءة ترتيب المصحف.')}</p><div class="lslist" id="lslist">${rows}</div><div class="lsfoot"><span id="lscnt">${lShCnt()}</span><button class="btn primary" data-act="lshx">OK</button></div></div>`;
+  return `<div class="qshbg" data-act="lshx"></div><div class="qsheet lshs" role="dialog" aria-label="${MU_T('Choisis tes sourates','اختر السور')}"><div class="grip"></div><h3>${MU_T('Choisis tes sourates','اختر السور')}</h3><p class="lshint">${MU_T('Touche une case, ou glisse le doigt sur les cases pour en cocher plusieurs. La lecture suit l’ordre du Coran.','المس مربعًا، أو مرّر إصبعك على المربعات لتحديد عدة سور. تتبع القراءة ترتيب المصحف.')}</p><div class="lslist" id="lslist">${rows}</div><div class="lsfoot"><span id="lscnt">${lShCnt()}</span><button class="btn primary" data-act="lshx">OK</button></div></div>`;
 }
 function lShCnt(){ const n=LS.sel.length; return n+' '+(n>1?MU_T('choisies','محددة'):MU_T('choisie','محددة')); }
 function listenHTML(){
