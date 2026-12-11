@@ -11,3 +11,4 @@
 - `1.16.10/index.html` : copie exacte de la racine en 1.16.10 (commit `3223176`), sauvegardée avant la 1.16.11 (barre du bas : décalage iOS plus prudent).
 - `1.16.11/index.html` : copie exacte de la racine en 1.16.11 (commit `07c0429`), sauvegardée avant la 1.16.12 (mode hizb : passages supplémentaires dans l’ordre logique).
 - `1.16.12/index.html` : copie exacte de la racine en 1.16.12 (commit `fb0c725`), sauvegardée avant la 1.16.13 (arabe : un seul nom de sourate, en calligraphie).
+- `1.16.13/index.html` : copie exacte de la racine en 1.16.13 (commit `835da82`), sauvegardée avant la 1.16.14 (barre du bas toujours en bas, vidéos arabes corrigées).
