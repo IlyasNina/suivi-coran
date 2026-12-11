@@ -643,6 +643,8 @@ body.qwhite .credit{color:#767676}
 .qgo input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface);color:var(--ink);font:inherit}
 .muov{position:absolute;inset:0;pointer-events:none;z-index:0}.muov .mub{position:absolute;pointer-events:auto;border:0;padding:0;margin:0;background:var(--muc);border-radius:7px;mix-blend-mode:multiply;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .muov.dim .mub{opacity:.35}.muov .mub.mut,.muov.dim .mub.mut{opacity:1;animation:muhalo 6s ease-in-out 1}@keyframes muhalo{0%{box-shadow:0 0 0 0 var(--muh)}10%{box-shadow:0 0 0 9px var(--muh)}30%{box-shadow:0 0 0 4px var(--muh)}50%{box-shadow:0 0 0 9px var(--muh)}70%{box-shadow:0 0 0 4px var(--muh)}85%{box-shadow:0 0 0 8px var(--muh)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.qzoom{overflow:hidden}.qzoom .qpic{transform:scale(1.5);transform-origin:50% 40%}
+.muon .qban{background:#fff url(banner.png) center/100% 100% no-repeat;color:#111;box-shadow:none;border-radius:0;padding:0;border:0}.muon .qban::before,.muon .qban::after{display:none}.muon .qban .qbt{background:none;box-shadow:none;color:#111;padding:0;height:80%}
 .muon .qline,.muon .qban,.muon .qbism{position:relative;z-index:1;pointer-events:none}
 .muchip{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);border-radius:99px;padding:7px 11px;font:inherit;font-size:.82rem;font-weight:700;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mupal i,.mupals i{display:inline-block;width:20px;height:20px;border-radius:99px;border:1.5px solid rgba(0,0,0,.18)}
@@ -1996,7 +1998,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 13h46'; /* test */
+const BUILD_TAG=' · test 14h11'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3793,8 +3795,10 @@ function muBarHTML(){
   if(!qMuJump) return ''; const f=qMuJump.from, s=SUR[surOfAyah(QPAGE[f])-1], n=qMuJump.list.length;
   return `<div class="mubar"><button class="mur" data-act="muback">${MU_T('← Revenir à','→ العودة إلى')} ${esc(LANG==='ar'?s.ar:s.fr)} · ${MU_T('p.','ص')} ${f}</button>${n>1?`<span class="mun"><button data-act="mustep" data-d="-1" aria-label="${MU_T('Précédent','السابق')}">‹</button><b>${qMuJump.i+1}/${n}</b><button data-act="mustep" data-d="1" aria-label="${MU_T('Suivant','التالي')}">›</button></span>`:''}</div>`;
 }
+const MU_RNG={baqara:[2,49],imran:[50,76],amma:[582,604],tabarak:[562,581],qad:[542,561]};
+function muRange(){ if(!qMu) return [1,604]; if(qMu.mode==='with') return [2,76]; return MU_RNG[qMu.sec]||[1,604]; }
 function muToolsHTML(){
-  const opts=[]; for(let n=1;n<=604;n++){ const sr=SUR[surOfAyah(QPAGE[n])-1]; opts.push(`<option value="${n}"${n===qp?' selected':''}>${n} · ${esc(LANG==='ar'?sr.ar:sr.fr)}</option>`); }
+  const R=muRange(), opts=[]; for(let n=R[0];n<=R[1];n++){ const sr=SUR[surOfAyah(QPAGE[n])-1]; opts.push(`<option value="${n}"${n===qp?' selected':''}>${n} · ${esc(LANG==='ar'?sr.ar:sr.fr)}</option>`); }
   return `<select id="mupg" class="qsel mupsel" aria-label="${MU_T('Aller à la page','انتقل إلى الصفحة')}">${opts.join('')}</select><div class="qtools"><button class="vbtn mupal" data-act="mupal" aria-label="${MU_T('Couleur du surlignage','لون التظليل')}"><i style="background:${MU_COLS[muCol][0]}"></i></button></div></header>`
   +(qMuPal?`<div class="mupals"><span>${MU_T('Couleur du surlignage','لون التظليل')}</span>${Object.keys(MU_COLS).map(k=>`<button data-act="mucol" data-c="${k}" aria-pressed="${k===muCol}" aria-label="${MU_T(MU_COLS[k][1],MU_COLS[k][2])}"><i style="background:${MU_COLS[k][0]}"></i></button>`).join('')}</div>`:'');
 }
@@ -3832,6 +3836,7 @@ function qLayoutInto(box,p,tag,cf){
   let mx=0; box.querySelectorAll('.qline.j').forEach(ln=>{ let t=0; for(const k of ln.children) t+=k.getBoundingClientRect().width; t+=(ln.children.length-1)*qGap*f; if(t>mx) mx=t; });
   let f2=f;
   if(mx>0){ const sc=1.15; if(sc>1.01){ f2=f*sc; const lh2=Math.min(lh,f2*2.2); box.style.fontSize=f2+'px'; box.style.lineHeight=lh2+'px'; box.querySelectorAll('.qline,.qban,.qbism').forEach(e=>{ e.style.height=lh2+'px'; }); } }
+  if(p===1){ let mw=0; box.querySelectorAll('.qline').forEach(ln=>{ let t=0; for(const k of ln.children) t+=k.getBoundingClientRect().width; if(t>mw) mw=t; }); if(mw>0){ const sc=Math.min(1.9,W*0.92/mw); if(sc>1.05){ f2*=sc; const lh3=Math.min(availH/10,f2*2.3); box.style.fontSize=f2+'px'; box.style.lineHeight=lh3+'px'; box.querySelectorAll('.qline,.qban,.qbism').forEach(e=>{ e.style.height=lh3+'px'; }); const pd=box.firstElementChild; if(pd&&!pd.className) pd.style.height=Math.max(0,(availH-L.length*lh3)/3)+'px'; } } }
   qFit(box,W,f2);
 }
 function markSheetHTML(p){
@@ -3855,7 +3860,7 @@ function quranHTML(){
     return `<header class="top"><button class="back" data-act="qmenu" aria-label="Retour au choix">‹</button>
       ${qMu?'':`<div class="qhead"><b>Page ${p}</b><span>${esc(SUR[s1-1].fr)}</span></div>`}
       ${qMu?muToolsHTML():`<div class="qtools"><select id="qmode" class="qsel" aria-label="Version du mushaf">${Object.keys(QVERS).map(k=>`<option value="${k}"${k===qVer?' selected':''}>${QVERS[k][0]}</option>`).join('')}</select><button class="vbtn qbmk${qMark?' on':''}" data-act="qmkopen" aria-label="Marque-page">${BMK_SVG(!!qMark,22)}</button><button class="vbtn" data-act="qlist" aria-label="Liste des sourates et aller à une page">☰</button></div></header>`}
-      <div class="qpage${qTaj()?' qtaj':''}${qImg()?' qimg':''}" id="qtext" lang="ar" dir="rtl">${qImg()?`<img class="qpic" alt="Page ${p}" src="${qImgUrl(p,0)}" data-k="0" onerror="qImgErr(this)">`:''}</div><div id="qmeas" class="qmeas" lang="ar" dir="rtl" aria-hidden="true"></div>${qMu?muBarHTML():''}${sh?markSheetHTML(p):''}`;
+      <div class="qpage${qTaj()?' qtaj':''}${qImg()?' qimg':''}${qImg()&&p<=2&&qVer!=='tajwid'?' qzoom':''}" id="qtext" lang="ar" dir="rtl">${qImg()?`<img class="qpic" alt="Page ${p}" src="${qImgUrl(p,0)}" data-k="0" onerror="qImgErr(this)">`:''}</div><div id="qmeas" class="qmeas" lang="ar" dir="rtl" aria-hidden="true"></div>${qMu?muBarHTML():''}${sh?markSheetHTML(p):''}`;
   }
   const r=qPos?SUR[surOfAyah(QPAGE[qPos.p])-1]:null;
   return `<div class="qmenu"><h1>Coran</h1>
@@ -3874,13 +3879,14 @@ function afterQuran(){
   }
 }
 function qTurn(d){
-  const n=qp+d; if(n<1||n>604) return;
+  const n=qp+d, R=muRange(); if(n<R[0]||n>R[1]) return;
   go(()=>{ qp=n; qPos={p:qp,t:Date.now()}; saveReadNow(); });
 }
 let tx=0, ty=0, tt=0;
-document.addEventListener('touchstart',e=>{ if(main!=='quran'||qv!=='read'||!e.target.closest('#qtext')) return; const t=e.changedTouches[0]; tx=t.clientX; ty=t.clientY; tt=Date.now(); },{passive:true});
+const swOK=t=>!!t.closest&&!t.closest('header,.nav,.mubar,.mupals,select,input,.qsheet,.qbar');
+document.addEventListener('touchstart',e=>{ if(main!=='quran'||qv!=='read'||!swOK(e.target)) return; const t=e.changedTouches[0]; tx=t.clientX; ty=t.clientY; tt=Date.now(); },{passive:true});
 document.addEventListener('touchend',e=>{
-  if(main!=='quran'||qv!=='read'||!tt||!e.target.closest('#qtext')) return;
+  if(main!=='quran'||qv!=='read'||!tt||!swOK(e.target)) return;
   const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty; const quick=Date.now()-tt<700; tt=0;
   if(quick&&Math.abs(dx)>55&&Math.abs(dy)<45) qTurn(dx>0?1:-1);   /* on tire la page vers la droite : page suivante, comme dans un mushaf */
 },{passive:true});
