@@ -415,6 +415,7 @@ html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i
 .tl-v{--dc:var(--v-bg)}
 .tl-o{--dc:var(--o-bg)}
 .tl-b{--dc:var(--b-line)}
+.tl-k{--dc:var(--accent)}.tl-k h4{color:var(--accent)}.tl-k .tl-dot.on{background:var(--accent);border-color:var(--accent);color:#fff}.kahf{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .bl{margin:6px 0 0;padding-left:20px}
 .bl li{font-size:1.05rem;margin:3px 0}
 .bl li::marker{color:var(--muted)}
@@ -1500,7 +1501,7 @@ function dayComplete(pk,wd,d){
   const sc=daySecs(pk,d);
   if(!d.block.length&&!sc.oranges.length&&!sc.blues.length) return false;
   const dn=doneOf(pk,wd);
-  return (!d.block.length||dn.b)&&(!sc.oranges.length||dn.r)&&(!sc.blues.length||dn.p);
+  return (!d.block.length||dn.b)&&(!sc.oranges.length||dn.r)&&(!sc.blues.length||dn.p)&&(wd!==4||!!dn.k);
 }
 function counts(pk){
   const m=state.profiles[pk].marks, c={v:0,o:0,b:0,e:0,n:0,total:itemsFor(pk).length};
@@ -1713,6 +1714,8 @@ function planHTML(){
     if(d.block.length) secs.push(['tl-v',SYCHK,'b','Révision qadima','',d.hz?hizbLines(d.hz):bulletLines(d.block),dn.b]);
     if(oranges.length) secs.push(['tl-o',SYCHK,'r','Pages fragiles','',`<ul class="bl">${oranges.map(it=>{ const x=(dn.x||[]).indexOf(it.id)>=0; return `<li><button type="button" class="fp${x?' x':''}" data-act="fstrike" data-id="${esc(it.id)}" aria-pressed="${x}">${esc(itemLabel(it))}</button></li>`; }).join('')}</ul>`,dn.r]);
     if(blues.length) secs.push(['tl-b',SYCHK,'p','Révision jadida','',`<ul class="bl">${blues.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.p]);
+    /* Le vendredi : lecture de la sourate Al Kahf (un cercle de plus, pour tout le monde) */
+    if(selDay===4) secs.push(['tl-k',SYCHK,'k','Lecture d’Al Kahf','',`<ul class="bl"><li><button type="button" class="kahf" data-act="qread" data-p="293">${LANG==='ar'?'سورة الكهف · ص 293 إلى 304':'Al Kahf · p. 293 à 304'}<span aria-hidden="true"> ↗</span></button></li></ul>`,dn.k]);
     if(!secs.length){
       // rien à afficher ce jour-là
     } else {
@@ -1979,7 +1982,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 11h25'; /* test */
+const BUILD_TAG=' · test 12h05'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2207,7 +2210,7 @@ function toggleDone(sec){
   const wk=wkKey(mondayOf(new Date())), done=state.profiles[pk].done;
   done[wk]=done[wk]||{};
   const d=done[wk][selDay]=done[wk][selDay]||{b:0,r:0,p:0};
-  if(sec==='all'){ const v=(d.b&&d.r)?0:1; d.b=v; d.r=v; d.p=v; if(v) d.x=fragIds(); else delete d.x; }
+  if(sec==='all'){ const v=(d.b&&d.r)?0:1; d.b=v; d.r=v; d.p=v; if(selDay===4) d.k=v; if(v) d.x=fragIds(); else delete d.x; }
   else { d[sec]=d[sec]?0:1; if(sec==='r'){ if(d.r) d.x=fragIds(); else delete d.x; } }
   save();
 }
@@ -4589,7 +4592,7 @@ const G=[
 ['Semaine du {}','أسبوع {}'],['Jours de la semaine','أيام الأسبوع'],['Aujourd’hui','اليوم'],
 ['Aucune page ni sourate n’est encore colorée.','لم تُلوَّن أي صفحة أو سورة بعد.'],
 ['Marque ce qui est appris pour que le plan se construise.','علّم ما حفظته ليُبنى البرنامج.'],['Aller au suivi','الذهاب إلى المتابعة'],
-['Révision qadima','مراجعة قديمة'],['Révision jadida','مراجعة جديدة'],['Pages fragiles','الصفحات الضعيفة'],
+['Révision qadima','مراجعة قديمة'],['Lecture d’Al Kahf','قراءة سورة الكهف'],['Révision jadida','مراجعة جديدة'],['Pages fragiles','الصفحات الضعيفة'],
 ['Mouraja’a terminée','تمّت المراجعة'],['J’ai terminé ma mouraja’a','أنهيت مراجعتي'],
 ['Touche chaque rond quand la partie est faite : le bouton s’allume tout seul.','المس كل دائرة عند إنهاء الجزء: يضيء الزر وحده.'],
 ['Revue chaque jour.','تُراجَع كل يوم.'],
