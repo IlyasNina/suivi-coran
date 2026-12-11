@@ -650,6 +650,7 @@ body.qwhite .credit{color:#767676}
 .mupal i,.mupals i{display:inline-block;width:20px;height:20px;border-radius:99px;border:1.5px solid rgba(0,0,0,.18)}
 .mupals{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 2px 10px}.mupals span{font-size:.85rem;color:var(--muted);margin-inline-end:4px}.mupals button{border:0;background:none;padding:4px;border-radius:99px}.mupals button[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
 .mupsel{flex:1;min-width:0;max-width:none!important;height:44px;font-weight:700;text-align:center;text-align-last:center}.qtools .mupal{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}.mupg{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;height:40px}.mupg button{border:0;background:none;font-size:1.4rem;width:40px;height:38px;color:var(--ink);padding:0}.mupg button:disabled{opacity:.3}.mupn{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mupn input{width:64px;border:0;background:none;text-align:center;font:inherit;font-weight:700;font-size:1rem;color:var(--ink);padding:0;-moz-appearance:textfield}.mupn input::-webkit-outer-spin-button,.mupn input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.mupn small{font-size:.68rem;color:#767676}
+.mumic{display:flex;align-items:center;justify-content:center;padding:0;color:#0E6B5C;width:44px;height:44px;border-radius:50%}.mumic svg{width:22px;height:22px}.mumic.rec{background:#C7342B!important;border-color:#C7342B!important;color:#fff!important;animation:mumicp 1.2s ease-in-out infinite}.mumic .tfspin{width:22px;height:22px;border-width:2.5px;border-color:rgba(14,107,92,.25);border-top-color:#0E6B5C}@keyframes mumicp{0%,100%{box-shadow:0 0 0 0 rgba(199,52,43,.5)}50%{box-shadow:0 0 0 8px rgba(199,52,43,0)}}.muvs{position:fixed;left:12px;right:12px;top:calc(var(--bar-h,56px) + env(safe-area-inset-top,0px) + 6px);z-index:32;background:#fff;border:1.5px solid #d9cfb8;border-radius:14px;padding:9px 12px;text-align:center;font-size:.88rem;color:#1B2B26;box-shadow:0 4px 16px rgba(0,0,0,.12)}.muvs[hidden]{display:none}.muvs b{display:block;font-size:.95rem}
 .mubar{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;gap:8px;align-items:center}
 .mubar .mur{flex:1;min-width:0;border:0;background:#1B2B26;color:#fff;border-radius:99px;padding:12px 14px;font:inherit;font-weight:700;font-size:.92rem;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mubar .mun{display:flex;align-items:center;gap:2px;border-radius:99px;padding:3px;color:#1B2B26;flex:none}.mubar .mun b small{display:block;font-weight:400;font-size:.62rem}.mubar .mun button{border:0;background:none;font-size:1.6rem;width:40px;height:40px;color:#1B2B26;padding:0}.mubar .mun b{font-size:.95rem;min-width:56px;text-align:center;line-height:1.1}
@@ -1998,7 +1999,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 14h40'; /* test */
+const BUILD_TAG=' · test 14h51'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2254,6 +2255,7 @@ const handlers={
   qmuta(){ go(()=>{ qPop=false; main='quran'; qv='mset'; }); },
   mut(el){ go(()=>{ qMuSet.t=el.dataset.t; }); },
   musec(el){ go(()=>{ qMuSet.sec=el.dataset.k; }); },
+  mumic(){ muVToggle(); },
   mumode(el){ go(()=>{ qMuSet.mode=el.dataset.m; }); },
   mustart(){ go(()=>{ const sec=MU_SECS.find(x=>x.k===qMuSet.sec); qMu={sec:qMuSet.sec,mode:qMuSet.mode}; qMuJump=null; qMuPal=false; main='quran'; qv='read'; qp=sec.p; }); },
   muset(){ go(()=>{ if(qMu){ qMuSet.sec=qMu.sec; qMuSet.mode=qMu.mode; qMuSet.t=MU_SECS.find(x=>x.k===qMu.sec).t; } qv='mset'; }); },
@@ -2982,12 +2984,12 @@ function tSplit16(b,N){
   cuts.push(N); const parts=[]; for(let i=0;i<cuts.length-1;i++) parts.push(b.subarray(cuts[i],cuts[i+1])); return parts;
 }
 /* capture du son en continu, ramené à 16 kHz et gardé en entiers : on n'a jamais besoin de tout relire */
-function tFreeCapStart(stream,ac){
+function tFreeCapStart(stream,ac,mx){ const FM=mx||T_FMAX;
   const src=ac.createMediaStreamSource(stream), proc=ac.createScriptProcessor(4096,1,1), ratio=ac.sampleRate/16000, H=12, g=Math.min(1,7200*2/ac.sampleRate), TB=64, tab=new Float32Array(2*H*TB+1);
   for(let q=0;q<tab.length;q++){ const d=q/TB-H, a=Math.PI*g*d, sc=Math.abs(a)<1e-9?1:Math.sin(a)/a; tab[q]=g*sc*(0.5+0.5*Math.cos(Math.PI*d/H)); }
-  const st={ac,src,proc,buf:new Int16Array(T_FMAX),n:0,carry:new Float32Array(2*H),pos:H,ptr:0,lastN:0,busy:false,slow:0,fail:0,t:null,cap:null,wl:null,gone:false,E:[]};
+  const st={ac,src,proc,buf:new Int16Array(FM),n:0,carry:new Float32Array(2*H),pos:H,ptr:0,lastN:0,busy:false,slow:0,fail:0,t:null,cap:null,wl:null,gone:false,E:[]};
   proc.onaudioprocess=e=>{ if(st.gone) return; const x=e.inputBuffer.getChannelData(0), z=new Float32Array(st.carry.length+x.length); z.set(st.carry); z.set(x,st.carry.length); let pos=st.pos;
-    while(pos+H<z.length&&st.n<T_FMAX){ const i0=Math.floor(pos)-H+1; let sum=0; for(let k=i0;k<i0+2*H;k++){ const d=k-pos+H; const q=Math.round(d*TB); sum+=(z[k]||0)*tab[q<0?0:(q>=tab.length?tab.length-1:q)]; } sum=sum<-1?-1:sum>1?1:sum; st.buf[st.n++]=sum*32767; pos+=ratio; }
+    while(pos+H<z.length&&st.n<FM){ const i0=Math.floor(pos)-H+1; let sum=0; for(let k=i0;k<i0+2*H;k++){ const d=k-pos+H; const q=Math.round(d*TB); sum+=(z[k]||0)*tab[q<0?0:(q>=tab.length?tab.length-1:q)]; } sum=sum<-1?-1:sum>1?1:sum; st.buf[st.n++]=sum*32767; pos+=ratio; }
     const k0=Math.max(0,Math.floor(pos)-H); st.carry=z.slice(k0); st.pos=pos-k0; };
   src.connect(proc); proc.connect(ac.destination); return st;
 }
@@ -3791,6 +3793,70 @@ function muTargets(idsStr){
   if(qMu.mode==='with'){ const s0=surOfAyah(A0), oth=out.filter(o=>surOfAyah(o.A)!==s0), same=out.filter(o=>surOfAyah(o.A)===s0); return {list:oth.concat(same),i:0}; }
   return {list:out,i:st};
 }
+/* ===== Recherche vocale (Mutashabihat) : tu récites quelques mots, l'appli ouvre le passage dans l'ordre du Coran ===== */
+let muV={st:'idle',msg:''}, muVR=null, muVTm=null;
+function muVInner(){ const st=muV.st;
+  if(st==='rec') return `<b>${MU_T('Je t’écoute…','أستمع إليك…')}</b> ${MU_T('Récite quelques mots, puis fais une pause.','اقرأ بضع كلمات ثم توقّف قليلًا.')}`;
+  if(st==='loading') return MU_T('Préparation du modèle de reconnaissance (une seule fois)…','تحضير نموذج التعرّف (مرة واحدة)…');
+  if(st==='busy') return MU_T('Recherche du passage…','جارٍ البحث عن المقطع…');
+  return esc(muV.msg||''); }
+function muVPaint(){ const m=document.getElementById('mumic'), e=document.getElementById('muvs');
+  if(m){ m.className='vbtn mumic '+muV.st; m.innerHTML=(muV.st==='loading'||muV.st==='busy')?'<span class="tfspin"></span>':T_MIC; }
+  if(e){ const h=muVInner(); e.innerHTML=h; e.hidden=!h; } }
+function muVSet(st,msg){ muV={st,msg:msg||''}; clearTimeout(muVTm); if(st==='idle'&&msg) muVTm=setTimeout(()=>{ if(muV.st==='idle'){ muV.msg=''; muVPaint(); } },7000); muVPaint(); }
+function muVEnd(r){ if(!r) return; r.st.gone=true; clearInterval(r.t); try{ r.st.proc.disconnect(); r.st.src.disconnect(); }catch(e){} try{ r.st.ac.close(); }catch(e){} try{ r.stream.getTracks().forEach(t=>t.stop()); }catch(e){} }
+async function muVToggle(){
+  if(!qMu) return;
+  if(muV.st==='rec'){ muVStop(); return; }
+  if(muV.st==='loading'||muV.st==='busy') return;
+  const AC=window.AudioContext||window.webkitAudioContext; let ac=null; try{ ac=new AC(); if(ac.resume) ac.resume(); }catch(e){}
+  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}); }
+  catch(e){ try{ ac&&ac.close(); }catch(_){} muVSet('idle',MU_T('Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.','الميكروفون محظور. افتح التطبيق في Safari واسمح بالميكروفون.')); return; }
+  if(!ac){ stream.getTracks().forEach(t=>t.stop()); muVSet('idle',MU_T('Ce navigateur ne permet pas l’enregistrement.','هذا المتصفح لا يدعم التسجيل.')); return; }
+  muVSet('loading');
+  try{ await tLoadModel(); if(!tWarm){ tWarm=1; try{ await tRecognize(new Float32Array(16000*3)); }catch(_){} } }
+  catch(e){ stream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} muVSet('idle',MU_T('Le chargement n’a pas abouti. Réessaie.','لم يكتمل التحميل. أعد المحاولة.')); return; }
+  if(!qMu){ stream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} muVSet('idle'); return; }
+  const st=tFreeCapStart(stream,ac,16000*25); muVR={st,stream,floor:1e9,voiced:0,lastVoice:0,k:0};
+  muVSet('rec'); muVR.t=setInterval(muVTick,200);
+}
+function muVTick(){
+  const r=muVR; if(!r) return; if(!qMu||main!=='quran'||qv!=='read'){ muVEnd(r); muVR=null; muVSet('idle'); return; }
+  const st=r.st, n=st.n, W=3200; if(n<W) return; let e=0; for(let i=n-W;i<n;i++){ const v=st.buf[i]; e+=v*v; } const rms=Math.sqrt(e/W);
+  if(rms<r.floor) r.floor=Math.max(40,rms); const thr=Math.max(380,r.floor*3.5); r.k++;
+  if(rms>thr){ r.voiced+=0.2; r.lastVoice=n; }
+  const sec=n/16000, since=(n-r.lastVoice)/16000;
+  if(r.voiced>=0.8&&since>=1.4) muVStop();
+  else if(r.voiced<0.8&&sec>=12){ muVEnd(r); muVR=null; muVSet('idle',MU_T('Je n’ai rien entendu. Réessaie.','لم أسمع شيئًا. أعد المحاولة.')); }
+  else if(sec>=24) muVStop();
+}
+async function muVStop(){
+  const r=muVR; if(!r) return; muVR=null; const n=r.st.n, pcm=Float32Array.from(r.st.buf.subarray(0,n),v=>v/32768); muVEnd(r); muVSet('busy');
+  try{
+    let text=''; for(const part of tSplit(pcm)){ const t=await tRecognize(part); if(t) text+=(text?' ':'')+t; }
+    const R=text.split(/\s+/).map(tNorm).filter(Boolean); const hit=muVMatch(R);
+    if(!qMu){ muVSet('idle'); return; }
+    if(!hit){ muVSet('idle',MU_T('Introuvable. Réessaie en récitant un peu plus de mots.','لم أجده. أعد المحاولة بقراءة كلمات أكثر.')); return; }
+    muVSet('idle'); const list=hit.slice().sort((a,b)=>a.A-b.A);
+    go(()=>{ qMuJump={list,i:0,from:(qMuJump?qMuJump.from:qp)}; qp=list[0].p; qPos={p:qp,t:Date.now()}; });
+  }catch(e){ muVSet('idle',MU_T('Analyse impossible. Réessaie.','تعذّر التحليل. أعد المحاولة.')); }
+}
+/* texte (normalisé) d'un passage surligné */
+function muVWords(o){ const ids=muA2W[o.A]||[], ws=(T_AYAH[o.A-1]||'').split(/\s+/).map(tNorm).filter(Boolean); return o.ids.map(id=>ws[ids.indexOf(id)]||'').filter(Boolean); }
+/* plus longue suite commune (mots proches acceptés) entre ce qui est entendu et un passage */
+function muVLcs(R,T){
+  const eq=(a,b)=>{ if(a===b) return true; if(a.length<3||b.length<3) return false; const d=a.length-b.length; if(d>3||d<-3) return false; return tLev(a,b)/Math.max(a.length,b.length)<=0.34; };
+  const m=R.length,n=T.length; let prev=new Array(n+1).fill(0);
+  for(let i=1;i<=m;i++){ const cu=[0]; for(let j=1;j<=n;j++) cu[j]=eq(R[i-1],T[j-1])?prev[j-1]+1:Math.max(prev[j],cu[j-1]); prev=cu; }
+  return prev[n];
+}
+/* retourne la liste des passages (toutes les occurrences) du groupe reconnu, ou null */
+function muVMatch(R){
+  R=R.map(tFold); if(R.length<2) return null; const X=muIndex(); let best=null,bl=0,bc=0,bt=1e9;
+  X.G.forEach(g=>{ g.forEach(o=>{ const T=(o.__w||(o.__w=muVWords(o))).map(tFold); if(T.length<2) return; const L=muVLcs(R,T), c=L/Math.min(R.length,T.length);
+    if(L>=3&&c>=0.6&&(L>bl||(L===bl&&(c>bc||(c===bc&&T.length<bt))))){ best=g; bl=L; bc=c; bt=T.length; } }); });
+  return best;
+}
 function muBarHTML(){
   if(!qMuJump) return ''; const f=qMuJump.from, n=qMuJump.list.length, hc=MU_COLS[muCol][0].replace(/[\d.]+\)$/,'.85)');
   return `<div class="mubar"><button class="mur" data-act="muback">${MU_T('← Revenir','→ العودة')} · ${MU_T('p.','ص')} ${f}</button>${n>1?`<span class="mun" style="background:${hc}"><button data-act="mustep" data-d="-1" aria-label="${MU_T('Précédent','السابق')}">‹</button><b>${qMuJump.i+1}/${n}<small>${MU_T('similaires','متشابهة')}</small></b><button data-act="mustep" data-d="1" aria-label="${MU_T('Suivant','التالي')}">›</button></span>`:''}</div>`;
@@ -3799,7 +3865,7 @@ const MU_RNG={baqara:[2,49],imran:[50,76],amma:[582,604],tabarak:[562,581],qad:[
 function muRange(){ if(!qMu) return [1,604]; if(qMu.mode==='with') return [2,76]; return MU_RNG[qMu.sec]||[1,604]; }
 function muToolsHTML(){
   const R=muRange(), opts=[]; for(let n=R[0];n<=R[1];n++){ const sr=SUR[surOfAyah(QPAGE[n])-1]; opts.push(`<option value="${n}"${n===qp?' selected':''}>${MU_T('p. ','ص ')}${n} · ${esc(LANG==='ar'?sr.ar:sr.fr)}</option>`); }
-  return `<select id="mupg" class="qsel mupsel" aria-label="${MU_T('Aller à la page','انتقل إلى الصفحة')}">${opts.join('')}</select><div class="qtools"><button class="vbtn mupal" data-act="mupal" aria-label="${MU_T('Couleur du surlignage','لون التظليل')}"><i style="background:${MU_COLS[muCol][0]}"></i></button></div></header>`
+  return `<select id="mupg" class="qsel mupsel" aria-label="${MU_T('Aller à la page','انتقل إلى الصفحة')}">${opts.join('')}</select><div class="qtools"><button id="mumic" class="vbtn mumic ${muV.st}" data-act="mumic" aria-label="${MU_T('Recherche vocale','بحث صوتي')}">${muV.st==='loading'||muV.st==='busy'?'<span class="tfspin"></span>':T_MIC}</button><button class="vbtn mupal" data-act="mupal" aria-label="${MU_T('Couleur du surlignage','لون التظليل')}"><i style="background:${MU_COLS[muCol][0]}"></i></button></div></header><div id="muvs" class="muvs"${muVInner()?'':' hidden'}>${muVInner()}</div>`
   +(qMuPal?`<div class="mupals"><span>${MU_T('Couleur du surlignage','لون التظليل')}</span>${Object.keys(MU_COLS).map(k=>`<button data-act="mucol" data-c="${k}" aria-pressed="${k===muCol}" aria-label="${MU_T(MU_COLS[k][1],MU_COLS[k][2])}"><i style="background:${MU_COLS[k][0]}"></i></button>`).join('')}</div>`:'');
 }
 function muSelN(S){ const x=MU_SECS.find(z=>z.k===S.sec); return x?(x.t==='s'?x.n:x.j):0; }
