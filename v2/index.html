@@ -415,7 +415,7 @@ html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i
 .tl-v{--dc:var(--v-bg)}
 .tl-o{--dc:var(--o-bg)}
 .tl-b{--dc:var(--b-line)}
-.tl-k{--dc:var(--accent)}.tl-k h4{color:var(--accent)}.tl-k .tl-dot.on{background:var(--accent);border-color:var(--accent);color:#fff}.kahf{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.tl-k{--dc:#6B4FA3}.tl-k h4{color:#6B4FA3}.tl-k .tl-dot.on{background:#6B4FA3;border-color:#6B4FA3;color:#fff}.kahf{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .bl{margin:6px 0 0;padding-left:20px}
 .bl li{font-size:1.05rem;margin:3px 0}
 .bl li::marker{color:var(--muted)}
@@ -1731,7 +1731,7 @@ function planHTML(){
     if(oranges.length) secs.push(['tl-o',SYCHK,'r','Pages fragiles','',`<ul class="bl">${oranges.map(it=>{ const x=(dn.x||[]).indexOf(it.id)>=0; return `<li><button type="button" class="fp${x?' x':''}" data-act="fstrike" data-id="${esc(it.id)}" aria-pressed="${x}">${esc(itemLabel(it))}</button></li>`; }).join('')}</ul>`,dn.r]);
     if(blues.length) secs.push(['tl-b',SYCHK,'p','Révision jadida','',`<ul class="bl">${blues.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.p]);
     /* Le vendredi : lecture de la sourate Al Kahf (un cercle de plus, pour tout le monde) */
-    if(selDay===4) secs.push(['tl-k',SYCHK,'k','Lecture d’Al Kahf','',`<ul class="bl"><li><button type="button" class="kahf" data-act="qread" data-p="293">${LANG==='ar'?'سورة الكهف · ص 293 إلى 304':'Al Kahf · p. 293 à 304'}<span aria-hidden="true"> ↗</span></button></li></ul>`,dn.k]);
+    if(selDay===4) secs.push(['tl-k',SYCHK,'k','Lecture sourate Al Kahf','',`<ul class="bl"><li><button type="button" class="kahf" data-act="qread" data-p="293">${LANG==='ar'?'سورة الكهف':'Al Kahf'}<span aria-hidden="true"> ↗</span></button></li></ul>`,dn.k]);
     if(!secs.length){
       // rien à afficher ce jour-là
     } else {
@@ -1998,7 +1998,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 14h23'; /* test */
+const BUILD_TAG=' · test 14h40'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3612,7 +3612,7 @@ Object.assign(handlers,{
 });
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='tnote'){ const P=state.profiles[pk]; if(!P) return; const v=e.target.value.slice(0,600); if(v.trim()) P.note=v; else delete P.note; save(); } });
 
-document.addEventListener('change',e=>{
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='musel'){ const n=+e.target.value, x=MU_SECS.find(z=>z.t===qMuSet.t&&(qMuSet.t==='s'?z.n:z.j)===n); if(x) go(()=>{ qMuSet.sec=x.k; if(!muOther(x.k)) qMuSet.mode='in'; }); return; }
   const id=e.target&&e.target.id;
   if(id==='qmode'){ if(qPos) saveReadNow(); qVer=e.target.value; try{ localStorage.setItem('suivi-coran-ver',qVer); }catch(_){} qPos=qPosV[qVer]||null; if(qPos) qp=qPos.p; render(); return; }
   if(id==='tsur'){ TS.sur=+e.target.value; TS.pf=''; TS.pt=''; if(TS.kind==='pages') render(); }
@@ -3802,20 +3802,25 @@ function muToolsHTML(){
   return `<select id="mupg" class="qsel mupsel" aria-label="${MU_T('Aller à la page','انتقل إلى الصفحة')}">${opts.join('')}</select><div class="qtools"><button class="vbtn mupal" data-act="mupal" aria-label="${MU_T('Couleur du surlignage','لون التظليل')}"><i style="background:${MU_COLS[muCol][0]}"></i></button></div></header>`
   +(qMuPal?`<div class="mupals"><span>${MU_T('Couleur du surlignage','لون التظليل')}</span>${Object.keys(MU_COLS).map(k=>`<button data-act="mucol" data-c="${k}" aria-pressed="${k===muCol}" aria-label="${MU_T(MU_COLS[k][1],MU_COLS[k][2])}"><i style="background:${MU_COLS[k][0]}"></i></button>`).join('')}</div>`:'');
 }
+function muSelN(S){ const x=MU_SECS.find(z=>z.k===S.sec); return x?(x.t==='s'?x.n:x.j):0; }
 function muSetHTML(){
   const S=qMuSet, list=MU_SECS.filter(x=>x.t===S.t);
   if(!list.some(x=>x.k===S.sec)) S.sec=list[0].k; const oth=muOther(S.sec); if(S.mode==='with'&&!oth) S.mode='in';
-  const row=(act,attrs,on,txt)=>`<button class="murow${on?' on':''}" data-act="${act}" ${attrs} aria-pressed="${on}"><span>${txt}</span><i aria-hidden="true"></i></button>`;
-  return `<header class="top"><button class="back" data-act="qmenu" aria-label="${MU_T('Retour','رجوع')}">‹</button><h2>Mutashabihat</h2></header>
-  <div class="muset"><h3>${MU_T('Je cherche les mutashabihat dans…','أبحث عن المتشابهات في…')}</h3>
-  <div class="museg"><button data-act="mut" data-t="s" aria-pressed="${S.t==='s'}">${MU_T('Une sourate','سورة')}</button><button data-act="mut" data-t="j" aria-pressed="${S.t==='j'}">${MU_T('Un juzz','جزء')}</button></div>
-  ${list.map(x=>row('musec',`data-k="${x.k}"`,S.sec===x.k,esc(muName(x.k)))).join('')}
-  <h3>${MU_T('Je veux voir les mutashabihat…','أريد رؤية المتشابهات…')}</h3>
-  ${row('mumode','data-m="in"',S.mode==='in',LANG==='ar'?'في '+esc(muName(S.sec))+' فقط':'Dans '+esc(muName(S.sec))+' seulement')}
-  ${oth?row('mumode','data-m="with"',S.mode==='with',MU_T('Entre '+muName(S.sec)+' et '+muName(oth),'بين '+muName(S.sec)+' و'+muName(oth))):''}
-  <button class="btn primary mustart" data-act="mustart">${MU_T('Commencer la lecture','ابدأ القراءة')}</button>
+  const soon=MU_T('bientôt','قريبًا'), cur=muSelN(S), N=S.t==='s'?114:30;
+  const opts=Array.from({length:N},(_,i)=>{ const n=i+1, ok=MU_SECS.some(x=>x.t===S.t&&(S.t==='s'?x.n:x.j)===n);
+    const lab=S.t==='s'?n+'. '+(LANG==='ar'?SUR[n-1].ar:SUR[n-1].fr):(()=>{ const j=JUZ.find(z=>z.num===n); return (LANG==='ar'?'جزء ':'Juzz ')+n+(j?' · '+(LANG==='ar'?j.ar:j.fr.replace(/^Juzz /,'')):''); })();
+    return `<option value="${n}"${n===cur?' selected':''}${ok?'':' disabled'}>${esc(lab)}${ok?'':' · '+soon}</option>`; }).join('');
+  const chip=(k,l)=>`<button class="tchip" data-act="mut" data-t="${k}" aria-pressed="${S.t===k}">${l}</button>`;
+  const row=(on,m,txt)=>`<button class="murow${on?' on':''}" data-act="mumode" data-m="${m}" aria-pressed="${on}"><span>${txt}</span><i aria-hidden="true"></i></button>`;
+  return `<div class="tst"><div class="thd tstart"><button class="back" data-act="qmenu" aria-label="${MU_T('Retour','رجوع')}"></button><h1>Mutashabihat</h1></div>
+  <div class="tcard"><p class="tl">${MU_T('Je cherche les mutashabihat dans…','أبحث عن المتشابهات في…')}</p><div class="tseg">${chip('s',MU_T('Sourate','سورة'))}${chip('j',MU_T('Juzz','جزء'))}</div>
+  <div class="tselw"><span class="tic">${T_BOOK}</span><select id="musel" class="tsel" aria-label="${MU_T('Choisir','اختر')}">${opts}</select>${T_CHEV}</div>
+  ${oth?`<p class="tl">${MU_T('Je veux voir les mutashabihat…','أريد رؤية المتشابهات…')}</p>
+  ${row(S.mode==='in','in',LANG==='ar'?'في '+esc(muName(S.sec))+' فقط':'Dans '+esc(muName(S.sec))+' seulement')}
+  ${row(S.mode==='with','with',MU_T('Entre '+muName(S.sec)+' et '+muName(oth),'بين '+muName(S.sec)+' و'+muName(oth)))}`:''}
+  <button class="btn primary tfull" data-act="mustart">${MU_T('Commencer','ابدأ')}${T_GO}</button>
   <p class="muhint">${MU_T('Les passages communs de 4 mots ou plus sont surlignés. Touche un passage pour aller au verset similaire.','تُظلَّل المقاطع المشتركة من 4 كلمات فأكثر. المس مقطعًا للانتقال إلى الآية المتشابهة.')}</p>
-  <button class="link mufiche" data-act="mufiches">${MU_T('Voir les fiches (ancien écran)','عرض البطاقات (الشاشة القديمة)')}</button></div>`;
+  <button class="link mufiche" data-act="mufiches">${MU_T('Voir les fiches (ancien écran)','عرض البطاقات (الشاشة القديمة)')}</button></div></div>`;
 }
 
 function qLayoutInto(box,p,tag,cf){
@@ -4702,7 +4707,7 @@ const G=[
 ['Semaine du {}','أسبوع {}'],['Jours de la semaine','أيام الأسبوع'],['Aujourd’hui','اليوم'],
 ['Aucune page ni sourate n’est encore colorée.','لم تُلوَّن أي صفحة أو سورة بعد.'],
 ['Marque ce qui est appris pour que le plan se construise.','علّم ما حفظته ليُبنى البرنامج.'],['Aller au suivi','الذهاب إلى المتابعة'],
-['Révision qadima','مراجعة قديمة'],['Lecture d’Al Kahf','قراءة سورة الكهف'],['Révision jadida','مراجعة جديدة'],['Pages fragiles','الصفحات الضعيفة'],
+['Révision qadima','مراجعة قديمة'],['Lecture sourate Al Kahf','قراءة سورة الكهف'],['Révision jadida','مراجعة جديدة'],['Pages fragiles','الصفحات الضعيفة'],
 ['Mouraja’a terminée','تمّت المراجعة'],['J’ai terminé ma mouraja’a','أنهيت مراجعتي'],
 ['Touche chaque rond quand la partie est faite : le bouton s’allume tout seul.','المس كل دائرة عند إنهاء الجزء: يضيء الزر وحده.'],
 ['Revue chaque jour.','تُراجَع كل يوم.'],
