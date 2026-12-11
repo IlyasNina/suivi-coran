@@ -2003,7 +2003,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.15';
-const BUILD_TAG=' · test 17h46'; /* test */
+const BUILD_TAG=' · test 17h56'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -4229,6 +4229,14 @@ function lDragAt(x,y){
 }
 document.addEventListener('pointermove',e=>{ if(!lDrag) return; lDrag.x=e.clientX; lDrag.y=e.clientY; lDragAt(e.clientX,e.clientY); });
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{ if(!lDrag) return; clearInterval(lDrag.t); lDrag=null; setTimeout(()=>{ lDragSkip=false; },80); }));
+/* texte du champ : une suite de sourates sans trou s'écrit « première → dernière » */
+function lSelText(){
+  const o=[], v=LS.sel; let i=0;
+  while(i<v.length){ let j=i; while(j+1<v.length&&v[j+1]===v[j]+1) j++;
+    if(j-i>=2) o.push(esc(SUR[v[i]-1].fr)+' → '+esc(SUR[v[j]-1].fr)); else for(let k=i;k<=j;k++) o.push(esc(SUR[v[k]-1].fr));
+    i=j+1; }
+  return o.join(', ');
+}
 function lShHTML(){
   const rows=SUR.map(x=>`<button type="button" class="lsrow${LS.sel.includes(x.n)?' on':''}" data-act="ltog" data-n="${x.n}" role="checkbox" aria-checked="${LS.sel.includes(x.n)}"><span class="lsck">${LS.sel.includes(x.n)?'✓':''}</span><span>${x.n} · ${esc(x.fr)}</span></button>`).join('');
   return `<div class="qshbg" data-act="lshx"></div><div class="qsheet lshs" role="dialog" aria-label="${MU_T('Choisis tes sourates','اختر السور')}"><div class="grip"></div><h3>${MU_T('Choisis tes sourates','اختر السور')}</h3><p class="lshint">${MU_T('Touche une case, ou glisse le doigt sur les cases pour en cocher plusieurs. La lecture suit l’ordre du Coran.','المس مربعًا، أو مرّر إصبعك على المربعات لتحديد عدة سور. تتبع القراءة ترتيب المصحف.')}</p><div class="lslist" id="lslist">${rows}</div><div class="lsfoot"><span id="lscnt">${lShCnt()}</span><button class="btn primary" data-act="lshx">OK</button></div></div>`;
@@ -4253,7 +4261,7 @@ function listenHTML(){
       <select id="lrec" class="field" style="width:100%" aria-label="Récitateur">${RECS.map(r=>`<option value="${r.k}"${r.k===LS.rec?' selected':''}>${esc(r.n)}</option>`).join('')}</select>
       ${lRec().warsh?'<p class="shint">Warsh : le découpage des versets peut différer un peu du texte affiché.</p>':''}</div>
       <div><div class="lab">${multi||none?MU_T('SOURATES','السور'):MU_T('SOURATE','السورة')}</div>
-      <button type="button" class="field lselbtn" data-act="lsh"${pm?' disabled':''}><span${none?' style="color:#8A8574"':''}>${none?MU_T('Choisir une ou plusieurs sourates','اختر سورة أو أكثر'):LS.sel.map(x=>esc(SUR[x-1].fr)).join(', ')}</span><span class="lmod">${none?MU_T('Choisir','اختيار'):MU_T('Modifier','تعديل')} ›</span></button></div>
+      <button type="button" class="field lselbtn" data-act="lsh"${pm?' disabled':''}><span${none?' style="color:#8A8574"':''}>${none?MU_T('Choisir une ou plusieurs sourates','اختر سورة أو أكثر'):lSelText()}</span><span class="lmod">${none?MU_T('Choisir','اختيار'):MU_T('Modifier','تعديل')} ›</span></button></div>
       ${multi||none?'':`<div class="lrow"><div><div class="lab">DU VERSET</div>${gw('lva',inp('lva',LS.a,n,'Du verset').replace('<input','<input'+dis))}</div>${L_AR}<div><div class="lab">AU VERSET</div>${gw('lvb',inp('lvb',LS.b,n,'Au verset').replace('<input','<input'+dis))}</div></div>
       <div class="lrow"><div><div class="lab">DE LA PAGE</div>${inpP('lpa',LS.pa,'De la page')}</div>${L_AR}<div><div class="lab">À LA PAGE</div>${inpP('lpb',LS.pb,'À la page')}</div></div>`}</section>
     <section class="lcard lset">
