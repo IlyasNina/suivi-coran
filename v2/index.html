@@ -643,7 +643,7 @@ body.qwhite .credit{color:#767676}
 .qgo input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface);color:var(--ink);font:inherit}
 .muov{position:absolute;inset:0;pointer-events:none;z-index:0}.muov .mub{position:absolute;pointer-events:auto;border:0;padding:0;margin:0;background:var(--muc);border-radius:7px;mix-blend-mode:multiply;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .muov.dim .mub{opacity:.35}.muov .mub.mut,.muov.dim .mub.mut{opacity:1;animation:muhalo 6s ease-in-out 1}@keyframes muhalo{0%{box-shadow:0 0 0 0 var(--muh)}10%{box-shadow:0 0 0 9px var(--muh)}30%{box-shadow:0 0 0 4px var(--muh)}50%{box-shadow:0 0 0 9px var(--muh)}70%{box-shadow:0 0 0 4px var(--muh)}85%{box-shadow:0 0 0 8px var(--muh)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
-.qzoom{overflow:hidden}.qzoom .qpic{transform:scale(1.5);transform-origin:50% 40%}
+.qzoom{overflow:hidden}.qzoom .qpic{transform:scale(1.75);transform-origin:50% 42%}
 .muon .qban{background:#fff url(banner.png) center/100% 100% no-repeat;color:#111;box-shadow:none;border-radius:0;padding:0;border:0}.muon .qban::before,.muon .qban::after{display:none}.muon .qban .qbt{background:none;box-shadow:none;color:#111;padding:0;height:80%}
 .muon .qline,.muon .qban,.muon .qbism{position:relative;z-index:1;pointer-events:none}
 .muchip{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);border-radius:99px;padding:7px 11px;font:inherit;font-size:.82rem;font-weight:700;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -657,7 +657,7 @@ body.qwhite .credit{color:#767676}
 .muset h3{margin:18px 0 10px;font-size:1.05rem}.museg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:0 0 10px}.museg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font:inherit;color:var(--muted)}.museg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:700}
 .murow{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 8px;font:inherit;color:var(--ink);text-align:start}.murow.on{border:2px solid var(--accent)}
 .murow i{width:18px;height:18px;border-radius:99px;border:2px solid var(--line);flex:none}.murow.on i{border:6px solid var(--accent)}
-.mustart{width:100%;margin-top:16px;min-height:50px}.muhint{color:var(--muted);font-size:.88rem;margin:12px 2px}.mufiche{display:block;margin:6px auto 0}
+.mustart{width:100%;margin-top:16px;min-height:50px}.muhint{color:var(--muted);font-size:.88rem;margin:12px 2px}
 .qrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);border-radius:14px;min-height:52px;padding:6px 14px;width:100%;text-align:left}
 .qrow .num{min-width:2ch;color:var(--muted);font-variant-numeric:tabular-nums}
 .qrow .fr{flex:1;min-width:0;font-weight:600}
@@ -1999,7 +1999,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 15h21'; /* test */
+const BUILD_TAG=' · test 15h26'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2262,7 +2262,6 @@ const handlers={
   muoff(){ go(()=>{ qMu=null; qMuJump=null; qMuPal=false; }); },
   mupal(){ go(()=>{ qMuPal=!qMuPal; }); },
   mucol(el){ go(()=>{ muCol=el.dataset.c; try{ localStorage.setItem('suivi-coran-mucol',muCol); }catch(e){} qMuPal=false; }); },
-  mufiches(){ go(()=>{ qMu=null; qMuJump=null; main='muta'; }); },
   mugo(el){ const t=muTargets(el.dataset.ids); if(!t.list.length) return; go(()=>{ qMuJump={list:t.list,i:t.i,from:(qMuJump?qMuJump.from:qp)}; qp=t.list[t.i].p; }); },
   mustep(el){ if(!qMuJump) return; go(()=>{ const n=qMuJump.list.length; qMuJump.i=(qMuJump.i+(+el.dataset.d)+n)%n; qp=qMuJump.list[qMuJump.i].p; }); },
   muback(){ if(!qMuJump) return; go(()=>{ qp=qMuJump.from; qMuJump=null; }); },
@@ -3887,8 +3886,7 @@ function muSetHTML(){
   ${row(S.mode==='in','in',LANG==='ar'?'في '+esc(muName(S.sec))+' فقط':'Dans '+esc(muName(S.sec))+' seulement')}
   ${row(S.mode==='with','with',MU_T('Entre '+muName(S.sec)+' et '+muName(oth),'بين '+muName(S.sec)+' و'+muName(oth)))}`:''}
   <button class="btn primary tfull" data-act="mustart">${MU_T('Commencer','ابدأ')}${T_GO}</button>
-  <p class="muhint">${MU_T('Les passages communs de 4 mots ou plus sont surlignés. Touche un passage pour aller au verset similaire.','تُظلَّل المقاطع المشتركة من 4 كلمات فأكثر. المس مقطعًا للانتقال إلى الآية المتشابهة.')}</p>
-  <button class="link mufiche" data-act="mufiches">${MU_T('Voir les fiches (ancien écran)','عرض البطاقات (الشاشة القديمة)')}</button></div></div>`;
+  <p class="muhint">${MU_T('Les passages communs de 4 mots ou plus sont surlignés. Touche un passage pour aller au verset similaire.','تُظلَّل المقاطع المشتركة من 4 كلمات فأكثر. المس مقطعًا للانتقال إلى الآية المتشابهة.')}</p></div></div>`;
 }
 
 function qLayoutInto(box,p,tag,cf){
