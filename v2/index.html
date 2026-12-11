@@ -647,7 +647,7 @@ body.qwhite .credit{color:#767676}
 .muchip{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);border-radius:99px;padding:7px 11px;font:inherit;font-size:.82rem;font-weight:700;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mupal i,.mupals i{display:inline-block;width:20px;height:20px;border-radius:99px;border:1.5px solid rgba(0,0,0,.18)}
 .mupals{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 2px 10px}.mupals span{font-size:.85rem;color:var(--muted);margin-inline-end:4px}.mupals button{border:0;background:none;padding:4px;border-radius:99px}.mupals button[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
-.mupg{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;height:40px}.mupg button{border:0;background:none;font-size:1.4rem;width:40px;height:38px;color:var(--ink);padding:0}.mupg button:disabled{opacity:.3}.mupn{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mupn input{width:64px;border:0;background:none;text-align:center;font:inherit;font-weight:700;font-size:1rem;color:var(--ink);padding:0;-moz-appearance:textfield}.mupn input::-webkit-outer-spin-button,.mupn input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.mupn small{font-size:.68rem;color:#767676}
+.mupsel{flex:1;min-width:0;max-width:none!important;height:40px;font-weight:700}.mupg{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;height:40px}.mupg button{border:0;background:none;font-size:1.4rem;width:40px;height:38px;color:var(--ink);padding:0}.mupg button:disabled{opacity:.3}.mupn{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mupn input{width:64px;border:0;background:none;text-align:center;font:inherit;font-weight:700;font-size:1rem;color:var(--ink);padding:0;-moz-appearance:textfield}.mupn input::-webkit-outer-spin-button,.mupn input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.mupn small{font-size:.68rem;color:#767676}
 .mubar{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;gap:8px;align-items:center}
 .mubar .mur{flex:1;min-width:0;border:0;background:#1B2B26;color:#fff;border-radius:99px;padding:12px 14px;font:inherit;font-weight:700;font-size:.92rem;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mubar .mun{display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px}.mubar .mun button{border:0;background:none;font-size:1.3rem;width:38px;height:38px;color:var(--ink)}.mubar .mun b{font-size:.9rem;min-width:30px;text-align:center}
@@ -1996,7 +1996,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 13h25'; /* test */
+const BUILD_TAG=' · test 13h46'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3794,20 +3794,21 @@ function muBarHTML(){
   return `<div class="mubar"><button class="mur" data-act="muback">${MU_T('← Revenir à','→ العودة إلى')} ${esc(LANG==='ar'?s.ar:s.fr)} · ${MU_T('p.','ص')} ${f}</button>${n>1?`<span class="mun"><button data-act="mustep" data-d="-1" aria-label="${MU_T('Précédent','السابق')}">‹</button><b>${qMuJump.i+1}/${n}</b><button data-act="mustep" data-d="1" aria-label="${MU_T('Suivant','التالي')}">›</button></span>`:''}</div>`;
 }
 function muToolsHTML(){
-  return `<div class="mupg"><button data-act="muturn" data-d="1" aria-label="${MU_T('Page suivante','الصفحة التالية')}" ${qp>=604?'disabled':''}>‹</button><label class="mupn"><input id="mupg" type="number" inputmode="numeric" min="1" max="604" value="${qp}" aria-label="${MU_T('Aller à la page','انتقل إلى الصفحة')}"><small>${esc(muName(qMu.sec))}</small></label><button data-act="muturn" data-d="-1" aria-label="${MU_T('Page précédente','الصفحة السابقة')}" ${qp<=1?'disabled':''}>›</button></div><div class="qtools"><button class="vbtn mupal" data-act="mupal" aria-label="${MU_T('Couleur du surlignage','لون التظليل')}"><i style="background:${MU_COLS[muCol][0]}"></i></button></div></header>`
-   +(qMuPal?`<div class="mupals"><span>${MU_T('Couleur du surlignage','لون التظليل')}</span>${Object.keys(MU_COLS).map(k=>`<button data-act="mucol" data-c="${k}" aria-pressed="${k===muCol}" aria-label="${MU_T(MU_COLS[k][1],MU_COLS[k][2])}"><i style="background:${MU_COLS[k][0]}"></i></button>`).join('')}</div>`:'');
+  const opts=[]; for(let n=1;n<=604;n++){ const sr=SUR[surOfAyah(QPAGE[n])-1]; opts.push(`<option value="${n}"${n===qp?' selected':''}>${n} · ${esc(LANG==='ar'?sr.ar:sr.fr)}</option>`); }
+  return `<select id="mupg" class="qsel mupsel" aria-label="${MU_T('Aller à la page','انتقل إلى الصفحة')}">${opts.join('')}</select><div class="qtools"><button class="vbtn mupal" data-act="mupal" aria-label="${MU_T('Couleur du surlignage','لون التظليل')}"><i style="background:${MU_COLS[muCol][0]}"></i></button></div></header>`
+  +(qMuPal?`<div class="mupals"><span>${MU_T('Couleur du surlignage','لون التظليل')}</span>${Object.keys(MU_COLS).map(k=>`<button data-act="mucol" data-c="${k}" aria-pressed="${k===muCol}" aria-label="${MU_T(MU_COLS[k][1],MU_COLS[k][2])}"><i style="background:${MU_COLS[k][0]}"></i></button>`).join('')}</div>`:'');
 }
 function muSetHTML(){
   const S=qMuSet, list=MU_SECS.filter(x=>x.t===S.t);
   if(!list.some(x=>x.k===S.sec)) S.sec=list[0].k; const oth=muOther(S.sec); if(S.mode==='with'&&!oth) S.mode='in';
   const row=(act,attrs,on,txt)=>`<button class="murow${on?' on':''}" data-act="${act}" ${attrs} aria-pressed="${on}"><span>${txt}</span><i aria-hidden="true"></i></button>`;
   return `<header class="top"><button class="back" data-act="qmenu" aria-label="${MU_T('Retour','رجوع')}">‹</button><h2>Mutashabihat</h2></header>
-  <div class="muset"><h3>${MU_T('Où veux-tu réviser les moutachabihat ?','أين تريد مراجعة المتشابهات؟')}</h3>
+  <div class="muset"><h3>${MU_T('Je cherche les mutashabihat dans…','أبحث عن المتشابهات في…')}</h3>
   <div class="museg"><button data-act="mut" data-t="s" aria-pressed="${S.t==='s'}">${MU_T('Une sourate','سورة')}</button><button data-act="mut" data-t="j" aria-pressed="${S.t==='j'}">${MU_T('Un juzz','جزء')}</button></div>
   ${list.map(x=>row('musec',`data-k="${x.k}"`,S.sec===x.k,esc(muName(x.k)))).join('')}
-  <h3>${MU_T('Quels versets similaires ?','أيّ الآيات المتشابهة؟')}</h3>
-  ${row('mumode','data-m="in"',S.mode==='in',LANG==='ar'?'داخل '+esc(muName(S.sec))+' فقط':'Seulement dans '+esc(muName(S.sec)))}
-  ${oth?row('mumode','data-m="with"',S.mode==='with',MU_T('Avec ','مع ')+esc(muName(oth))):''}
+  <h3>${MU_T('Je veux voir les mutashabihat…','أريد رؤية المتشابهات…')}</h3>
+  ${row('mumode','data-m="in"',S.mode==='in',LANG==='ar'?'في '+esc(muName(S.sec))+' فقط':'Dans '+esc(muName(S.sec))+' seulement')}
+  ${oth?row('mumode','data-m="with"',S.mode==='with',MU_T('Entre '+muName(S.sec)+' et '+muName(oth),'بين '+muName(S.sec)+' و'+muName(oth))):''}
   <button class="btn primary mustart" data-act="mustart">${MU_T('Commencer la lecture','ابدأ القراءة')}</button>
   <p class="muhint">${MU_T('Les passages communs de 4 mots ou plus sont surlignés. Touche un passage pour aller au verset similaire.','تُظلَّل المقاطع المشتركة من 4 كلمات فأكثر. المس مقطعًا للانتقال إلى الآية المتشابهة.')}</p>
   <button class="link mufiche" data-act="mufiches">${MU_T('Voir les fiches (ancien écran)','عرض البطاقات (الشاشة القديمة)')}</button></div>`;
