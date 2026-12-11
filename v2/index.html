@@ -2003,7 +2003,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.17';
-const BUILD_TAG=' · test 20h11'; /* test */
+const BUILD_TAG=' · test 21h54'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3750,8 +3750,8 @@ function qImgErr(im){ const k=+im.dataset.k+1; if(k<Q_CDN.length){ im.dataset.k=
 function qLayout(){
   if(qImg()) return;
   const box=document.getElementById('qtext'); if(!box) return;
-  if(qMu){ qLayoutInto(box,qp,false,id=>'w'+id); muBands(box); return; }
-  qLayoutInto(box,qp,false);
+  if(qMu){ qLayoutInto(box,qp,false,id=>'w'+id,0,true); muBands(box); return; }
+  qLayoutInto(box,qp,false,0,0,true);
 }
 /* ===== Mutashabihat dans le Coran : passages communs (4 mots et plus) surlignés sur la page ===== */
 const MU_T=(fr,ar)=>LANG==='ar'?ar:fr;
@@ -3907,14 +3907,15 @@ function muSetHTML(){
   </div>${muHelp?muHelpHTML():''}</div>`;
 }
 
-function qLayoutInto(box,p,tag,cf,extra){
+function qLayoutInto(box,p,tag,cf,extra,scr){
   const L=pageLines(p);
   const W=box.clientWidth; if(!W) return;
   /* hauteur disponible : on mesure l'écran réel (barre du haut, barre du bas, zones de sécurité de l'iPhone) */
   let navTop=window.innerHeight-84, boxTop=56;
   try{ const nv=document.querySelector('.nav'); if(nv){ const r=nv.getBoundingClientRect(); if(r.top>0&&r.top<=window.innerHeight) navTop=r.top; }
     const br=box.getBoundingClientRect(), t=br.top+(window.scrollY||0); if(t>0&&t<navTop) boxTop=t; }catch(e){}
-  const availH=Math.max(200,navTop-boxTop-6-(tag?58:0)-(qMu&&qMuJump?60:0)-(extra||0));
+  /* scr : page du lecteur (Coran / Mutashabihat) qui doit tenir dans l'écran ; sinon (Test, Écouter) hauteur standard */
+  const availH=scr?Math.max(200,navTop-boxTop-6-(tag?58:0)-(qMu&&qMuJump?60:0)-(extra||0)):Math.max(200,window.innerHeight-56-84-6-(tag?58:0)-(qMu&&qMuJump?60:0));
   const f=W*0.99/19.354;   /* taille unique pour les 604 pages : la ligne la plus dense (à 99 %) tient juste dans la largeur */
   const lh=Math.min(availH/15,f*2.3);
   box.style.fontSize=f+'px'; box.style.lineHeight=lh+'px';
@@ -3932,7 +3933,7 @@ function qLayoutInto(box,p,tag,cf,extra){
   if(p===1){ let mw=0; box.querySelectorAll('.qline').forEach(ln=>{ let t=0; for(const k of ln.children) t+=k.getBoundingClientRect().width; if(t>mw) mw=t; }); if(mw>0){ const sc=Math.min(1.9,W*0.92/mw); if(sc>1.05){ f2*=sc; const lh3=Math.min(availH/10,f2*2.3); box.style.fontSize=f2+'px'; box.style.lineHeight=lh3+'px'; box.querySelectorAll('.qline,.qban,.qbism').forEach(e=>{ e.style.height=lh3+'px'; }); const pd=box.firstElementChild; if(pd&&!pd.className) pd.style.height=Math.max(0,(availH-L.length*lh3)/3)+'px'; } } }
   qFit(box,W,f2);
   /* contrôle final : si la dernière ligne dépasse encore sur la barre du bas, on refait un peu plus petit */
-  if(!extra){ try{ const last=box.lastElementChild; if(last){ const ov=last.getBoundingClientRect().bottom+(window.scrollY||0)-(navTop-6-(qMu&&qMuJump?60:0)); if(ov>2) return qLayoutInto(box,p,tag,cf,ov+2); } }catch(e){} }
+  if(scr&&!extra){ try{ const last=box.lastElementChild; if(last){ const ov=last.getBoundingClientRect().bottom+(window.scrollY||0)-(navTop-6-(qMu&&qMuJump?60:0)); if(ov>2) return qLayoutInto(box,p,tag,cf,ov+2,true); } }catch(e){} }
 }
 function markSheetHTML(p){
   const here=qMark&&qMark.p===p;
