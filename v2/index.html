@@ -415,7 +415,7 @@ html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i
 .tl-v{--dc:var(--v-bg)}
 .tl-o{--dc:var(--o-bg)}
 .tl-b{--dc:var(--b-line)}
-.tl-k{--dc:#6B4FA3}.tl-k h4{color:#6B4FA3}.tl-k .tl-dot.on{background:#6B4FA3;border-color:#6B4FA3;color:#fff}.kahf{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.tl-k{--dc:#6B4FA3}.tl-k h4{color:#6B4FA3}.kahf{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .bl{margin:6px 0 0;padding-left:20px}
 .bl li{font-size:1.05rem;margin:3px 0}
 .bl li::marker{color:var(--muted)}
@@ -1740,8 +1740,7 @@ function planHTML(){
       h+=`<div class="tl">`+secs.map((x,i)=>tlSec(x[0],x[1],x[2],!!x[6],x[3],x[4],x[5],i===secs.length-1)).join('')+`</div>`;
       const fin=dayComplete(pk,selDay,d);
       const fk=pk+'|'+wkKey(monday)+'|'+selDay, play=!!fin&&finSeen[fk]===false; finSeen[fk]=!!fin;
-      h+=`<div class="finish${fin?' on':''}${play?' go':''}" role="status">${fin?'<span>Mouraja’a terminée</span><span class="fck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="chk" d="M5 12.5l4.5 4.5L19 7"/></svg></span>'+(play?finStarsHTML():''):'J’ai terminé ma mouraja’a'}</div>
-        ${fin?'':'<p class="finhint">Touche chaque rond quand la partie est faite : le bouton s’allume tout seul.</p>'}`;
+      h+=`<div class="finish${fin?' on':''}${play?' go':''}" role="status">${fin?'<span>Mouraja’a terminée</span><span class="fck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="chk" d="M5 12.5l4.5 4.5L19 7"/></svg></span>'+(play?finStarsHTML():''):'J’ai terminé ma mouraja’a'}</div>`;
     }
   }
   return h;
@@ -2000,7 +1999,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.14';
-const BUILD_TAG=' · test 15h37'; /* test */
+const BUILD_TAG=' · test 15h41'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
