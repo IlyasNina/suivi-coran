@@ -644,6 +644,14 @@ body.qwhite .credit{color:#767676}
 .qrow .fr{flex:1;min-width:0;font-weight:600}
 .qrow .ar{font-family:var(--f-ar);font-size:1.35rem}
 .qrow[aria-current="true"]{border-color:var(--accent)}
+/* Arabe : un seul nom de sourate (la calligraphie), pas de doublon avec le nom traduit */
+[dir=rtl] .qrow .fr{display:none}[dir=rtl] .qrow .ar{flex:1;text-align:start}
+[dir=rtl] .lvrow .nm .fn{display:none}[dir=rtl] .lvrow .nm b:empty,[dir=rtl] .lvrow .nm b:not(:has(.dot)){display:none}
+[dir=rtl] .row[data-act=paint]:has(.ar){grid-template-columns:44px 1fr;grid-template-rows:auto auto;row-gap:0}
+[dir=rtl] .row[data-act=paint]:has(.ar) .sw{grid-row:1/3}
+[dir=rtl] .row[data-act=paint]:has(.ar) .ar{grid-column:2;grid-row:1;text-align:start}
+[dir=rtl] .row[data-act=paint]:has(.ar) .tx{grid-column:2;grid-row:2;text-align:start}
+[dir=rtl] .row[data-act=paint]:has(.ar) .tx>b{display:none}
 @media (prefers-reduced-motion:no-preference){.pcard,.cell,.row,.dbtn{transition:border-color .12s,background-color .12s}.acc .chev{transition:transform .15s}}
 
 .langsw{display:inline-flex;gap:0;padding:4px;margin:2px 0 6px;border-radius:999px;background:#EFE8D6;box-shadow:inset 3px 3px 7px rgba(160,140,100,.35),inset -3px -3px 7px rgba(255,255,255,.95)}
@@ -1822,12 +1830,12 @@ function lvSel(act,attrs,cur,ptx){
 function surLvRow(n){
   const s=SUR[n-1], P=state.profiles[pk], cur=levelOf(P,n), N=P.loop.n;
   const hasFr=cur!=='x'&&itemsFor(pk).some(it=>it.sn===n&&P.marks[it.id]==='o');
-  const nm=`<div class="nm"><b>${esc(s.fr)}</b><span lang="ar">${s.ar}</span></div>`; let nm2=nm;
+  const nm=`<div class="nm"><b><span class="fn">${esc(s.fr)}</span></b><span lang="ar">${s.ar}</span></div>`; let nm2=nm;
   /* Petite sourate (apprise en entier) marquée fragile : une seule ligne, c'est la fréquence des fragiles. */
   if(modeOf(n)==='whole'){
     const ex=cur==='x', fragWhole=itemsFor(pk).some(it=>it.sn===n&&P.marks[it.id]==='o');
     if(fragWhole){
-      nm2=`<div class="nm"><b><i class="dot st-o" title="Fragile"></i>${esc(s.fr)}</b><span lang="ar">${s.ar}</span></div>`;
+      nm2=`<div class="nm"><b><i class="dot st-o" title="Fragile"></i><span class="fn">${esc(s.fr)}</span></b><span lang="ar">${s.ar}</span></div>`;
       const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=foEff(P), d=fragD(P,n);
       return `<div class="lvrow${ex?' ex':''}">${nm2}<div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${ex||fo+d<=1?' disabled':''}>−</button><output>${ex?'Exclu':cc+'×<small>par '+('boucle')+'</small>'}</output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${ex||fo+d>=7?' disabled':''}>+</button></span><button class="exb" data-act="level" data-n="${n}" data-l="x" aria-pressed="${ex}">Exclu</button></div></div>`;
     }
@@ -1969,7 +1977,7 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.16.12';
+const APP_VERSION='1.16.13';
 const BUILD_TAG='';
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 (function(){ const v=window.visualViewport; if(!v) return; let raf=0; const f=()=>{ raf=0; const a=document.activeElement, ed=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a&&a.isContentEditable); const zoom=Math.abs((v.scale||1)-1)>0.1; let o=(ed||zoom)?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0; if(o<12||o>window.innerHeight*0.6) o=0; document.documentElement.style.setProperty('--vvb',o+'px'); }; const q=()=>{ if(!raf) raf=requestAnimationFrame(f); }; v.addEventListener('resize',q); v.addEventListener('scroll',q); window.addEventListener('scroll',q,{passive:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>{ setTimeout(q,50); setTimeout(q,400); setTimeout(q,1200); }); window.addEventListener('touchend',()=>setTimeout(q,300),{passive:true}); window.addEventListener('resize',q); f(); })();

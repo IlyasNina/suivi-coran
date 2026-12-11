@@ -10,3 +10,4 @@
 - `1.16.9/index.html` : copie exacte de la racine en 1.16.9 (commit `c54a1a3`), sauvegardée avant la 1.16.10 (traduction arabe des lignes hizb/pages de la Mouraja’a et de quelques libellés).
 - `1.16.10/index.html` : copie exacte de la racine en 1.16.10 (commit `3223176`), sauvegardée avant la 1.16.11 (barre du bas : décalage iOS plus prudent).
 - `1.16.11/index.html` : copie exacte de la racine en 1.16.11 (commit `07c0429`), sauvegardée avant la 1.16.12 (mode hizb : passages supplémentaires dans l’ordre logique).
+- `1.16.12/index.html` : copie exacte de la racine en 1.16.12 (commit `fb0c725`), sauvegardée avant la 1.16.13 (arabe : un seul nom de sourate, en calligraphie).
