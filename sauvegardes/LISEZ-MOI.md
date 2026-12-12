@@ -18,3 +18,4 @@
 - 1.16.17 : sauvegardée le 12/12/2026 avant le déploiement de la 1.16.18 (nouveautés, Al Kahf facultatif, Test, traductions, vidéos HD).
 - 1.16.18 (avant cercle Al Kahf) : sauvegardée le 12/12/2026 avant le changement du cercle Al Kahf (même numéro de version).
 - outils-videos-hd/ : tous les outils, textes, audios, sous-titres, polices et images clés des vidéos d'aide HD (12/12/2026).
+- 1.16.18 : sauvegardée le 12/12/2026 avant le déploiement de la 1.16.19 (correctif barre du bas iPhone, Test : verset donné surligné, suite non récitée en gris clair).
