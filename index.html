@@ -120,7 +120,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .acc>.ab .lvrow{background:var(--bg)}
 .frrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line)}.frl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}.frrow .fq{margin:0}
 .lvrow .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.95rem}
-.lvrow .nm b{display:flex;align-items:center;gap:8px}.lvrow .nm span{color:var(--muted);font-family:var(--f-ar);font-size:1.05rem}
+.lvrow .nm b{display:flex;align-items:center;gap:8px}.lvrow .nm span{color:var(--muted);font-family:var(--f-ar);font-size:1.05rem}.lvrow .nm span.fn{color:inherit;font-family:inherit;font-size:inherit}
 .fq{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fq .ctl{display:flex;align-items:center;gap:6px}
 .fq .ctl button{width:40px;height:40px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);font-size:1.2rem;font-weight:700;line-height:1}
@@ -415,7 +415,22 @@ html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i
 .tl-v{--dc:var(--v-bg)}
 .tl-o{--dc:var(--o-bg)}
 .tl-b{--dc:var(--b-line)}
-.tl-k{--dc:#6B4FA3}.tl-k h4{color:#6B4FA3}.kahf{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.nwov{position:fixed;inset:0;background:rgba(20,30,25,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:22px}
+.nwc{background:#FBF7EF;border-radius:26px;padding:22px 20px 16px;max-width:400px;width:100%;max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px);overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.nwh{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:2px}.nwh .nwi{font-size:30px;line-height:1}
+.nwh h3{margin:0;font-size:1.35rem;color:#14261E}
+.nwv{display:table;margin:8px auto 16px;background:#EFEAE0;color:#3A463F;font-weight:800;font-size:1rem;border-radius:999px;padding:5px 16px}
+.nwl{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:10px}
+.nwl li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #E9E2D3;border-radius:16px;padding:11px 12px;font-size:.95rem;line-height:1.35;color:#24332C;text-align:start}
+.nwl li .e,.nwsec li .e{font-size:22px;line-height:1;flex:none}.nwsec li .e{font-size:18px}.nwl b{color:#0E6B5C}
+.nwok{width:100%;border:0;border-radius:16px;background:#0E6B5C;color:#fff;font-weight:700;font-size:1.05rem;padding:13px;font-family:inherit;cursor:pointer}
+.nwall{display:block;margin:10px auto 0;background:none;border:0;color:#7A7A70;text-decoration:underline;font-weight:600;font-family:inherit;font-size:.92rem;cursor:pointer}
+.nwsec{margin:6px 16px 18px}.nwsec h3{text-align:center;margin:16px 0 10px;font-size:1.1rem}
+.nwsec details{background:#fff;border:1px solid #E9E2D3;border-radius:16px;margin-bottom:8px;padding:2px 14px}
+.nwsec summary{padding:11px 0;font-weight:700;color:#24332C;cursor:pointer}
+.nwsec ul{list-style:none;margin:0 0 12px;padding:0;color:#3a463f;line-height:1.5}.nwsec li{display:flex;gap:8px;margin:0 0 8px}
+.nwnew{display:inline-block;background:#E4F1DE;color:#2F7D3A;border-radius:999px;font-size:.72rem;padding:2px 8px;margin-inline-start:8px;font-weight:700}
+.tl-k{--dc:#B8860B}.tl-k h4{color:#B8860B}.tl-k .tl-dot:not(.on){border-style:dashed}.tl-k .tl-head{justify-content:flex-start;gap:8px;flex-wrap:wrap}.tl-k .tl-head span{display:inline-block;font-size:.72rem;font-weight:700;color:#6B6B60;background:#EFEAE0;border-radius:999px;padding:2px 9px}.kahf{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .bl{margin:6px 0 0;padding-left:20px}
 .bl li{font-size:1.05rem;margin:3px 0}
 .bl li::marker{color:var(--muted)}
@@ -1524,7 +1539,7 @@ function dayComplete(pk,wd,d){
   const sc=daySecs(pk,d);
   if(!d.block.length&&!sc.oranges.length&&!sc.blues.length) return false;
   const dn=doneOf(pk,wd);
-  return (!d.block.length||dn.b)&&(!sc.oranges.length||dn.r)&&(!sc.blues.length||dn.p)&&(wd!==4||!!dn.k);
+  return (!d.block.length||dn.b)&&(!sc.oranges.length||dn.r)&&(!sc.blues.length||dn.p);
 }
 function counts(pk){
   const m=state.profiles[pk].marks, c={v:0,o:0,b:0,e:0,n:0,total:itemsFor(pk).length};
@@ -1739,7 +1754,7 @@ function planHTML(){
     if(oranges.length) secs.push(['tl-o',SYCHK,'r','Pages fragiles','',`<ul class="bl">${oranges.map(it=>{ const x=(dn.x||[]).indexOf(it.id)>=0; return `<li><button type="button" class="fp${x?' x':''}" data-act="fstrike" data-id="${esc(it.id)}" aria-pressed="${x}">${esc(itemLabel(it))}</button></li>`; }).join('')}</ul>`,dn.r]);
     if(blues.length) secs.push(['tl-b',SYCHK,'p','Révision jadida','',`<ul class="bl">${blues.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.p]);
     /* Le vendredi : lecture de la sourate Al Kahf (un cercle de plus, pour tout le monde) */
-    if(selDay===4) secs.push(['tl-k',SYCHK,'k','Lecture sourate Al Kahf','',`<ul class="bl"><li><button type="button" class="kahf" data-act="qread" data-p="293">${LANG==='ar'?'سورة الكهف':'Al Kahf'}<span aria-hidden="true"> ↗</span></button></li></ul>`,dn.k]);
+    if(selDay===4) secs.push(['tl-k',SYCHK,'k','Lecture sourate Al Kahf','Facultatif','',dn.k]); /* facultatif : ne bloque pas la validation de la journée */
     if(!secs.length){
       // rien à afficher ce jour-là
     } else {
@@ -1804,9 +1819,9 @@ function vcard(k,t,p,poster,src,dur){
 }
 function helpHTML(){
   return `<header class="top"><button class="back" data-act="back" aria-label="Retour">‹</button><h2>Aide</h2></header>`+
-  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=16':'aide.mp4?v=33',LANG==='ar'?'5 min 2':'3 min 55')+
-  vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.',LANG==='ar'?'aide-enseignant-ar-poster.jpg':'aide-enseignant-poster.jpg',LANG==='ar'?'aide-enseignant-ar.mp4?v=9':'aide-enseignant.mp4?v=26',LANG==='ar'?'4 min 47':'3 min 50')+
-  `<div class="faqsep"><h3>Questions fréquentes</h3></div>${FAQHTML()}`;
+  vcard('Pour tous','Découvrir l’application','Le suivi, la mouraja’a et les réglages, en images.',LANG==='ar'?'aide-ar-poster.jpg':'aide-poster.jpg',LANG==='ar'?'aide-ar.mp4?v=17':'aide.mp4?v=34',LANG==='ar'?'5 min 2':'3 min 55')+
+  vcard('Enseignant(e)','Pour les enseignants','Découvre comment مراجعتنا peut t’aider à suivre tes élèves.',LANG==='ar'?'aide-enseignant-ar-poster.jpg':'aide-enseignant-poster.jpg',LANG==='ar'?'aide-enseignant-ar.mp4?v=10':'aide-enseignant.mp4?v=27',LANG==='ar'?'4 min 48':'3 min 45')+
+  newsSecHTML()+`<div class="faqsep"><h3>Questions fréquentes</h3></div>${FAQHTML()}`;
 }
 let setOpen=false; try{ if(sessionStorage.getItem('suivi-open-set')){ sessionStorage.removeItem('suivi-open-set'); setOpen=true; } }catch(e){}
 function langCard(){ return `<section class="card setcard"><h4>Langue / اللغة</h4><div class="langsw big" role="group" aria-label="Langue"><button data-act="lang" data-l="fr" aria-pressed="${LANG==='fr'}">Français</button><button data-act="lang" data-l="ar" aria-pressed="${LANG==='ar'}">العربية</button></div></section>`; }
@@ -1956,8 +1971,12 @@ const SHARE_MSG={fr:`Je vous présente مراجعتنا, une appli web gratuite 
 🆕 *MAJ §V§ - LES NOUVEAUTÉS*
 ━━━━━━━━━━━━━━━
 
-📖 *Lecture de sourate Al Kahf* : chaque vendredi, tu dois cocher la lecture de sourate Al Kahf.
-🔎 *Mutashabihat* : découvre les mutashabihat en tournant les pages de ton mushaf. Elles sont désormais directement surlignées et faciles à repérer.
+🎬 *Vidéos d’aide* : désormais en haute qualité.
+🎧 *Écouter* : choisissez maintenant plusieurs sourates d’un coup.
+📖 *Al Kahf* : chaque vendredi, vous pouvez cocher votre lecture de la sourate Al Kahf (facultatif).
+🔎 *Mutashabihat* : maintenant surlignées directement sur les pages de votre mushaf !
+🎙️ *Test* : le modèle de reconnaissance vocale a été amélioré. Vous pouvez aussi réécouter votre récitation.
+📚 *Mode hizb* : dans les réglages de votre Mouraja’a, révisez par hizb. Vous pouvez désormais réviser 1 ou plusieurs hizb par jour et l’appli s’occupe du reste.
 
 ━━━━━━━━━━━━━━━
 
@@ -1979,8 +1998,12 @@ Vous l’avez déjà ? Fermez complètement l’appli puis rouvrez-la (parfois p
 🆕 *تحديث §V§ — الجديد*
 ━━━━━━━━━━━━━━━
 
-📖 *قراءة سورة الكهف*: كل يوم جمعة، تذكّر أن تضع علامة على قراءة سورة الكهف.
-🔎 *المتشابهات*: اكتشف المتشابهات وأنت تقلّب صفحات مصحفك. أصبحت الآن مظلَّلة مباشرةً وسهلة التمييز.
+🎬 *فيديوهات المساعدة*: أصبحت الآن بجودة عالية.
+🎧 *الاستماع*: اختاروا الآن عدة سور دفعة واحدة.
+📖 *سورة الكهف*: كل جمعة، يمكنكم وضع علامة على قراءتكم لسورة الكهف (اختياري).
+🔎 *المتشابهات*: أصبحت الآن ملوّنة مباشرة في صفحات مصحفكم!
+🎙️ *الاختبار*: تحسّن نموذج التعرّف على الصوت، ويمكنكم أيضًا إعادة الاستماع إلى تلاوتكم.
+📚 *وضع الحزب*: في إعدادات «المراجعة»، راجعوا بالحزب. يمكنكم الآن مراجعة حزب واحد أو عدة أحزاب في اليوم، والتطبيق يتكفّل بالباقي.
 
 ━━━━━━━━━━━━━━━
 
@@ -2002,8 +2025,8 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.16.17';
-const BUILD_TAG='';
+const APP_VERSION='1.16.18';
+const BUILD_TAG=''; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2055,6 +2078,69 @@ function render(){
   navEl.innerHTML=navHTML();
   window.scrollTo(0,y);
   welSync();
+  newsSync();
+}
+
+
+/* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
+/* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
+const NEWS=[
+ {v:'1.16.18',d:'12/2026',items:[
+  ['🎬','Vidéos d’aide','désormais en haute qualité.','فيديوهات المساعدة','أصبحت الآن بجودة عالية.'],
+  ['🎧','Écouter','choisis maintenant plusieurs sourates d’un coup.','الاستماع','اختر الآن عدة سور دفعة واحدة.'],
+  ['📖','Al Kahf','chaque vendredi, coche ta lecture de la sourate Al Kahf.','سورة الكهف','كل جمعة، ضع علامة على قراءتك لسورة الكهف.'],
+  ['🔎','Mutashabihat','maintenant surlignées directement sur les pages de ton mushaf !','المتشابهات','أصبحت الآن ملوّنة مباشرة في صفحات مصحفك!'],
+  ['🎙️','Test','le modèle de reconnaissance vocale a été amélioré. Tu peux aussi réécouter ta récitation.','الاختبار','تحسّن نموذج التعرّف على الصوت، ويمكنك أيضًا إعادة الاستماع إلى تلاوتك.'],
+  ['📚','Mode hizb','dans les réglages de ta Mouraja’a, révise par hizb. Tu peux désormais réviser 1 ou plusieurs hizb par jour et l’appli s’occupe du reste.','وضع الحزب','في إعدادات «المراجعة»، راجع بالحزب. يمكنك الآن مراجعة حزب واحد أو عدة أحزاب في اليوم، والتطبيق يتكفّل بالباقي.']]},
+ {v:'1.12 à 1.16.17',d:'12/2026',items:[
+  ['🧑‍🏫','Mode enseignant','si tu enseignes le Quran, مراجعتنا peut t’aider à suivre tes élèves. Une vidéo explicative t’attend dans Aide.','وضع المعلّم','إذا كنت تدرّس القرآن، يساعدك «مراجعتنا» على متابعة طلابك. ينتظرك فيديو شرح في «مساعدة».'],
+  ['🎙️','Test','choix par hizb, et le résultat s’affiche sur les pages du mushaf.','الاختبار','الاختيار بالحزب، والنتيجة تظهر على صفحات المصحف.'],
+  ['✏️','Pages fragiles du jour','on peut les barrer au toucher.','الصفحات الضعيفة لليوم','يمكنك شطبها باللمس.'],
+  ['🎬','Vidéos','désormais en HD.','الفيديوهات','أصبحت الآن بجودة عالية HD.']]},
+ {v:'1.1 à 1.11',d:'11/2026',items:[
+  ['🌍','','L’appli existe en arabe.','','التطبيق متوفر باللغة العربية.'],
+  ['🟢','','Suivi verset par verset (vert clair « En cours »).','','المتابعة آية بآية (الأخضر الفاتح «قيد الحفظ»).'],
+  ['🎧','Onglet Écouter','choix du récitateur, répétitions, vitesse.','تبويب الاستماع','اختيار القارئ، التكرار، السرعة.'],
+  ['🔖','','Marque-page dans la lecture du Coran.','','علامة مرجعية في قراءة القرآن.'],
+  ['🔄','','Mise à jour automatique de l’appli.','','تحديث تلقائي للتطبيق.'],
+  ['🧠','Onglet Test','l’appli te donne un verset, tu récites la suite.','تبويب الاختبار','يعطيك التطبيق آية، وتتلو ما بعدها.']]}
+];
+const NEWS_KEY='suivi-coran-nouveautes';
+let newsShow=false;
+try{
+  const seenV=localStorage.getItem(NEWS_KEY);
+  if(seenV!==APP_VERSION){
+    /* nouvelle personne (aucune donnée) : pas de fenêtre, elle a déjà le message de bienvenue */
+    if(seenV===null&&!(localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY))) localStorage.setItem(NEWS_KEY,APP_VERSION);
+    else newsShow=true;
+  }
+}catch(e){}
+function newsLine(it,rich){
+  const ar=LANG==='ar', t=ar?it[3]:it[1], x=ar?it[4]:it[2];
+  const tt=t?(rich?`<b>${t}</b>`:t)+(ar?': ':' : '):'';
+  return `<span class="e" aria-hidden="true">${it[0]}</span><span>${tt}${x}</span>`;
+}
+function newsCur(){
+  const n=NEWS[0];
+  if(n&&n.v===APP_VERSION) return n.items;
+  return [['🛠️','','Petites corrections pour que tout fonctionne mieux.','','تحسينات صغيرة ليعمل كل شيء بشكل أفضل.']];
+}
+function newsDone(){ newsShow=false; try{ localStorage.setItem(NEWS_KEY,APP_VERSION); }catch(e){} const o=document.getElementById('nwov'); if(o) o.remove(); }
+function newsSync(){
+  const old=document.getElementById('nwov');
+  if(!newsShow||document.getElementById('wel')||main==='test'||(typeof LP!=='undefined'&&LP.on)){ if(old) old.remove(); return; }
+  if(old) return;
+  const ar=LANG==='ar';
+  const o=document.createElement('div'); o.id='nwov'; o.className='nwov'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.dir=ar?'rtl':'ltr';
+  o.innerHTML=`<div class="nwc"><div class="nwh"><span class="nwi" aria-hidden="true">🆕</span><h3>${ar?'الجديد':'Les nouveautés'}</h3></div><p class="nwv">${ar?'الإصدار ':'Version '}${APP_VERSION}</p><ul class="nwl">${newsCur().map(it=>`<li>${newsLine(it,true)}</li>`).join('')}</ul><button type="button" class="nwok">${ar?'فهمت':'Compris'}</button><button type="button" class="nwall">${ar?'عرض كل الجديد':'Voir toutes les nouveautés'}</button></div>`;
+  o.setAttribute('data-notr','1');
+  document.body.appendChild(o);
+  o.querySelector('.nwok').addEventListener('click',newsDone);
+  o.querySelector('.nwall').addEventListener('click',()=>{ newsDone(); helpOpen=true; render(); setTimeout(()=>{ const e=document.getElementById('nwsec'); if(e) window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-70); },60); });
+}
+function newsSecHTML(){
+  const ar=LANG==='ar';
+  return `<div class="nwsec" id="nwsec"><h3>📣 ${ar?'الجديد':'Nouveautés'}</h3>`+NEWS.map((n,i)=>`<details${i===0?' open':''}><summary>${n.d}${n.v?' · '+(n.v.indexOf(' à ')>0?(ar?'الإصدارات '+n.v.replace(' à ',' إلى '):'Versions '+n.v):(ar?'الإصدار ':'Version ')+n.v):''}${i===0?`<span class="nwnew">${ar?'جديد':'Nouveau'}</span>`:''}</summary><ul>${n.items.map(it=>`<li>${newsLine(it,false)}</li>`).join('')}</ul></details>`).join('')+`</div>`;
 }
 
 /* Message de bienvenue (première ouverture seulement) : met en évidence le bouton Aide */
@@ -3334,7 +3420,8 @@ function scardHTML(k){
 }
 /* ----- devoirs par WhatsApp (mode enseignante) ----- */
 const HW_DEF={a:'Salam alaykum les sœurs 🌸',b:'Voici les devoirs pour la prochaine séance :',c:'• {prénom} : {devoir}',d:'Qu’Allah vous facilite. Barak Allahu fikunna.',e:'absente'};
-function hwTpl(){ return Object.assign({},HW_DEF,state.hw||{}); }
+const HW_DEF_AR={a:'السلام عليكم أخواتي 🌸',b:'واجبات الحصة القادمة:',c:'• {prénom} : {devoir}',d:'يسّر الله لكنّ، وبارك الله فيكنّ.',e:'غائبة'};
+function hwTpl(){ return Object.assign({},LANG==='ar'?HW_DEF_AR:HW_DEF,state.hw||{}); }
 function hwText(k){
   try{
     const P=state.profiles[k], S=seance(), q=todayQ(k), all=itemsFor(k), R=S.r[k]||{}, find=id=>all.find(i=>i.id===id);
@@ -3344,12 +3431,13 @@ function hwText(k){
     if(!its.length&&!rvs.length){ const pend=q.filter(id=>R[id]!=='v'); its=pend.filter(id=>!isRv(id)).map(find).filter(Boolean); rvs=pend.filter(isRv); }
     const parts=[];
     runsOf(its).forEach(r=>{
-      if(r.items[0].kind==='b') parts.push(SUR[r.items[0].sn-1].fr+' p. '+ranges(r.items.map(i=>i.p)));
-      else r.items.forEach(it=>{ const p=portion(P,it); let s=it.fr; if(!p.whole){ const fa=p.x+p.from-1, ta=p.x+p.to-1; s+=', '+(fa===ta?'verset '+fa:'versets '+fa+' à '+ta); } parts.push(s); });
+      const AR=LANG==='ar';
+      if(r.items[0].kind==='b') parts.push(AR?SUR[r.items[0].sn-1].ar+' ص '+ranges(r.items.map(i=>i.p)):SUR[r.items[0].sn-1].fr+' p. '+ranges(r.items.map(i=>i.p)));
+      else r.items.forEach(it=>{ const p=portion(P,it); let s=AR?SUR[it.sn-1].ar:it.fr; if(!p.whole){ const fa=p.x+p.from-1, ta=p.x+p.to-1; s+=AR?'، '+(fa===ta?'الآية '+fa:'الآيات '+fa+' إلى '+ta):', '+(fa===ta?'verset '+fa:'versets '+fa+' à '+ta); } parts.push(s); });
     });
-    rvs.forEach(id=>{ const z=rvZone(id); if(!z) return; parts.push(z.t==='j'?'réviser le juzz '+z.j+' ('+JN[z.j]+')':'réviser le hizb '+z.h[0]+' ('+SUR[z.n-1].fr+')'); });
-    return parts.length?parts.join(' ; '):'rien de prévu';
-  }catch(e){ return 'rien de prévu'; }
+    rvs.forEach(id=>{ const z=rvZone(id); if(!z) return; parts.push(LANG==='ar'?(z.t==='j'?'مراجعة الجزء '+z.j:'مراجعة الحزب '+z.h[0]+' ('+SUR[z.n-1].ar+')'):(z.t==='j'?'réviser le juzz '+z.j+' ('+JN[z.j]+')':'réviser le hizb '+z.h[0]+' ('+SUR[z.n-1].fr+')')); });
+    return parts.length?parts.join(LANG==='ar'?' ؛ ':' ; '):(LANG==='ar'?'لا شيء مقرر':'rien de prévu');
+  }catch(e){ return LANG==='ar'?'لا شيء مقرر':'rien de prévu'; }
 }
 function hwMessage(){
   const T=hwTpl(), S=seance();
@@ -3750,8 +3838,8 @@ function qImgErr(im){ const k=+im.dataset.k+1; if(k<Q_CDN.length){ im.dataset.k=
 function qLayout(){
   if(qImg()) return;
   const box=document.getElementById('qtext'); if(!box) return;
-  if(qMu){ qLayoutInto(box,qp,false,id=>'w'+id); muBands(box); return; }
-  qLayoutInto(box,qp,false);
+  if(qMu){ qLayoutInto(box,qp,false,id=>'w'+id,0,true); muBands(box); return; }
+  qLayoutInto(box,qp,false,0,0,true);
 }
 /* ===== Mutashabihat dans le Coran : passages communs (4 mots et plus) surlignés sur la page ===== */
 const MU_T=(fr,ar)=>LANG==='ar'?ar:fr;
@@ -3907,14 +3995,15 @@ function muSetHTML(){
   </div>${muHelp?muHelpHTML():''}</div>`;
 }
 
-function qLayoutInto(box,p,tag,cf,extra){
+function qLayoutInto(box,p,tag,cf,extra,scr){
   const L=pageLines(p);
   const W=box.clientWidth; if(!W) return;
   /* hauteur disponible : on mesure l'écran réel (barre du haut, barre du bas, zones de sécurité de l'iPhone) */
   let navTop=window.innerHeight-84, boxTop=56;
   try{ const nv=document.querySelector('.nav'); if(nv){ const r=nv.getBoundingClientRect(); if(r.top>0&&r.top<=window.innerHeight) navTop=r.top; }
     const br=box.getBoundingClientRect(), t=br.top+(window.scrollY||0); if(t>0&&t<navTop) boxTop=t; }catch(e){}
-  const availH=Math.max(200,navTop-boxTop-6-(tag?58:0)-(qMu&&qMuJump?60:0)-(extra||0));
+  /* scr : page du lecteur (Coran / Mutashabihat) qui doit tenir dans l'écran ; sinon (Test, Écouter) hauteur standard */
+  const availH=scr?Math.max(200,navTop-boxTop-6-(tag?58:0)-(qMu&&qMuJump?60:0)-(extra||0)):Math.max(200,window.innerHeight-56-84-6-(tag?58:0)-(qMu&&qMuJump?60:0));
   const f=W*0.99/19.354;   /* taille unique pour les 604 pages : la ligne la plus dense (à 99 %) tient juste dans la largeur */
   const lh=Math.min(availH/15,f*2.3);
   box.style.fontSize=f+'px'; box.style.lineHeight=lh+'px';
@@ -3932,7 +4021,7 @@ function qLayoutInto(box,p,tag,cf,extra){
   if(p===1){ let mw=0; box.querySelectorAll('.qline').forEach(ln=>{ let t=0; for(const k of ln.children) t+=k.getBoundingClientRect().width; if(t>mw) mw=t; }); if(mw>0){ const sc=Math.min(1.9,W*0.92/mw); if(sc>1.05){ f2*=sc; const lh3=Math.min(availH/10,f2*2.3); box.style.fontSize=f2+'px'; box.style.lineHeight=lh3+'px'; box.querySelectorAll('.qline,.qban,.qbism').forEach(e=>{ e.style.height=lh3+'px'; }); const pd=box.firstElementChild; if(pd&&!pd.className) pd.style.height=Math.max(0,(availH-L.length*lh3)/3)+'px'; } } }
   qFit(box,W,f2);
   /* contrôle final : si la dernière ligne dépasse encore sur la barre du bas, on refait un peu plus petit */
-  if(!extra){ try{ const last=box.lastElementChild; if(last){ const ov=last.getBoundingClientRect().bottom+(window.scrollY||0)-(navTop-6-(qMu&&qMuJump?60:0)); if(ov>2) return qLayoutInto(box,p,tag,cf,ov+2); } }catch(e){} }
+  if(scr&&!extra){ try{ const last=box.lastElementChild; if(last){ const ov=last.getBoundingClientRect().bottom+(window.scrollY||0)-(navTop-6-(qMu&&qMuJump?60:0)); if(ov>2) return qLayoutInto(box,p,tag,cf,ov+2,true); } }catch(e){} }
 }
 function markSheetHTML(p){
   const here=qMark&&qMark.p===p;
@@ -4841,7 +4930,7 @@ const G=[
 ['Semaine du {}','أسبوع {}'],['Jours de la semaine','أيام الأسبوع'],['Aujourd’hui','اليوم'],
 ['Aucune page ni sourate n’est encore colorée.','لم تُلوَّن أي صفحة أو سورة بعد.'],
 ['Marque ce qui est appris pour que le plan se construise.','علّم ما حفظته ليُبنى البرنامج.'],['Aller au suivi','الذهاب إلى المتابعة'],
-['Révision qadima','مراجعة قديمة'],['Lecture sourate Al Kahf','قراءة سورة الكهف'],['Révision jadida','مراجعة جديدة'],['Pages fragiles','الصفحات الضعيفة'],
+['Révision qadima','مراجعة قديمة'],['Lecture sourate Al Kahf','قراءة سورة الكهف'],['Facultatif','اختياري'],['Révision jadida','مراجعة جديدة'],['Pages fragiles','الصفحات الضعيفة'],
 ['Mouraja’a terminée','تمّت المراجعة'],['J’ai terminé ma mouraja’a','أنهيت مراجعتي'],
 ['Touche chaque rond quand la partie est faite : le bouton s’allume tout seul.','المس كل دائرة عند إنهاء الجزء: يضيء الزر وحده.'],
 ['Revue chaque jour.','تُراجَع كل يوم.'],
@@ -4974,7 +5063,7 @@ const G=[
 ['Sections','الأقسام'],['Fermer','إغلاق'],['Plus','أكثر'],['Suite à apprendre','المتابعة في الحفظ'],['Réviser ce qu’il connaît','مراجعة ما يعرفه'],['Un juzz ou un hizb','جزء أو حزب'],['Réviser :','مراجعة:'],['Retirer','إزالة'],['Rien d’acquis pour l’instant dans le Suivi.','لا شيء محفوظ حتى الآن في المتابعة.'],['Travail pour la prochaine séance','عمل الحصة القادمة'],['Touche une page ou une sourate pour l’ajouter ou la retirer.','المس صفحة أو سورة لإضافتها أو إزالتها.'],['Touche la page ou la sourate que l’élève doit réciter.','المس الصفحة أو السورة التي يجب أن يسمّعها الطالب.'],['Crée d’abord tes élèves dans l’onglet Suivi (un profil par élève).','أنشئ أولًا طلابك في تبويب المتابعة (ملف لكل طالب).'],
 ['Présent','حاضر'],['Absent','غائب'],['{} présents · {} ont récité','{} حاضرون · {} سمّعوا'],['présents · ','حاضرون · '],['Élèves présents','الطلاب الحاضرون'],['Passé','انتهى'],['Sélectionner sourate ou hizb','اختر سورة أو حزبًا'],['Choisir','اختر'],['Aucun élève présent ne connaît cette zone.','لا يوجد حاضر يعرف هذه المنطقة.'],['Ne connaissent pas encore cette zone','لا يعرفون هذه المنطقة بعد'],['Ajouter','إضافة'],
 ['Devoirs','الواجبات'],['Live','بث مباشر'],['Choisis d’abord une classe pour envoyer les devoirs.','اختر قسمًا أولًا لإرسال الواجبات.'],['Choisis d’abord une classe pour ouvrir le live.','اختر قسمًا أولًا لفتح البث المباشر.'],['Aucun lien de live pour cette classe. Ajoute-le en modifiant la classe.','لا يوجد رابط بث لهذا القسم. أضِفه بتعديل القسم.'],['Modifier la classe','تعديل القسم'],['Lien du live (Zoom, Telegram…)','رابط البث (Zoom أو Telegram…)'],['Le bouton « Live » de l’onglet Séance ouvre ce lien. Tu peux le laisser vide.','زر «بث مباشر» في تبويب الحصة يفتح هذا الرابط. يمكنك تركه فارغًا.'],['Ce lien n’est pas valide.','هذا الرابط غير صالح.'],['Choisis une classe pour envoyer les devoirs.','اختر قسمًا لإرسال الواجبات.'],['Devoirs de la prochaine séance','واجبات الحصة القادمة'],['Tu peux modifier le texte avant l’envoi.','يمكنك تعديل النص قبل الإرسال.'],['Ouvrir WhatsApp','فتح واتساب'],['Copier','نسخ'],['Copié.','تم النسخ.'],['Modifier le modèle','تعديل النموذج'],['Modèle du message','نموذج الرسالة'],['Il sera réutilisé à chaque envoi.','سيُستعمل في كل مرة.'],['Début','البداية'],['Phrase avant la liste','جملة قبل القائمة'],['Une ligne par élève','سطر لكل طالب'],['Fin','النهاية'],['Si l’élève est absent(e), écrire','إذا كان الطالب غائبًا، اكتب'],['Garde les deux mots entre accolades : l’appli les remplace.','أبقِ الكلمتين بين القوسين المعقوفين: يستبدلهما التطبيق.'],['Enregistrer le modèle','حفظ النموذج'],['Remettre le modèle d’origine','استعادة النموذج الأصلي'],
-['Séance','الحصة'],['Note sur l’élève','ملاحظة عن الطالب'],['Ex. : révise bien, à encourager','مثال: يراجع جيدًا، يحتاج تشجيعًا'],['Dernière séance : {}','آخر حصة: {}'],['Dernière séance :','آخر حصة:'],['Touche une page ou une sourate pour la colorer.','المس صفحة أو سورة لتلوينها.'],['Présent(e)','حاضر(ة)'],['Absent(e)','غائب(ة)'],['A récité','سمّع'],['À réciter : {}','للتسميع: {}'],['À réciter :','للتسميع:'],['Pas de travail en cours','لا يوجد عمل حالي'],['Tous','الكل'],['Groupes','المجموعات'],['Nouveau groupe','مجموعة جديدة'],['Modifier le groupe','تعديل المجموعة'],['Nom du groupe','اسم المجموعة'],['Élèves du groupe','طلاب المجموعة'],['Proposer d’après le Suivi','اقتراح حسب المتابعة'],['Supprimer le groupe','حذف المجموعة'],['Écris un nom de groupe.','اكتب اسم المجموعة.'],['Aucun élève pour l’instant.','لا يوجد طلاب حتى الآن.'],['Aucun élève dans cette sélection.','لا يوجد طلاب في هذا الاختيار.'],['Crée une classe avec « + », puis choisis la classe de chaque élève (dans ses Réglages ou à sa création).','أنشئ قسمًا بالزر «+»، ثم اختر قسم كل طالب (في إعداداته أو عند إنشائه).'],['{} présent(e)s · {} ont récité','{} حاضرون · {} سمّعوا'],['présent(e)s · ','حاضرون · '],['ont récité','سمّعوا'],['Contrôle mouraja’a','مراجعة جماعية'],['Zone','المنطقة'],['Choisir la zone','اختر المنطقة'],['Zone du contrôle','منطقة المراجعة'],['Élèves présents','الطلاب الحاضرون'],['Aucun élève présent.','لا يوجد طلاب حاضرون.'],['Commencer le contrôle','ابدأ المراجعة'],['Contrôle en cours','المراجعة جارية'],['Terminer','إنهاء'],['Déplacer','نقل'],['Échanger','تبديل'],['Passé(e)','انتهى'],['Juzz entiers','أجزاء كاملة'],['Grandes sourates, par hizb','السور الطويلة، حسب الحزب'],['Voir les 30 juzz','عرض الأجزاء الثلاثين'],['Hizb','الحزب'],['hizb {}','الحزب {}'],['Juzz {} · {}','الجزء {} · {}'],['À réciter aujourd’hui','للتسميع اليوم'],['Aucun travail en cours pour cet élève.','لا يوجد عمل حالي لهذا الطالب.'],['Choisir le travail','اختر العمل'],['Tout valider','تأكيد الكل'],['Validé','تم'],['À revoir','للمراجعة'],['Annuler','إلغاء'],['Pour la prochaine séance','للحصة القادمة'],['Rien de prévu pour l’instant.','لا شيء مقرر حاليًا.'],['Changer','تغيير'],['Quantité par séance','الكمية لكل حصة'],['Quantité par séance ({})','الكمية لكل حصة ({})'],['pages','صفحات'],['sourates','سور'],['Moins','أقل'],['Plus','أكثر'],['Ajouter un autre travail','إضافة عمل آخر'],['Modifier le travail','تعديل العمل'],['Où en est l’élève ?','إلى أين وصل الطالب؟'],['Appris jusqu’au verset','حفظ حتى الآية'],['Touche ce que l’élève doit réciter.','المس ما يجب أن يسمّعه الطالب.'],['Plus rien à proposer.','لا شيء آخر للاقتراح.'],['Choisir dans le Suivi','اختر من المتابعة'],['Note','ملاحظة'],['p. {}','ص {}'],['Retour','رجوع'],
+['Séance','الحصة'],['Note sur l’élève','ملاحظة عن الطالب'],['Ex. : révise bien, à encourager','مثال: يراجع جيدًا، يحتاج تشجيعًا'],['Nouvelle classe (facultatif)','قسم جديد (اختياري)'],['Ex. : Classe du mercredi','مثال: قسم الأربعاء'],['Dernière séance : {}','آخر حصة: {}'],['Dernière séance :','آخر حصة:'],['Touche une page ou une sourate pour la colorer.','المس صفحة أو سورة لتلوينها.'],['Présent(e)','حاضر(ة)'],['Absent(e)','غائب(ة)'],['A récité','سمّع'],['À réciter : {}','للتسميع: {}'],['À réciter :','للتسميع:'],['Pas de travail en cours','لا يوجد عمل حالي'],['Tous','الكل'],['Groupes','المجموعات'],['Nouveau groupe','مجموعة جديدة'],['Modifier le groupe','تعديل المجموعة'],['Nom du groupe','اسم المجموعة'],['Élèves du groupe','طلاب المجموعة'],['Proposer d’après le Suivi','اقتراح حسب المتابعة'],['Supprimer le groupe','حذف المجموعة'],['Écris un nom de groupe.','اكتب اسم المجموعة.'],['Aucun élève pour l’instant.','لا يوجد طلاب حتى الآن.'],['Aucun élève dans cette sélection.','لا يوجد طلاب في هذا الاختيار.'],['Crée une classe avec « + », puis choisis la classe de chaque élève (dans ses Réglages ou à sa création).','أنشئ قسمًا بالزر «+»، ثم اختر قسم كل طالب (في إعداداته أو عند إنشائه).'],['{} présent(e)s · {} ont récité','{} حاضرون · {} سمّعوا'],['présent(e)s · ','حاضرون · '],['ont récité','سمّعوا'],['Contrôle mouraja’a','مراجعة جماعية'],['Zone','المنطقة'],['Choisir la zone','اختر المنطقة'],['Zone du contrôle','منطقة المراجعة'],['Élèves présents','الطلاب الحاضرون'],['Aucun élève présent.','لا يوجد طلاب حاضرون.'],['Commencer le contrôle','ابدأ المراجعة'],['Contrôle en cours','المراجعة جارية'],['Terminer','إنهاء'],['Déplacer','نقل'],['Échanger','تبديل'],['Passé(e)','انتهى'],['Juzz entiers','أجزاء كاملة'],['Grandes sourates, par hizb','السور الطويلة، حسب الحزب'],['Voir les 30 juzz','عرض الأجزاء الثلاثين'],['Hizb','الحزب'],['hizb {}','الحزب {}'],['Juzz {} · {}','الجزء {} · {}'],['À réciter aujourd’hui','للتسميع اليوم'],['Aucun travail en cours pour cet élève.','لا يوجد عمل حالي لهذا الطالب.'],['Choisir le travail','اختر العمل'],['Tout valider','تأكيد الكل'],['Validé','تم'],['À revoir','للمراجعة'],['Annuler','إلغاء'],['Pour la prochaine séance','للحصة القادمة'],['Rien de prévu pour l’instant.','لا شيء مقرر حاليًا.'],['Changer','تغيير'],['Quantité par séance','الكمية لكل حصة'],['Quantité par séance ({})','الكمية لكل حصة ({})'],['pages','صفحات'],['sourates','سور'],['Moins','أقل'],['Plus','أكثر'],['Ajouter un autre travail','إضافة عمل آخر'],['Modifier le travail','تعديل العمل'],['Où en est l’élève ?','إلى أين وصل الطالب؟'],['Appris jusqu’au verset','حفظ حتى الآية'],['Touche ce que l’élève doit réciter.','المس ما يجب أن يسمّعه الطالب.'],['Plus rien à proposer.','لا شيء آخر للاقتراح.'],['Choisir dans le Suivi','اختر من المتابعة'],['Note','ملاحظة'],['p. {}','ص {}'],['Retour','رجوع'],
 ];
 /* — moteur — */
 const nrm=s=>s.replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim();
@@ -5017,9 +5106,9 @@ function walk(root){
   if(!root) return;
   if(root.nodeType===3){ doText(root); return; }
   if(root.nodeType!==1&&root.nodeType!==11) return;
-  if(root.nodeType===1){ if(skipTag[root.nodeName]) return; doEl(root); }
+  if(root.nodeType===1){ if(skipTag[root.nodeName]){ if(root.nodeName==='TEXTAREA') doEl(root); return; } doEl(root); }
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,null);
-  let n; while((n=w.nextNode())){ if(n.nodeType===3) doText(n); else { if(skipTag[n.nodeName]) continue; doEl(n); } }
+  let n; while((n=w.nextNode())){ if(n.nodeType===3) doText(n); else { if(skipTag[n.nodeName]){ if(n.nodeName==='TEXTAREA') doEl(n); continue; } doEl(n); } }
 }
 let busy=false;
 const mo=new MutationObserver(muts=>{
