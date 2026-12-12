@@ -477,7 +477,7 @@ html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cs{min-width:0}.cl{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:4px}.cc{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:12px;padding:3px;background:var(--bg)}.cc button{width:36px;height:38px;border:0;border-radius:9px;background:#fff;font-size:1.2rem;font-weight:700;color:inherit}.cc output{flex:1;text-align:center;font-weight:700;font-size:1rem}.cc .lnum{flex:1;width:0;min-width:0;height:38px;border:0;background:transparent;font-size:1rem}
 .lor{margin:12px 0 2px;text-align:center;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.lnum:disabled,.lcard select:disabled{opacity:.4;background:#F3F0E6}
 /* Écouter — réglages (maquette C2, 13/11) */
-body.lgray{background:#F2F2F0}
+body.lgray{background:#F2F2F0}body.lgray{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 .lv .ltg{background:#D5D8D6}.lv .ltg[aria-checked="true"]{background:var(--accent)}
 .lv .lcard{border:1px solid #DEDED9;border-radius:22px;padding:16px;margin-top:10px;display:flex;flex-direction:column;gap:12px}
 .lv .lab{font-size:.75rem;font-weight:600;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
@@ -491,7 +491,7 @@ body.lgray{background:#F2F2F0}
 .lv .lr .cc{width:auto;display:flex;align-items:center;gap:6px;border:0;background:none;padding:0}
 .lv .cc button{width:30px;height:30px;border-radius:50%;border:1px solid #DEDED9;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .lv .cc output{flex:none;min-width:46px;font-size:1rem;font-weight:600;text-align:center}
-.lv .savebar{position:static;margin:12px 0 0;padding:8px 0 calc(84px + env(safe-area-inset-bottom,0px));background:transparent}
+.lv .savebar{position:static;margin:12px 0 0;padding:8px 0 0;background:transparent}
 .lv .savebar .btn{height:50px;border-radius:25px;font-size:1.05rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 .lnum{width:84px;height:44px;border:1.5px solid var(--line,#e3dcc6);border-radius:12px;background:#fff;text-align:center;font:inherit;font-size:1.1rem;font-weight:700;color:inherit}
 .lplayer{margin:8px 0 0;text-align:center}.lstat{font-size:.88rem;color:#555}.lstat:empty{display:none}
@@ -2028,7 +2028,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.19';
-const BUILD_TAG=' · test 15h29'; /* test */
+const BUILD_TAG=' · test 16h24'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
