@@ -168,6 +168,20 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .avopt img{width:100%;height:100%;display:block;border-radius:50%}
 .avopt[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--surface) inset}
 .avopt[aria-pressed=false]{opacity:.85}
+.avtop{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px auto 6px;background:none;border:0;color:inherit;font:inherit;width:100%}
+.avtop b{font-size:1.25rem}
+.avwrap{position:relative;display:block;width:92px;height:92px}
+.avbig{display:block;width:92px;height:92px;border-radius:50%;background:var(--n-bg)}
+.avpen{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center}
+.avpen svg{width:15px;height:15px;fill:none;stroke:var(--surface);stroke-width:2.4}
+.profbd{position:fixed;inset:0;z-index:70;background:rgba(20,30,28,.45);display:flex;align-items:flex-end;justify-content:center}
+.profbox{background:var(--bg,#fbf7ec);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.profhd{display:flex;justify-content:space-between;align-items:center}
+.profhd h4{margin:0;font-size:1.2rem}
+.profx{background:none;border:0;color:inherit;font-size:1.8rem;line-height:1;padding:4px 8px}
+.myph{display:flex;align-items:center;gap:14px}
+.myph .avopt{width:72px;height:72px;flex:none}
+.myph .addph{display:flex;width:100%;height:100%;border-radius:50%;border:2px dashed var(--dash);align-items:center;justify-content:center;font-size:1.8rem;color:var(--accent)}
 .pcard .today{font-weight:600;font-size:.95rem}
 .sbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--n-bg)}
 .sbar i{display:block;height:100%}
@@ -915,6 +929,13 @@ const AVATARS={"femme-f":"data:image/webp;base64,UklGRnoTAABXRUJQVlA4WAoAAAAQAAA
 const AVKEYS=Object.keys(AVATARS);
 const AV_OF={adult:['femme-f','femme-c','homme-f','homme-c'],child:['fille-f','fille-c','garcon-f','garcon-c']};
 const AV_NAME={femme:'Femme',fille:'Fille',homme:'Homme',garcon:'Garçon'};
+/* Photo choisie par la personne : clé à part (l'appli racine ne la connaît pas et ne l'efface pas) */
+const PH_KEY='suivi-coran-photos';
+function phOk(v){ return typeof v==='string'&&v.length<300000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v); }
+function phAll(){ try{ const o=JSON.parse(localStorage.getItem(PH_KEY)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+function phGet(id){ const v=phAll()[id]; return phOk(v)?v:''; }
+function phSet(id,v){ const o=phAll(); if(v) o[id]=v; else delete o[id]; try{ localStorage.setItem(PH_KEY,JSON.stringify(o)); return true; }catch(e){ return false; } }
+function pImg(id,cls){ const u=phGet(id); if(u) return '<img class="'+(cls||'av')+'" src="'+u+'" alt="" width="56" height="56">'; return avImg(state.profiles[id].avatar,cls); }
 function avAlt(k){ const a=k.split('-'); return AV_NAME[a[0]]+(a[1]==='f'?', peau foncée':', peau claire'); }
 function avImg(k,cls){ return AVATARS[k]?'<img class="'+(cls||'av')+'" src="'+AVATARS[k]+'" alt="" width="56" height="56">':''; }
 const SYCHK='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>', SYCRS='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', SYNEW='<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 5 3.8 8 9 9-5.2 1-8.2 4-9 9-.8-5-3.8-8-9-9 5.2-1 8.2-4 9-9z"/></svg>';
@@ -1579,7 +1600,7 @@ function cardsHTML(){
   return list.map(k=>{
     const P=state.profiles[k];
     return `<button class="pcard" data-act="open" data-pk="${k}">
-      <span class="prow">${avImg(P.avatar)}<span class="nm">${pname(k)}${P.kind==='child'?'<span class="kindtag">Enfant</span>':''}</span></span>
+      <span class="prow">${pImg(k)}<span class="nm">${pname(k)}${P.kind==='child'?'<span class="kindtag">Enfant</span>':''}</span></span>
       </button>`;
   }).join('');
 }
@@ -1799,13 +1820,15 @@ function doRestore(text){
     if(!o||typeof o!=='object'||!o.profiles) throw new Error('x');
     const n=sanitize(o);
     if(!n.order.length) throw new Error('vide');
-    state=n; state.backupAt=Date.now(); backupText=''; save(); flash='Sauvegarde restaurée.';
+    state=n; state.backupAt=Date.now(); backupText=''; save();
+    if(o.photos&&typeof o.photos==='object') n.order.forEach(k=>{ if(phOk(o.photos[k])) phSet(k,o.photos[k]); }); flash='Sauvegarde restaurée.';
     if(!state.profiles[pk]) screen='home';
   }catch(e){ flash='Ce fichier ou ce code n’est pas valide.'; }
   render();
 }
 function exportText(){
   const o={v:2,settings:state.settings,order:state.order,profiles:state.profiles};
+  const all=phAll(), ph={}; state.order.forEach(k=>{ if(phOk(all[k])) ph[k]=all[k]; }); if(Object.keys(ph).length) o.photos=ph;
   return JSON.stringify(o);
 }
 let shFlash='';
@@ -1845,15 +1868,13 @@ function reglagesHTML(){
   const s=state.settings, name=pname(pk);
   const step=(key,label,cls,val,unit)=>`<div class="stepper"><span class="lab"><i class="dot ${cls}"></i>${label}</span>
     <span class="ctl"><button data-act="freq" data-k="${key}" data-delta="-1" aria-label="Moins pour ${label}">−</button><output>${val}${unit||' / sem.'}</output><button data-act="freq" data-k="${key}" data-delta="1" aria-label="Plus pour ${label}">+</button></span></div>`;
-    return `    ${langCard()}
+    return `    <button type="button" class="avtop" data-act="profedit" aria-label="Changer l’avatar ou le prénom"><span class="avwrap">${pImg(pk,'avbig')||'<span class="avbig"></span>'}<span class="avpen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></span></span><b>${name}</b></button>
+    ${langCard()}
     <section class="card setcard"><div class="swrow"><div><h4>Suivi par verset</h4><p>Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.</p></div><button class="swt" role="switch" data-act="vopt" aria-checked="${state.profiles[pk].vopt?'true':'false'}" aria-label="Suivi par verset"><i></i></button></div></section>
     ${backupCard()}
     ${insSetCard()}
     ${shareCard()}
     ${state.teacher&&state.classes.length?`<section class="card setcard"><h4>Classe</h4><div class="clsrow" role="group" aria-label="Classe">${state.classes.map(c=>`<button type="button" class="clschip" data-act="setcls" data-c="${c.id}" aria-pressed="${(state.profiles[pk].cls||'')===c.id}">${esc(c.name)}</button>`).join('')}</div></section>`:''}
-    <section class="card setcard"><h4>Nom du profil</h4>
-      <div class="row2"><input id="rname" class="field" type="text" maxlength="24" value="${name}" aria-label="Prénom" autocomplete="off"><button class="btn" data-act="rename">Enregistrer</button></div>
-    </section>
     <section class="card setcard"><h4>Remettre ${name} à zéro</h4><p>Efface toutes les couleurs, les révisions cochées et les sourates ajoutées de ce profil.</p>
       ${confirmReset?`<div class="row2"><button class="btn warnfill" data-act="reset-yes">Oui, tout effacer</button><button class="btn" data-act="reset-no">Annuler</button></div>`
         :`<div class="row2"><button class="btn warn" data-act="reset-ask">Remettre à zéro</button></div>`}
@@ -2028,7 +2049,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.19';
-const BUILD_TAG=' · test 16h24'; /* test */
+const BUILD_TAG=' · test 23h20'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2273,7 +2294,7 @@ function showCreator(kind){
       ${creatorCls()}
       <h4>Choisis un avatar</h4>
       <div class="avpick" role="group" aria-label="Avatar">${AV_OF[kind==='child'?'child':'adult'].map(k=>`<button class="avopt" type="button" data-act="avpick" data-av="${k}" aria-pressed="false" aria-label="${avAlt(k)}"><img src="${AVATARS[k]}" alt="" width="80" height="80"></button>`).join('')}</div>
-      <p class="note">L’avatar ne pourra plus être changé ensuite.</p>
+      <p class="note">Tu pourras le changer dans les Réglages.</p>
       <p class="note">Le profil démarre avec Al Fatiha et le Juzz Amma. Tu ajoutes ensuite les autres sourates quand tu veux.</p>
       <p class="flash" id="cerr" role="alert"></p>
       <button class="btn primary" data-act="create">Créer le profil</button>
@@ -2350,7 +2371,50 @@ function strikeFrag(id){
   save();
 }
 function resetUI(){ flash=''; confirmReset=false; confirmDel=false; confirmJuz=''; confirmRem=0; openRange=0; backupText=''; }
+/* ---------- Mon profil : prénom + avatar ---------- */
+let edAv='', edPh='';
+function profHide(){ const v=document.getElementById('profsheet'); if(v) v.remove(); document.documentElement.style.overflow=''; }
+function profMark(){
+  document.querySelectorAll('#profsheet .avopt').forEach(b=>{ const on=b.dataset.av?(!edPh&&b.dataset.av===edAv):!!edPh&&b.classList.contains('mine'); b.setAttribute('aria-pressed',String(on)); });
+}
+function profMine(){
+  const b=document.querySelector('#profsheet .avopt.mine'); if(!b) return;
+  b.innerHTML=edPh?'<img src="'+edPh+'" alt="">':'<span class="addph" aria-hidden="true">+</span>';
+}
+function profShow(){
+  const P=state.profiles[pk]; if(!P) return; profHide();
+  edAv=P.avatar; edPh=phGet(pk);
+  const v=document.createElement('div'); v.id='profsheet'; v.className='profbd';
+  v.innerHTML=`<div class="profbox" role="dialog" aria-label="Mon profil"><div class="profhd"><h4>Mon profil</h4><button type="button" class="profx" data-act="profclose" aria-label="Fermer">×</button></div>
+    <input id="rname" class="field" type="text" maxlength="24" value="${pname(pk)}" aria-label="Prénom" autocomplete="off">
+    <div class="avpick" role="group" aria-label="Avatar">${AV_OF[P.kind==='child'?'child':'adult'].map(k=>`<button class="avopt" type="button" data-act="profav" data-av="${k}" aria-label="${avAlt(k)}"><img src="${AVATARS[k]}" alt=""></button>`).join('')}</div>
+    <div class="myph"><button class="avopt mine" type="button" data-act="profphoto" aria-label="Ma photo"></button><button type="button" class="btn" data-act="profpick">Ma photo</button></div>
+    <input id="phfile" type="file" accept="image/*" hidden>
+    <p class="flash" id="perr" role="alert"></p>
+    <button type="button" class="btn primary" data-act="rename">Enregistrer</button></div>`;
+  document.body.appendChild(v); document.documentElement.style.overflow='hidden'; profMine(); profMark();
+  v.querySelector('#phfile').addEventListener('change',e=>{
+    const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+    const url=URL.createObjectURL(f), im=new Image();
+    const bad=()=>{ URL.revokeObjectURL(url); const p=document.getElementById('perr'); if(p) p.textContent='Cette image n’a pas pu être ajoutée.'; };
+    im.onload=()=>{ try{
+      const side=Math.min(im.naturalWidth,im.naturalHeight); if(!side) return bad();
+      const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
+      x.fillStyle='#fff'; x.fillRect(0,0,256,256);
+      x.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,0,0,256,256);
+      edPh=c.toDataURL('image/jpeg',.85); URL.revokeObjectURL(url);
+      const p=document.getElementById('perr'); if(p) p.textContent='';
+      profMine(); profMark();
+    }catch(err){ bad(); } };
+    im.onerror=bad; im.src=url;
+  });
+}
 const handlers={
+  profedit(){ profShow(); },
+  profclose(){ profHide(); },
+  profav(el){ edAv=el.dataset.av; edPh=''; profMark(); },
+  profpick(){ document.getElementById('phfile').click(); },
+  profphoto(){ if(!edPh) document.getElementById('phfile').click(); },
   qmkopen(){ go(()=>{ qSheet=true; }); },
   qmkclose(){ go(()=>{}); },
   qmkset(){ go(()=>{ qMark={p:qp,t:Date.now()}; saveMark(); }); },
@@ -2595,17 +2659,18 @@ const handlers={
   rename(){
     const inp=document.getElementById('rname');
     const name=String(inp?inp.value:'').replace(/\s+/g,' ').trim().slice(0,24);
-    if(!name){ flash='Écris un prénom.'; render(); return; }
-    state.profiles[pk].name=name; save(); backupText=''; flash='Nom enregistré.'; render();
+    if(!name){ const p=document.getElementById('perr'); if(p) p.textContent='Écris un prénom.'; return; }
+    if(!phSet(pk,edPh)&&edPh){ const p=document.getElementById('perr'); if(p) p.textContent='Cette image n’a pas pu être ajoutée.'; return; }
+    state.profiles[pk].name=name; state.profiles[pk].avatar=edAv; save(); backupText=''; flash='Profil enregistré.'; profHide(); render();
   },
   'del-ask'(){ confirmDel=true; render(); },
   'del-no'(){ confirmDel=false; render(); },
   'del-yes'(){
-    delete state.profiles[pk]; state.order=state.order.filter(x=>x!==pk);
+    phSet(pk,''); delete state.profiles[pk]; state.order=state.order.filter(x=>x!==pk);
     history=[]; confirmDel=false; backupText=''; save();
     screen='home'; render(); window.scrollTo(0,0);
   },
-  'reset-yes'(){ const P0=state.profiles[pk]; state.profiles[pk]={name:P0.name,kind:P0.kind,marks:{},done:{},fresh:{},extra:[],loop:P0.loop,levels:{},fragLv:{}}; history=[]; confirmReset=false; backupText=''; save(); flash='Profil remis à zéro.'; render(); },
+  'reset-yes'(){ const P0=state.profiles[pk]; state.profiles[pk]={name:P0.name,kind:P0.kind,avatar:P0.avatar,marks:{},done:{},fresh:{},extra:[],loop:P0.loop,levels:{},fragLv:{}}; history=[]; confirmReset=false; backupText=''; save(); flash='Profil remis à zéro.'; render(); },
   addopen(){ showPicker(); },
   addclose(){ hidePicker(); },
   addsur(el){
@@ -3434,7 +3499,7 @@ function scardHTML(k){
   const its=show.filter(id=>!isRv(id)).map(id=>itemsFor(k).find(i=>i.id===id)).filter(Boolean), rvs=show.filter(isRv);
   const txt=[its.length?lblList(its):'',...rvs.map(id=>rvH(id,1))].filter(Boolean).join(' · ');
   const line=abs?'':`<p class="srow">${ids.length&&txt?`À réciter : ${txt}`:'<span class="mute">Pas de travail en cours</span>'}</p>`;
-  return `<li class="scard${abs?' abs':''}" data-act="open" data-pk="${k}"><div class="stop"><button class="shead" data-act="open" data-pk="${k}">${avImg(P.avatar,'av sm')}<span class="nm">${pname(k)}</span></button>
+  return `<li class="scard${abs?' abs':''}" data-act="open" data-pk="${k}"><div class="stop"><button class="shead" data-act="open" data-pk="${k}">${pImg(k,'av sm')}<span class="nm">${pname(k)}</span></button>
     <button class="ppill${abs?'':' on'}" data-act="spres" data-pk="${k}" aria-pressed="${!abs}">${abs?'Absent':'Présent'}</button></div>
     ${line}${abs?'':`<button class="rchk" data-act="srec" data-pk="${k}" aria-pressed="${!!S.rec[k]}"><span class="bx" aria-hidden="true">${SYCHK}</span>A récité</button>`}</li>`;
 }
@@ -4915,7 +4980,9 @@ const G=[
 ['Enfant','طفل'],['Ajouter un profil','إضافة ملف'],['Ajouter un profil enfant','إضافة ملف طفل'],['Logo','الشعار'],
 ['Crée un profil pour suivre ta mémorisation et ta révision, et celles de tes enfants.','أنشئ ملفًا لمتابعة حفظك ومراجعتك، وحفظ أبنائك ومراجعتهم.'],
 ['Nouveau profil','ملف جديد'],['Nouveau profil enfant','ملف طفل جديد'],['Ton prénom','اسمك'],['Prénom de l’enfant','اسم الطفل'],['Prénom','الاسم'],
-['Choisis un avatar','اختر صورة'],['Avatar','الصورة'],['L’avatar ne pourra plus être changé ensuite.','لا يمكن تغيير الصورة بعد ذلك.'],
+['Choisis un avatar','اختر صورة'],['Avatar','الصورة'],['Tu pourras le changer dans les Réglages.','يمكنك تغييرها من الإعدادات.'],
+['Mon profil','ملفي'],['Ma photo','صورتي'],['Changer l’avatar ou le prénom','تغيير الصورة أو الاسم'],['Fermer','إغلاق'],
+['Profil enregistré.','تم حفظ الملف.'],['Cette image n’a pas pu être ajoutée.','تعذّرت إضافة هذه الصورة.'],
 ['Le profil démarre avec Al Fatiha et le Juzz Amma. Tu ajoutes ensuite les autres sourates quand tu veux.','يبدأ الملف بسورة الفاتحة وجزء عمّ. ثم تضيف بقية السور متى شئت.'],
 ['Créer le profil','إنشاء الملف'],['Écris un prénom.','اكتب اسمًا.'],
 /* — barre du bas, menu Coran — */
