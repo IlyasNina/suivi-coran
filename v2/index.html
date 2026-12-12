@@ -172,16 +172,23 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .avtop b{font-size:1.25rem}
 .avwrap{position:relative;display:block;width:92px;height:92px}
 .avbig{display:block;width:92px;height:92px;border-radius:50%;background:var(--n-bg)}
-.avpen{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center}
-.avpen svg{width:15px;height:15px;fill:none;stroke:var(--surface);stroke-width:2.4}
+.avpen{position:absolute;right:-6px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center}
+.pensvg{width:18px;height:18px;flex:none;fill:none;stroke:#2b2f2e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .profbd{position:fixed;inset:0;z-index:70;background:rgba(20,30,28,.45);display:flex;align-items:flex-end;justify-content:center}
 .profbox{background:var(--bg,#fbf7ec);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 .profhd{display:flex;justify-content:space-between;align-items:center}
 .profhd h4{margin:0;font-size:1.2rem}
 .profx{background:none;border:0;color:inherit;font-size:1.8rem;line-height:1;padding:4px 8px}
-.myph{display:flex;align-items:center;gap:14px}
-.myph .avopt{width:72px;height:72px;flex:none}
-.myph .addph{display:flex;width:100%;height:100%;border-radius:50%;border:2px dashed var(--dash);align-items:center;justify-content:center;font-size:1.8rem;color:var(--accent)}
+.nmlab{font-weight:700;font-size:.95rem;margin-bottom:-8px}
+.nmbox{position:relative}
+.nmbox .field{width:100%;background:#fff;color:#14211e;border:2px solid #3a403e;padding-right:46px}
+.nmbox .pensvg{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+.avpick .avopt{aspect-ratio:auto;height:auto;align-self:start}
+.avpick .avopt img{height:auto;aspect-ratio:1/1;object-fit:cover}
+.phcell{position:relative;display:block;align-self:start}
+.phcell .avopt{display:block;width:100%}
+.phdel{position:absolute;right:-4px;top:-4px;width:26px;height:26px;border-radius:50%;border:0;padding:0;background:#fff;color:#b3261e;font-size:1.15rem;line-height:1;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.phadd{width:100%;aspect-ratio:1/1;align-self:start;border-radius:50%;border:2px dashed #8a928f;background:none;color:inherit;font-size:2rem;padding:0}
 .pcard .today{font-weight:600;font-size:.95rem}
 .sbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--n-bg)}
 .sbar i{display:block;height:100%}
@@ -933,8 +940,12 @@ const AV_NAME={femme:'Femme',fille:'Fille',homme:'Homme',garcon:'Garçon'};
 const PH_KEY='suivi-coran-photos';
 function phOk(v){ return typeof v==='string'&&v.length<300000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v); }
 function phAll(){ try{ const o=JSON.parse(localStorage.getItem(PH_KEY)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
-function phGet(id){ const v=phAll()[id]; return phOk(v)?v:''; }
-function phSet(id,v){ const o=phAll(); if(v) o[id]=v; else delete o[id]; try{ localStorage.setItem(PH_KEY,JSON.stringify(o)); return true; }catch(e){ return false; } }
+/* Par profil : {l:[photos ajoutées], c:photo utilisée ou ''} (une chaîne seule = ancien format) */
+const PH_MAX=12;
+function phNorm(v){ if(phOk(v)) return {l:[v],c:v}; const l=v&&Array.isArray(v.l)?v.l.filter(phOk).slice(0,PH_MAX):[]; return {l:l,c:v&&l.indexOf(v.c)>=0?v.c:''}; }
+function phRec(id){ return phNorm(phAll()[id]); }
+function phGet(id){ return phRec(id).c; }
+function phSet(id,rec){ const o=phAll(); if(rec&&rec.l.length) o[id]=rec; else delete o[id]; try{ localStorage.setItem(PH_KEY,JSON.stringify(o)); return true; }catch(e){ return false; } }
 function pImg(id,cls){ const u=phGet(id); if(u) return '<img class="'+(cls||'av')+'" src="'+u+'" alt="" width="56" height="56">'; return avImg(state.profiles[id].avatar,cls); }
 function avAlt(k){ const a=k.split('-'); return AV_NAME[a[0]]+(a[1]==='f'?', peau foncée':', peau claire'); }
 function avImg(k,cls){ return AVATARS[k]?'<img class="'+(cls||'av')+'" src="'+AVATARS[k]+'" alt="" width="56" height="56">':''; }
@@ -1821,14 +1832,14 @@ function doRestore(text){
     const n=sanitize(o);
     if(!n.order.length) throw new Error('vide');
     state=n; state.backupAt=Date.now(); backupText=''; save();
-    if(o.photos&&typeof o.photos==='object') n.order.forEach(k=>{ if(phOk(o.photos[k])) phSet(k,o.photos[k]); }); flash='Sauvegarde restaurée.';
+    if(o.photos&&typeof o.photos==='object') n.order.forEach(k=>{ const r=phNorm(o.photos[k]); if(r.l.length) phSet(k,r); }); flash='Sauvegarde restaurée.';
     if(!state.profiles[pk]) screen='home';
   }catch(e){ flash='Ce fichier ou ce code n’est pas valide.'; }
   render();
 }
 function exportText(){
   const o={v:2,settings:state.settings,order:state.order,profiles:state.profiles};
-  const all=phAll(), ph={}; state.order.forEach(k=>{ if(phOk(all[k])) ph[k]=all[k]; }); if(Object.keys(ph).length) o.photos=ph;
+  const all=phAll(), ph={}; state.order.forEach(k=>{ const r=phNorm(all[k]); if(r.l.length) ph[k]=r; }); if(Object.keys(ph).length) o.photos=ph;
   return JSON.stringify(o);
 }
 let shFlash='';
@@ -1868,7 +1879,7 @@ function reglagesHTML(){
   const s=state.settings, name=pname(pk);
   const step=(key,label,cls,val,unit)=>`<div class="stepper"><span class="lab"><i class="dot ${cls}"></i>${label}</span>
     <span class="ctl"><button data-act="freq" data-k="${key}" data-delta="-1" aria-label="Moins pour ${label}">−</button><output>${val}${unit||' / sem.'}</output><button data-act="freq" data-k="${key}" data-delta="1" aria-label="Plus pour ${label}">+</button></span></div>`;
-    return `    <button type="button" class="avtop" data-act="profedit" aria-label="Changer l’avatar ou le prénom"><span class="avwrap">${pImg(pk,'avbig')||'<span class="avbig"></span>'}<span class="avpen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></span></span><b>${name}</b></button>
+    return `    <button type="button" class="avtop" data-act="profedit" aria-label="Changer l’avatar ou le prénom"><span class="avwrap">${pImg(pk,'avbig')||'<span class="avbig"></span>'}<span class="avpen" aria-hidden="true">${PENSVG}</span></span><b>${name}</b></button>
     ${langCard()}
     <section class="card setcard"><div class="swrow"><div><h4>Suivi par verset</h4><p>Pour suivre une sourate que tu apprends verset par verset. Une 5ᵉ couleur, « En cours », apparaît dans le Suivi.</p></div><button class="swt" role="switch" data-act="vopt" aria-checked="${state.profiles[pk].vopt?'true':'false'}" aria-label="Suivi par verset"><i></i></button></div></section>
     ${backupCard()}
@@ -2049,7 +2060,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.19';
-const BUILD_TAG=' · test 23h20'; /* test */
+const BUILD_TAG=' · test 23h29'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2373,26 +2384,34 @@ function strikeFrag(id){
 function resetUI(){ flash=''; confirmReset=false; confirmDel=false; confirmJuz=''; confirmRem=0; openRange=0; backupText=''; }
 /* ---------- Mon profil : prénom + avatar ---------- */
 let edAv='', edPh='';
+const PENSVG='<svg class="pensvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
 function profHide(){ const v=document.getElementById('profsheet'); if(v) v.remove(); document.documentElement.style.overflow=''; }
 function profMark(){
-  document.querySelectorAll('#profsheet .avopt').forEach(b=>{ const on=b.dataset.av?(!edPh&&b.dataset.av===edAv):!!edPh&&b.classList.contains('mine'); b.setAttribute('aria-pressed',String(on)); });
+  document.querySelectorAll('#profsheet .avopt').forEach(b=>{ const on=b.dataset.av?(!edPh&&b.dataset.av===edAv):(!!edPh&&b._ph===edPh); b.setAttribute('aria-pressed',String(on)); });
 }
-function profMine(){
-  const b=document.querySelector('#profsheet .avopt.mine'); if(!b) return;
-  b.innerHTML=edPh?'<img src="'+edPh+'" alt="">':'<span class="addph" aria-hidden="true">+</span>';
+function profGrid(){
+  const g=document.querySelector('#profsheet .avpick'); if(!g) return;
+  g.querySelectorAll('.phcell,.phadd').forEach(e=>e.remove());
+  const l=phRec(pk).l;
+  l.forEach((u,i)=>{
+    const c=document.createElement('span'); c.className='phcell';
+    c.innerHTML='<button class="avopt" type="button" data-act="profphoto" data-i="'+i+'" aria-label="Photo"><img src="'+u+'" alt=""></button><button class="phdel" type="button" data-act="profphdel" data-i="'+i+'" aria-label="Supprimer cette photo">×</button>';
+    c.firstChild._ph=u; g.appendChild(c);
+  });
+  if(l.length<PH_MAX) g.insertAdjacentHTML('beforeend','<button type="button" class="phadd" data-act="profpick" aria-label="Ajouter une photo">+</button>');
+  profMark();
 }
 function profShow(){
   const P=state.profiles[pk]; if(!P) return; profHide();
   edAv=P.avatar; edPh=phGet(pk);
   const v=document.createElement('div'); v.id='profsheet'; v.className='profbd';
   v.innerHTML=`<div class="profbox" role="dialog" aria-label="Mon profil"><div class="profhd"><h4>Mon profil</h4><button type="button" class="profx" data-act="profclose" aria-label="Fermer">×</button></div>
-    <input id="rname" class="field" type="text" maxlength="24" value="${pname(pk)}" aria-label="Prénom" autocomplete="off">
+    <label class="nmlab" for="rname">Prénom</label><div class="nmbox"><input id="rname" class="field" type="text" maxlength="24" value="${pname(pk)}" autocomplete="off">${PENSVG}</div>
     <div class="avpick" role="group" aria-label="Avatar">${AV_OF[P.kind==='child'?'child':'adult'].map(k=>`<button class="avopt" type="button" data-act="profav" data-av="${k}" aria-label="${avAlt(k)}"><img src="${AVATARS[k]}" alt=""></button>`).join('')}</div>
-    <div class="myph"><button class="avopt mine" type="button" data-act="profphoto" aria-label="Ma photo"></button><button type="button" class="btn" data-act="profpick">Ma photo</button></div>
     <input id="phfile" type="file" accept="image/*" hidden>
     <p class="flash" id="perr" role="alert"></p>
     <button type="button" class="btn primary" data-act="rename">Enregistrer</button></div>`;
-  document.body.appendChild(v); document.documentElement.style.overflow='hidden'; profMine(); profMark();
+  document.body.appendChild(v); document.documentElement.style.overflow='hidden'; profGrid();
   v.querySelector('#phfile').addEventListener('change',e=>{
     const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
     const url=URL.createObjectURL(f), im=new Image();
@@ -2402,9 +2421,11 @@ function profShow(){
       const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
       x.fillStyle='#fff'; x.fillRect(0,0,256,256);
       x.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,0,0,256,256);
-      edPh=c.toDataURL('image/jpeg',.85); URL.revokeObjectURL(url);
+      const u=c.toDataURL('image/jpeg',.85); URL.revokeObjectURL(url);
+      const r=phRec(pk); if(r.l.indexOf(u)<0) r.l.push(u); if(r.l.length>PH_MAX||!phSet(pk,r)) return bad();
+      edPh=u;
       const p=document.getElementById('perr'); if(p) p.textContent='';
-      profMine(); profMark();
+      profGrid();
     }catch(err){ bad(); } };
     im.onerror=bad; im.src=url;
   });
@@ -2414,7 +2435,12 @@ const handlers={
   profclose(){ profHide(); },
   profav(el){ edAv=el.dataset.av; edPh=''; profMark(); },
   profpick(){ document.getElementById('phfile').click(); },
-  profphoto(){ if(!edPh) document.getElementById('phfile').click(); },
+  profphoto(el){ edPh=el._ph||''; profMark(); },
+  profphdel(el){
+    const r=phRec(pk), u=r.l[+el.dataset.i]; if(!u) return;
+    r.l.splice(+el.dataset.i,1); if(r.c===u) r.c=''; phSet(pk,r); if(edPh===u) edPh='';
+    profGrid(); render();
+  },
   qmkopen(){ go(()=>{ qSheet=true; }); },
   qmkclose(){ go(()=>{}); },
   qmkset(){ go(()=>{ qMark={p:qp,t:Date.now()}; saveMark(); }); },
@@ -2660,13 +2686,13 @@ const handlers={
     const inp=document.getElementById('rname');
     const name=String(inp?inp.value:'').replace(/\s+/g,' ').trim().slice(0,24);
     if(!name){ const p=document.getElementById('perr'); if(p) p.textContent='Écris un prénom.'; return; }
-    if(!phSet(pk,edPh)&&edPh){ const p=document.getElementById('perr'); if(p) p.textContent='Cette image n’a pas pu être ajoutée.'; return; }
+    const r=phRec(pk); r.c=r.l.indexOf(edPh)>=0?edPh:''; if(!phSet(pk,r)&&r.l.length){ const p=document.getElementById('perr'); if(p) p.textContent='Cette image n’a pas pu être ajoutée.'; return; }
     state.profiles[pk].name=name; state.profiles[pk].avatar=edAv; save(); backupText=''; flash='Profil enregistré.'; profHide(); render();
   },
   'del-ask'(){ confirmDel=true; render(); },
   'del-no'(){ confirmDel=false; render(); },
   'del-yes'(){
-    phSet(pk,''); delete state.profiles[pk]; state.order=state.order.filter(x=>x!==pk);
+    phSet(pk,null); delete state.profiles[pk]; state.order=state.order.filter(x=>x!==pk);
     history=[]; confirmDel=false; backupText=''; save();
     screen='home'; render(); window.scrollTo(0,0);
   },
@@ -4981,7 +5007,7 @@ const G=[
 ['Crée un profil pour suivre ta mémorisation et ta révision, et celles de tes enfants.','أنشئ ملفًا لمتابعة حفظك ومراجعتك، وحفظ أبنائك ومراجعتهم.'],
 ['Nouveau profil','ملف جديد'],['Nouveau profil enfant','ملف طفل جديد'],['Ton prénom','اسمك'],['Prénom de l’enfant','اسم الطفل'],['Prénom','الاسم'],
 ['Choisis un avatar','اختر صورة'],['Avatar','الصورة'],['Tu pourras le changer dans les Réglages.','يمكنك تغييرها من الإعدادات.'],
-['Mon profil','ملفي'],['Ma photo','صورتي'],['Changer l’avatar ou le prénom','تغيير الصورة أو الاسم'],['Fermer','إغلاق'],
+['Mon profil','ملفي'],['Photo','صورة'],['Ajouter une photo','إضافة صورة'],['Supprimer cette photo','حذف هذه الصورة'],['Changer l’avatar ou le prénom','تغيير الصورة أو الاسم'],['Fermer','إغلاق'],
 ['Profil enregistré.','تم حفظ الملف.'],['Cette image n’a pas pu être ajoutée.','تعذّرت إضافة هذه الصورة.'],
 ['Le profil démarre avec Al Fatiha et le Juzz Amma. Tu ajoutes ensuite les autres sourates quand tu veux.','يبدأ الملف بسورة الفاتحة وجزء عمّ. ثم تضيف بقية السور متى شئت.'],
 ['Créer le profil','إنشاء الملف'],['Écris un prénom.','اكتب اسمًا.'],
