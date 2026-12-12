@@ -16,3 +16,4 @@
 - `1.16.15/index.html` : copie exacte de la racine en 1.16.15, sauvegardée avant la 1.16.16 (Écouter : choix de plusieurs sourates par liste à cocher et glisser du doigt, « Sourate suivante » supprimé).
 - `1.16.16/index.html` : copie exacte de la racine en 1.16.16, sauvegardée avant la 1.16.17 (correction : la page Mutashabihat dépassait sous la barre du bas quand l'appli est ouverte depuis l'écran d'accueil de l'iPhone).
 - 1.16.17 : sauvegardée le 12/12/2026 avant le déploiement de la 1.16.18 (nouveautés, Al Kahf facultatif, Test, traductions, vidéos HD).
+- 1.16.18 (avant cercle Al Kahf) : sauvegardée le 12/12/2026 avant le changement du cercle Al Kahf (même numéro de version).
