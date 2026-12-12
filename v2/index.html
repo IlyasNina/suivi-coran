@@ -2026,11 +2026,24 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.18';
-const BUILD_TAG=' · test 10h43'; /* test */
+const BUILD_TAG=' · test 14h13'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
-  const f=()=>{ raf=0; const a=deep(), ed=!!(a&&(/^(TEXTAREA|SELECT)$/.test(a.tagName)||a.tagName==='INPUT'&&!a.readOnly&&!/^(checkbox|radio|button|submit|range)$/.test(a.type)||a.isContentEditable)); const kb=ed&&v&&v.height<window.innerHeight*0.8; document.documentElement.classList.toggle('kbd',!!kb); document.documentElement.style.setProperty('--vvb','0px'); };
+  const f=()=>{ raf=0; const a=deep(), ed=!!(a&&(/^(TEXTAREA|SELECT)$/.test(a.tagName)||a.tagName==='INPUT'&&!a.readOnly&&!/^(checkbox|radio|button|submit|range)$/.test(a.type)||a.isContentEditable)); const kb=ed&&v&&v.height<window.innerHeight*0.8; document.documentElement.classList.toggle('kbd',!!kb); document.documentElement.style.setProperty('--vvb','0px'); if(!ed&&!(v&&v.height<window.innerHeight*0.8)){ if(window.innerHeight>maxH) maxH=window.innerHeight; } };
+  /* Bug iOS (appli sur l'écran d'accueil) : après la fermeture du clavier, la zone d'affichage reste rétrécie et la barre du bas « flotte ». On force iOS à remesurer l'écran. */
+  let maxH=window.innerHeight, fixing=0;
+  const unstick=()=>{ const a=deep(); const ed=!!(a&&(/^(TEXTAREA|SELECT)$/.test(a.tagName)||a.tagName==='INPUT'&&!a.readOnly&&!/^(checkbox|radio|button|submit|range)$/.test(a.type)||a.isContentEditable)); if(ed||fixing) return;
+    if(!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))) return; if(v&&v.scale>1.01) return;
+    if(maxH-window.innerHeight<=4 && !(v&&v.offsetTop>1)) return;
+    fixing=1; const b=document.body, y=window.scrollY, x=window.scrollX; const sc=[...document.querySelectorAll('.pbody,.vbody,.qsheet,.vsheet')].map(e=>[e,e.scrollTop]);
+    b.style.display='none'; void b.offsetHeight; b.style.display='';
+    void b.offsetHeight; window.scrollTo(x,y); sc.forEach(([e,t])=>{ e.scrollTop=t; });
+    setTimeout(()=>{ fixing=0; },300); };
+  document.addEventListener('focusout',()=>{ setTimeout(unstick,150); setTimeout(unstick,600); });
+  window.addEventListener('orientationchange',()=>{ maxH=0; setTimeout(()=>{ maxH=window.innerHeight; },600); });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(unstick,300); });
+  if(v) v.addEventListener('resize',()=>setTimeout(unstick,250));
   const q=()=>{ if(!raf) raf=requestAnimationFrame(f); };
   if(v){ v.addEventListener('resize',q); v.addEventListener('scroll',q); }
   document.addEventListener('scroll',q,{passive:true,capture:true}); window.addEventListener('orientationchange',q); window.addEventListener('pageshow',q); document.addEventListener('visibilitychange',q); document.addEventListener('focusin',q); document.addEventListener('focusout',()=>{ setTimeout(q,50); setTimeout(q,400); }); window.addEventListener('touchstart',q,{passive:true}); window.addEventListener('touchend',()=>setTimeout(q,300),{passive:true}); window.addEventListener('resize',q); f(); })();
