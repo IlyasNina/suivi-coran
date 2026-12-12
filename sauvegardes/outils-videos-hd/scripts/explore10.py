@@ -1,0 +1,15 @@
+import sys,json,datetime; sys.path.insert(0,'/tmp/hdt'); sys.path.insert(0,'/tmp/aud')
+from engine import *; from st import *
+exec(open('/tmp/hdt/explore8.py').read().split('with sync_playwright')[0].split('srv=start')[1].split('\n',1)[1])
+srv=start(port=8883)
+def T(pg,root): return pg.evaluate(TREE.replace("document.querySelector('main')||document.body",root))
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':450,'height':690})
+    ctx.add_init_script("localStorage.setItem('suivi-coran-bienvenue','1');localStorage.setItem('suivi-coran-lang','ar');localStorage.setItem('suivi-coran-v2',%s);"%json.dumps(json.dumps(rich_state())))
+    pg=ctx.new_page(); pg.clock.install(time=datetime.datetime.fromisoformat(CLOCK)); pg.goto('http://localhost:8883/index.html'); pg.wait_for_timeout(900)
+    pg.click('[data-act=help]'); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/hdt/m8.png'); print('=== help'); print(T(pg,"document.body")[-1800:])
+    pg.keyboard.press('Escape'); pg.goto('http://localhost:8883/index.html'); pg.wait_for_timeout(800)
+    pg.click('text=Amina'); pg.wait_for_timeout(300); pg.click('[data-act=tab].gear'); pg.wait_for_timeout(400)
+    print('=== reglages'); print(pg.evaluate("()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>(b.dataset.act||'')+'|'+b.className+'|'+b.textContent.trim().slice(0,20)+'|'+Math.round(b.getBoundingClientRect().y)).join('\\n')"))
+    pg.click('button.tab:has-text("اختبار")'); pg.wait_for_timeout(400); pg.click('[data-act=tstart]'); pg.wait_for_timeout(2500); pg.screenshot(path='/tmp/hdt/m9.png'); print('=== ask'); print(T(pg,"document.body")[:1500])
+srv.terminate()

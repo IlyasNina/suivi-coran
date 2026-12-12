@@ -1,0 +1,17 @@
+import sys,json,datetime; sys.path.insert(0,'/tmp/hdt'); sys.path.insert(0,'/tmp/aud')
+from engine import *; from st import *
+srv=start(port=8881)
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':450,'height':690})
+    ctx.add_init_script("localStorage.setItem('suivi-coran-bienvenue','1');localStorage.setItem('suivi-coran-lang','ar');localStorage.setItem('suivi-coran-v2',%s);"%json.dumps(json.dumps(rich_state())))
+    pg=ctx.new_page(); pg.clock.install(time=datetime.datetime.fromisoformat(CLOCK)); pg.goto('http://localhost:8881/index.html'); pg.wait_for_timeout(900)
+    pg.click('text=Amina'); pg.wait_for_timeout(300)
+    pg.click('button.tab:has-text("المراجعة")'); pg.wait_for_timeout(500)
+    print(pg.evaluate("""()=>[...document.querySelectorAll('.tl-dot')].map(d=>{let e=d.parentElement; return e.className+' > '+e.parentElement.className+' | '+e.textContent.trim().slice(0,40).replace(/\\s+/g,' ')}).join('\\n')"""))
+    pg.screenshot(path='/tmp/hdt/m3.png',full_page=True)
+    for i in range(3): pg.locator('.tl-dot').nth(i).click(); pg.wait_for_timeout(300)
+    pg.wait_for_timeout(600); pg.screenshot(path='/tmp/hdt/m4.png',full_page=True)
+    print(pg.evaluate("""()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>(b.dataset.act||'')+'|'+b.className+'|'+b.textContent.trim().slice(0,20)).filter(x=>!x.startsWith('day')).join('\\n')"""))
+    pg.click('button.tab:has-text("القرآن")'); pg.wait_for_timeout(500); pg.screenshot(path='/tmp/hdt/m5.png')
+    print('--quran'); print(pg.evaluate("""()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>(b.dataset.act||'')+'|'+b.className+'|'+b.textContent.trim().slice(0,20)).join('\\n')"""))
+srv.terminate()
