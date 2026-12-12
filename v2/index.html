@@ -1977,6 +1977,7 @@ const SHARE_MSG={fr:`Je vous présente مراجعتنا, une appli web gratuite 
 🔎 *Mutashabihat* : maintenant surlignées directement sur les pages de votre mushaf !
 🎙️ *Test* : le modèle de reconnaissance vocale a été amélioré. Vous pouvez aussi réécouter votre récitation.
 📚 *Mode hizb* : dans les réglages de votre Mouraja’a, révisez par hizb. Vous pouvez désormais réviser 1 ou plusieurs hizb par jour et l’appli s’occupe du reste.
+🛠️ *Correctif iPhone* : la barre du bas reste bien en place.
 
 ━━━━━━━━━━━━━━━
 
@@ -2004,6 +2005,7 @@ Vous l’avez déjà ? Fermez complètement l’appli puis rouvrez-la (parfois p
 🔎 *المتشابهات*: أصبحت الآن ملوّنة مباشرة في صفحات مصحفكم!
 🎙️ *الاختبار*: تحسّن نموذج التعرّف على الصوت، ويمكنكم أيضًا إعادة الاستماع إلى تلاوتكم.
 📚 *وضع الحزب*: في إعدادات «المراجعة»، راجعوا بالحزب. يمكنكم الآن مراجعة حزب واحد أو عدة أحزاب في اليوم، والتطبيق يتكفّل بالباقي.
+🛠️ *إصلاح للآيفون*: يبقى الشريط السفلي في مكانه.
 
 ━━━━━━━━━━━━━━━
 
@@ -2025,8 +2027,8 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.16.18';
-const BUILD_TAG=' · test 14h24'; /* test */
+const APP_VERSION='1.16.19';
+const BUILD_TAG=' · test 14h39'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2099,13 +2101,14 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
- {v:'1.16.18',d:'12/2026',items:[
+ {v:'1.16.19',d:'12/2026',items:[
   ['🎬','Vidéos d’aide','désormais en haute qualité.','فيديوهات المساعدة','أصبحت الآن بجودة عالية.'],
   ['🎧','Écouter','choisis maintenant plusieurs sourates d’un coup.','الاستماع','اختر الآن عدة سور دفعة واحدة.'],
   ['📖','Al Kahf','chaque vendredi, coche ta lecture de la sourate Al Kahf.','سورة الكهف','كل جمعة، ضع علامة على قراءتك لسورة الكهف.'],
   ['🔎','Mutashabihat','maintenant surlignées directement sur les pages de ton mushaf !','المتشابهات','أصبحت الآن ملوّنة مباشرة في صفحات مصحفك!'],
   ['🎙️','Test','le modèle de reconnaissance vocale a été amélioré. Tu peux aussi réécouter ta récitation.','الاختبار','تحسّن نموذج التعرّف على الصوت، ويمكنك أيضًا إعادة الاستماع إلى تلاوتك.'],
-  ['📚','Mode hizb','dans les réglages de ta Mouraja’a, révise par hizb. Tu peux désormais réviser 1 ou plusieurs hizb par jour et l’appli s’occupe du reste.','وضع الحزب','في إعدادات «المراجعة»، راجع بالحزب. يمكنك الآن مراجعة حزب واحد أو عدة أحزاب في اليوم، والتطبيق يتكفّل بالباقي.']]},
+  ['📚','Mode hizb','dans les réglages de ta Mouraja’a, révise par hizb. Tu peux désormais réviser 1 ou plusieurs hizb par jour et l’appli s’occupe du reste.','وضع الحزب','في إعدادات «المراجعة»، راجع بالحزب. يمكنك الآن مراجعة حزب واحد أو عدة أحزاب في اليوم، والتطبيق يتكفّل بالباقي.'],
+  ['🛠️','Correctif iPhone','la barre du bas reste bien en place.','إصلاح للآيفون','يبقى الشريط السفلي في مكانه.']]},
  {v:'1.12 à 1.16.17',d:'12/2026',items:[
   ['🧑‍🏫','Mode enseignant','si tu enseignes le Quran, مراجعتنا peut t’aider à suivre tes élèves. Une vidéo explicative t’attend dans Aide.','وضع المعلّم','إذا كنت تدرّس القرآن، يساعدك «مراجعتنا» على متابعة طلابك. ينتظرك فيديو شرح في «مساعدة».'],
   ['🎙️','Test','choix par hizb, et le résultat s’affiche sur les pages du mushaf.','الاختبار','الاختيار بالحزب، والنتيجة تظهر على صفحات المصحف.'],
