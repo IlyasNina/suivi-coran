@@ -2026,7 +2026,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.18';
-const BUILD_TAG=' · test 14h20'; /* test */
+const BUILD_TAG=' · test 14h24'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3289,7 +3289,7 @@ function tMushaf(){
     return st?'qs-'+st:'qo'; };
   const given=b=>{ b.querySelectorAll('.tgv').forEach(e=>e.remove()); const sp=[...b.querySelectorAll('.qg')]; if(!sp.length) return; const br=b.getBoundingClientRect(), L={};
     sp.forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width) return; const k=Math.round((r.top+r.bottom)/2/8); const o=L[k]||(L[k]={l:1e9,t:1e9,r:-1e9,b:-1e9}); o.l=Math.min(o.l,r.left); o.t=Math.min(o.t,r.top); o.r=Math.max(o.r,r.right); o.b=Math.max(o.b,r.bottom); });
-    Object.values(L).forEach(o=>{ const d=document.createElement('div'); d.className='tgv'; d.style.cssText='left:'+(o.l-br.left-4)+'px;top:'+(o.t-br.top-1)+'px;width:'+(o.r-o.l+8)+'px;height:'+(o.b-o.t+2)+'px'; b.appendChild(d); }); };
+    Object.values(L).forEach(o=>{ const d=document.createElement('div'); d.className='tgv'; const f=window.TGVF||0.6, h=(o.b-o.t+2)*f; d.style.cssText='left:'+(o.l-br.left-4)+'px;top:'+((o.t+o.b)/2-br.top-h/2)+'px;width:'+(o.r-o.l+8)+'px;height:'+h+'px'; b.appendChild(d); }); };
   const draw=()=>boxes.forEach(b=>{ qLayoutInto(b,+b.dataset.p,false,cf); given(b); });
   draw();
   if(document.fonts&&document.fonts.load){ const ps=[...boxes].map(b=>qFonts(+b.dataset.p)).concat([qFonts(1)]); Promise.all(ps).then(()=>{ if(main==='test'&&TS.step==='result') draw(); }); }
