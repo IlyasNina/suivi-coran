@@ -19,3 +19,4 @@
 - 1.16.18 (avant cercle Al Kahf) : sauvegardée le 12/12/2026 avant le changement du cercle Al Kahf (même numéro de version).
 - outils-videos-hd/ : tous les outils, textes, audios, sous-titres, polices et images clés des vidéos d'aide HD (12/12/2026).
 - 1.16.18 : sauvegardée le 12/12/2026 avant le déploiement de la 1.16.19 (correctif barre du bas iPhone, Test : verset donné surligné, suite non récitée en gris clair).
+- 1.16.19 (avant correction Écouter) : sauvegardée le 12/12/2026 avant sourate modifiable en mode pages + bouton Lancer l'écoute en bas de page (même numéro).

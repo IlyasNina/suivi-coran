@@ -491,7 +491,7 @@ body.lgray{background:#F2F2F0}
 .lv .lr .cc{width:auto;display:flex;align-items:center;gap:6px;border:0;background:none;padding:0}
 .lv .cc button{width:30px;height:30px;border-radius:50%;border:1px solid #DEDED9;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .lv .cc output{flex:none;min-width:46px;font-size:1rem;font-weight:600;text-align:center}
-.lv .savebar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:12px 0 0;padding:8px 0;background:#F2F2F0}
+.lv .savebar{position:static;margin:12px 0 0;padding:8px 0 calc(84px + env(safe-area-inset-bottom,0px));background:transparent}
 .lv .savebar .btn{height:50px;border-radius:25px;font-size:1.05rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 .lnum{width:84px;height:44px;border:1.5px solid var(--line,#e3dcc6);border-radius:12px;background:#fff;text-align:center;font:inherit;font-size:1.1rem;font-weight:700;color:inherit}
 .lplayer{margin:8px 0 0;text-align:center}.lstat{font-size:.88rem;color:#555}.lstat:empty{display:none}
@@ -4376,7 +4376,7 @@ function listenHTML(){
       <select id="lrec" class="field" style="width:100%" aria-label="Récitateur">${RECS.map(r=>`<option value="${r.k}"${r.k===LS.rec?' selected':''}>${esc(r.n)}</option>`).join('')}</select>
       ${lRec().warsh?'<p class="shint">Warsh : le découpage des versets peut différer un peu du texte affiché.</p>':''}</div>
       <div><div class="lab">${multi||none?MU_T('SOURATES','السور'):MU_T('SOURATE','السورة')}</div>
-      <button type="button" class="field lselbtn" data-act="lsh"${pm?' disabled':''}><span${none?' style="color:#8A8574"':''}>${none?MU_T('Choisir une ou plusieurs sourates','اختر سورة أو أكثر'):lSelText()}</span><span class="lmod">${none?MU_T('Choisir','اختيار'):MU_T('Modifier','تعديل')} ›</span></button></div>
+      <button type="button" class="field lselbtn" data-act="lsh"><span${none?' style="color:#8A8574"':''}>${none?MU_T('Choisir une ou plusieurs sourates','اختر سورة أو أكثر'):lSelText()}</span><span class="lmod">${none?MU_T('Choisir','اختيار'):MU_T('Modifier','تعديل')} ›</span></button></div>
       ${multi||none?'':`<div class="lrow"><div><div class="lab">DU VERSET</div>${gw('lva',inp('lva',LS.a,n,'Du verset').replace('<input','<input'+dis))}</div>${L_AR}<div><div class="lab">AU VERSET</div>${gw('lvb',inp('lvb',LS.b,n,'Au verset').replace('<input','<input'+dis))}</div></div>
       <div class="lrow"><div><div class="lab">DE LA PAGE</div>${inpP('lpa',LS.pa,'De la page')}</div>${L_AR}<div><div class="lab">À LA PAGE</div>${inpP('lpb',LS.pb,'À la page')}</div></div>`}</section>
     <section class="lcard lset">
