@@ -1971,8 +1971,12 @@ const SHARE_MSG={fr:`Je vous présente مراجعتنا, une appli web gratuite 
 🆕 *MAJ §V§ - LES NOUVEAUTÉS*
 ━━━━━━━━━━━━━━━
 
-📖 *Lecture de sourate Al Kahf* : chaque vendredi, tu dois cocher la lecture de sourate Al Kahf.
-🔎 *Mutashabihat* : découvre les mutashabihat en tournant les pages de ton mushaf. Elles sont désormais directement surlignées et faciles à repérer.
+🎬 *Vidéos d’aide* : désormais en haute qualité.
+🎧 *Écouter* : choisissez maintenant plusieurs sourates d’un coup.
+📖 *Al Kahf* : chaque vendredi, vous pouvez cocher votre lecture de la sourate Al Kahf (facultatif).
+🔎 *Mutashabihat* : maintenant surlignées directement sur les pages de votre mushaf !
+🎙️ *Test* : le modèle de reconnaissance vocale a été amélioré. Vous pouvez aussi réécouter votre récitation.
+📚 *Mode hizb* : dans les réglages de votre Mouraja’a, révisez par hizb. Vous pouvez désormais réviser 1 ou plusieurs hizb par jour et l’appli s’occupe du reste.
 
 ━━━━━━━━━━━━━━━
 
@@ -1994,8 +1998,12 @@ Vous l’avez déjà ? Fermez complètement l’appli puis rouvrez-la (parfois p
 🆕 *تحديث §V§ — الجديد*
 ━━━━━━━━━━━━━━━
 
-📖 *قراءة سورة الكهف*: كل يوم جمعة، تذكّر أن تضع علامة على قراءة سورة الكهف.
-🔎 *المتشابهات*: اكتشف المتشابهات وأنت تقلّب صفحات مصحفك. أصبحت الآن مظلَّلة مباشرةً وسهلة التمييز.
+🎬 *فيديوهات المساعدة*: أصبحت الآن بجودة عالية.
+🎧 *الاستماع*: اختاروا الآن عدة سور دفعة واحدة.
+📖 *سورة الكهف*: كل جمعة، يمكنكم وضع علامة على قراءتكم لسورة الكهف (اختياري).
+🔎 *المتشابهات*: أصبحت الآن ملوّنة مباشرة في صفحات مصحفكم!
+🎙️ *الاختبار*: تحسّن نموذج التعرّف على الصوت، ويمكنكم أيضًا إعادة الاستماع إلى تلاوتكم.
+📚 *وضع الحزب*: في إعدادات «المراجعة»، راجعوا بالحزب. يمكنكم الآن مراجعة حزب واحد أو عدة أحزاب في اليوم، والتطبيق يتكفّل بالباقي.
 
 ━━━━━━━━━━━━━━━
 
@@ -2018,7 +2026,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.18';
-const BUILD_TAG=' · test 09h18'; /* test */
+const BUILD_TAG=' · test 10h33'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
