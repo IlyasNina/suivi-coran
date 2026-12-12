@@ -13,7 +13,7 @@
 .tmpg .qban{background:#fff url(banner.png) center/100% 100% no-repeat;color:#111;box-shadow:none;border-radius:0;padding:0}
 .tmpg .qban::before,.tmpg .qban::after{display:none}
 .tmpg .qban .qbt{background:none;box-shadow:none;color:#111;padding:0;height:80%}
-.tmpg .qbism{font-size:1.5em;font-weight:400}.tmpg .qbism span{font-weight:400}.tmpn{margin:10px 0 2px;text-align:center;font-size:.75rem;color:var(--muted)}.tmpg{min-height:0;padding:0}.tmpg .qs-ok{color:#5BAA1E}.tmpg .qs-bad,.tmpg .qs-miss{color:#C62828}.tmpg .qs-unk{color:#9a9a8f}.tmpg .qs-todo,.tmpg .qo{color:#111}.tmpg .qg{color:#111;font-palette:--tpink}.tmpg .qs-ok{font-palette:--tpok}.tmpg .qs-bad,.tmpg .qs-miss{font-palette:--tpbad}.tmpg .qs-unk{font-palette:--tpunk}.tmpg .qs-todo,.tmpg .qo{font-palette:--tpink}.tmpg .qmi{font-palette:--tajm}.tw.ok{color:#5BAA1E}.tw.bad,.tw.miss{color:#C62828}.tw.unk{color:#7d7d73}.tw.todo{color:#d2d2c8}
+.tmpg .qbism{font-size:1.5em;font-weight:400}.tmpg .qbism span{font-weight:400}.tmpn{margin:10px 0 2px;text-align:center;font-size:.75rem;color:var(--muted)}.tmpg{min-height:0;padding:0}.tmpg .qs-ok{color:#5BAA1E}.tmpg .qs-bad,.tmpg .qs-miss{color:#C62828}.tmpg .qs-unk{color:#9a9a8f}.tmpg .qo{color:#111}.tmpg{position:relative}.tgv{position:absolute;pointer-events:none;background:rgba(255,224,110,.26);mix-blend-mode:multiply;border-radius:7px}.tmpg .qs-todo{color:#C9C5BA}.tmpg .qg{color:#111;font-palette:--tpink}.tmpg .qs-ok{font-palette:--tpok}.tmpg .qs-bad,.tmpg .qs-miss{font-palette:--tpbad}.tmpg .qs-unk{font-palette:--tpunk}.tmpg .qo{font-palette:--tpink}.tmpg .qs-todo{font-palette:--tptodo}.tmpg .qmi{font-palette:--tajm}.tw.ok{color:#5BAA1E}.tw.bad,.tw.miss{color:#C62828}.tw.unk{color:#7d7d73}.tw.todo{color:#d2d2c8}
 
 .tw small{display:block;font-family:system-ui,sans-serif;font-size:.7rem;line-height:1.2;color:var(--muted);text-align:center}
 .tn{font-family:system-ui,sans-serif;font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:50%;padding:0 5px;margin:0 3px}
@@ -2026,7 +2026,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.18';
-const BUILD_TAG=' · test 14h15'; /* test */
+const BUILD_TAG=' · test 14h20'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3273,7 +3273,7 @@ function tMPages(){
 const tPalDone=new Set();
 /* les polices du mushaf sont en couleur : on remplace toute leur palette par une seule couleur (vert, rouge, gris…) */
 function tPalettes(p){
-  let css=''; const C={ok:'#5BAA1E',bad:'#C62828',unk:'#9a9a8f',todo:'#111111',ink:'#111111'};
+  let css=''; const C={ok:'#5BAA1E',bad:'#C62828',unk:'#9a9a8f',todo:'#C9C5BA',ink:'#111111'};
   qPagesOf(p).forEach(n=>{ if(tPalDone.has(n)) return; tPalDone.add(n);
     Object.keys(C).forEach(k=>{ css+='@font-palette-values --tp'+k+'{font-family:p'+n+';base-palette:0;override-colors:'+Array.from({length:16},(_,i)=>i+' '+C[k]).join(',')+'}'; }); });
   if(css){ const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); }
@@ -3284,10 +3284,13 @@ function tMushaf(){
   const manual=!TS.heard, byA={}; TS.words.forEach(x=>{ (byA[x.a]=byA[x.a]||[]).push(x.st); });
   const first=a=>a>1?QEND[a-2]+1:1;
   const cf=i=>{ if(QMK.has(i)) return 'qmi'; const a=QAY(i);
-    if(!TS.start&&a===TS.id) return 'qg'; const arr=byA[a]; if(!arr) return 'qo'; if(manual) return '';
+    if(!TS.start&&a===TS.id) return 'qg'; const arr=byA[a]; if(!arr) return (!manual&&TS.id&&a>TS.id&&surOfAyah(a)===surOfAyah(TS.id)&&pageOfAyah(a)===pageOfAyah(TS.id))?'qs-todo':'qo'; if(manual) return '';
     const ord=i-first(a), nm=QEND[a-1]-first(a), tw=T_AYAH[a-1].split(/\s+/).filter(w=>tNorm(w)).length, st=arr[nm===tw?ord:Math.floor(ord*tw/Math.max(nm,1))];
     return st?'qs-'+st:'qo'; };
-  const draw=()=>boxes.forEach(b=>qLayoutInto(b,+b.dataset.p,false,cf));
+  const given=b=>{ b.querySelectorAll('.tgv').forEach(e=>e.remove()); const sp=[...b.querySelectorAll('.qg')]; if(!sp.length) return; const br=b.getBoundingClientRect(), L={};
+    sp.forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width) return; const k=Math.round((r.top+r.bottom)/2/8); const o=L[k]||(L[k]={l:1e9,t:1e9,r:-1e9,b:-1e9}); o.l=Math.min(o.l,r.left); o.t=Math.min(o.t,r.top); o.r=Math.max(o.r,r.right); o.b=Math.max(o.b,r.bottom); });
+    Object.values(L).forEach(o=>{ const d=document.createElement('div'); d.className='tgv'; d.style.cssText='left:'+(o.l-br.left-4)+'px;top:'+(o.t-br.top-1)+'px;width:'+(o.r-o.l+8)+'px;height:'+(o.b-o.t+2)+'px'; b.appendChild(d); }); };
+  const draw=()=>boxes.forEach(b=>{ qLayoutInto(b,+b.dataset.p,false,cf); given(b); });
   draw();
   if(document.fonts&&document.fonts.load){ const ps=[...boxes].map(b=>qFonts(+b.dataset.p)).concat([qFonts(1)]); Promise.all(ps).then(()=>{ if(main==='test'&&TS.step==='result') draw(); }); }
 }
