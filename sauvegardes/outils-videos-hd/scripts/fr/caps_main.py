@@ -27,7 +27,7 @@ CAPS=[(0.0,3.8,'<span dir=rtl style="font-family:TJ;font-size:1.15em">السلا
 (107.7,117.8,"C’est ici que tu personnalises vraiment ta révision, selon ta quantité de hifdh et tes préférences."),
 (118.0,120.5,"Dans « Affiner sourate par sourate », chaque sourate a sa ligne."),(120.7,122.3,"Par défaut, elle revient une fois par boucle."),
 (122.3,123.7,"Tu veux plus souvent ? Touche le plus."),(123.7,127.1,"Tu veux l’espacer parce que tu la connais très bien ? Touche le moins."),
-(127.1,133.5,"Tu veux l’exclure ? Touche « Exclu » : tu pourras la remettre quand tu veux."),
+(127.1,133.5,"Tu veux la retirer ? Touche « Retirer » : tu pourras la remettre quand tu veux."),
 (133.7,138.7,"Maintenant, les pages fragiles. Le réglage de base s’applique à toutes tes sourates."),
 (138.7,148.2,"Mais certaines parties de ton hifdh doivent être revues plus souvent, n’est-ce pas ? Imaginons une sœur qui a mémorisé Juzz Amma et la moitié de la sourate Al Baqara."),
 (148.2,158.0,"Elle veut réviser en priorité la sourate Al Baqara. Sur la première ligne, elle touche le plus : ses pages vertes reviendront quatre fois par boucle, au lieu d’une."),

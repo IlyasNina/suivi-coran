@@ -51,7 +51,7 @@ with sync_playwright() as p:
     R.step(O4+10.05,None,hl=['div.lgrp'],cur='input.sbox')
     R.step(O4+15.93,ck('[data-act=hzmode]:has-text("الحزب")'),hl=['div.seg >> nth=1'],cur='[data-act=hzmode]:has-text("الحزب")',click=True)
     R.step(O4+19.6,ck('[data-act=hzset] >> nth=1'),hl=['div.lgrp'],cur='[data-act=hzset] >> nth=1',click=True)
-    R.step(O4+24.3,ck('[data-act=hzmode]:has-text("الصفحات")'),cur='[data-act=hzmode]:has-text("الصفحات")',click=True)
+    R.step(O4+24.3,lambda g:(ck('[data-act=hzmode]:has-text("الصفحات")')(g),g.evaluate('()=>{state.profiles.pamina.loop.n=8; save(); render();}'),g.wait_for_timeout(300)),cur='[data-act=hzmode]:has-text("الصفحات")',click=True)
     R.step(O4+25.02,None,hl=['div.rrow.rjad'],cur='div.rrow.rjad output')
     R.step(O4+28.6,None,hl=['div.rrow.rjad + div.rrow'],cur='div.rrow.rjad + div.rrow output')
     R.step(O4+32.3,None,hl=['section.blk >> nth=0'],cur=(225,300))
