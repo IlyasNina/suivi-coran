@@ -969,7 +969,9 @@ function phSet(id,rec){ const o=phAll(); if(rec&&rec.l.length) o[id]=rec; else d
 function pImg(id,cls){ const u=phGet(id); if(u) return '<img class="'+(cls||'av')+'" src="'+u+'" alt="" width="56" height="56">'; const k=avCur(id); return k?'<img class="'+(cls||'av')+'" src="'+AVX[k]+'" alt="" width="56" height="56">':''; }
 /* Liste d'avatars : le (+) en premier, puis les photos ajoutées, puis les avatars de la catégorie */
 function avTabs(kind,cat){ return '<div class="avtabs">'+AV_CATS[kind].map(c=>'<button type="button" data-act="avtab" data-cat="'+c+'" aria-pressed="'+(c===cat)+'">'+AV_TAB[c]+'</button>').join('')+'</div>'; }
-function avFill(g,cat,photos,sel,ph,avAct){
+/* Objets : certains seulement pour les enfants, les autres seulement pour les adultes */
+const AV_KIDOB=['ob01','ob02','ob10','ob11','ob12','ob13'];
+function avFill(g,cat,photos,sel,ph,avAct,kind){
   g.innerHTML='';
   if(photos.length<PH_MAX) g.insertAdjacentHTML('beforeend','<button type="button" class="phadd" data-act="profpick" aria-label="Ajouter une photo">+</button>');
   photos.forEach((u,i)=>{
@@ -977,7 +979,7 @@ function avFill(g,cat,photos,sel,ph,avAct){
     c.innerHTML='<button class="avopt" type="button" data-act="profphoto" data-i="'+i+'" aria-label="Photo"><img src="'+u+'" alt=""></button><button class="phdel" type="button" data-act="profphdel" data-i="'+i+'" aria-label="Supprimer cette photo">×</button>';
     c.firstChild._ph=u; g.appendChild(c);
   });
-  Object.keys(AVX).filter(k=>k.slice(0,2)===cat).forEach(k=>g.insertAdjacentHTML('beforeend','<button class="avopt" type="button" data-act="'+avAct+'" data-av="'+k+'" aria-label="Avatar"><img src="'+AVX[k]+'" alt=""></button>'));
+  Object.keys(AVX).filter(k=>k.slice(0,2)===cat&&(cat!=='ob'||(AV_KIDOB.indexOf(k)>=0)===(kind==='child'))).forEach(k=>g.insertAdjacentHTML('beforeend','<button class="avopt" type="button" data-act="'+avAct+'" data-av="'+k+'" aria-label="Avatar"><img src="'+AVX[k]+'" alt=""></button>'));
   g.querySelectorAll('.avopt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.av?(!ph&&b.dataset.av===sel):(!!ph&&b._ph===ph))));
 }
 /* Image choisie dans la galerie : recadrée en carré 256 px */
@@ -2107,7 +2109,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.19';
-const BUILD_TAG=' · test 08h29'; /* test */
+const BUILD_TAG=' · test 08h54'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2367,7 +2369,7 @@ function showCreator(kind){
   setTimeout(()=>{ const i=document.getElementById('cname'); if(i&&i.focus) i.focus(); },60);
 }
 let creatingPh='', creatingPhs=[], creatingCat='';
-function creatorGrid(){ const g=document.querySelector('#creator .avpick'); if(g) avFill(g,creatingCat,creatingPhs,creatingAv,creatingPh,'avpick'); }
+function creatorGrid(){ const g=document.querySelector('#creator .avpick'); if(g) avFill(g,creatingCat,creatingPhs,creatingAv,creatingPh,'avpick',creating==='child'?'child':'adult'); }
 function hideCreator(){
   const v=document.getElementById('creator');
   v.hidden=true; v.innerHTML=''; document.documentElement.style.overflow='';
@@ -2442,7 +2444,7 @@ let edAv='', edPh='', edCat='';
 const PENSVG='<svg class="pensvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
 function profHide(){ const v=document.getElementById('profsheet'); if(v) v.remove(); document.documentElement.style.overflow=''; }
 function profGrid(){
-  const g=document.querySelector('#profsheet .avpick'); if(g) avFill(g,edCat,phRec(pk).l,edAv,edPh,'profav');
+  const g=document.querySelector('#profsheet .avpick'); if(g) avFill(g,edCat,phRec(pk).l,edAv,edPh,'profav',state.profiles[pk].kind==='child'?'child':'adult');
 }
 function profMark(){
   document.querySelectorAll('#profsheet .avopt').forEach(b=>{ const on=b.dataset.av?(!edPh&&b.dataset.av===edAv):(!!edPh&&b._ph===edPh); b.setAttribute('aria-pressed',String(on)); });
