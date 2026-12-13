@@ -2018,7 +2018,7 @@ function loopHTML(){
     <h3 class="rh">Réglages principaux</h3>
     ${modeHTML}
     <p class="shint warn" id="lpne" hidden></p>
-    <div class="rrow rday"><span class="rl">Aujourd’hui, c’est le jour ${posNow} de ta boucle de ${N} jours.</span><button type="button" class="lnk" data-act="chday">Changer</button></div>
+    <div class="rrow rday"><span class="rl">Aujourd’hui, c’est le jour ${posNow} de ta boucle.</span><button type="button" class="lnk" data-act="chday">Changer</button></div>
     <div class="rrow" id="ljbox" hidden><label class="rl" for="ljd">Aujourd’hui, c’est le jour<small>Pour recommencer ta boucle, choisis le jour 1.</small></label>
       <span class="rin"><select id="ljd" class="field sbox">${Array.from({length:N},(_,i)=>`<option value="${i+1}"${i+1===posNow?' selected':''}>${i+1}</option>`).join('')}</select><span class="sun">de ma boucle</span></span></div>
     </div>
@@ -2026,7 +2026,7 @@ function loopHTML(){
     <div class="rrow"><span class="rl"><i class="dot st-o"></i> Une page fragile revient (en plus du qadim) :</span>${st2('fo',(N===7?foEff(P):Math.max(1,Math.round(foEff(P)*N/7)))+'×','par boucle')}</div>
   </section>
   <section class="blk"><h3 class="rh">Affiner sourate par sourate</h3>
-    <p class="shint">Règle ici la fréquence de certaines sourates ou de leurs pages fragiles.</p>`;
+    <p class="shint">Règle la fréquence de chaque sourate si besoin.</p>`;
   const top=[1].concat(pageSur.filter(n=>n!==1));
   h+=`<div class="lvlist">${top.map(surLvRow).join('')}</div>`;
   if(others.length) h+=lvAcc('Lothers','Autres sourates',others.length+' sourates',others.map(surLvRow).join(''));
@@ -2109,7 +2109,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.21';
-const BUILD_TAG=' · test 20h31'; /* test */
+const BUILD_TAG=' · test 20h35'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -5144,11 +5144,11 @@ const G=[
 ['Combien de fois par semaine une page fragile revient-elle ?','كم مرة في الأسبوع تعود الصفحة الضعيفة؟'],['fois / semaine','مرات / أسبوع'],['jours','أيام'],['jour','يوم'],
 ['Au bout de combien de temps passe-t-elle en révision qadima (vert) ?','بعد كم من الوقت تنتقل إلى المراجعة القديمة (الأخضر)؟'],
 ['Réglages principaux','الإعدادات الأساسية'],['{} pages par jour','{} صفحات في اليوم'],['{} page par jour','صفحة في اليوم'],['{} hizb par jour','{} حزب في اليوم'],['Moins d’une page par jour','أقل من صفحة في اليوم'],['Ta boucle dure {} jours','مدة دورتك {} أيام'],['Je révise par…','أراجع حسب…'],['Je révise en fonction de…','أراجع بحسب…'],['La durée','المدة'],['La quantité par jour','الكمية في اليوم'],['Chaque jour, en hizb','كل يوم، بالحزب'],['Quantités grisées : indisponibles, car la boucle doit durer entre 3 et 40 jours.','الكميات الباهتة غير متاحة، لأن مدة الدورة يجب أن تكون بين 3 و40 يومًا.'],['Enregistre ici le jour. Les autres réglages s’enregistrent tout seuls.','سجّل هنا اليوم. أما بقية الإعدادات فتُحفظ تلقائيًا.'],['Durée de la boucle','مدة الدورة'],['Tout ce que tu as appris est révisé dans ce délai.','كل ما حفظته يُراجَع خلال هذه المدة.'],
-['Aujourd’hui, c’est le jour {} de ta boucle de {} jours.','اليوم هو اليوم {} من دورتك البالغة {} أيام.'],['Changer','تغيير'],
+['Aujourd’hui, c’est le jour {} de ta boucle de {} jours.','اليوم هو اليوم {} من دورتك البالغة {} أيام.'],['Aujourd’hui, c’est le jour {} de ta boucle.','اليوم هو اليوم {} من دورتك.'],['Changer','تغيير'],
 ['Aujourd’hui, c’est le jour','اليوم هو اليوم'],['Pour recommencer ta boucle, choisis le jour 1.','لإعادة بدء دورتك، اختر اليوم 1.'],['de ma boucle','من دورتي'],
 ['Une page jadida reste bleue pendant :','تبقى الصفحة الجديدة زرقاء لمدة:'],['Une page fragile revient…','تعود الصفحة الضعيفة…'],['Une page jadida reste bleue :','تبقى الصفحة الجديدة زرقاء:'],['Une page fragile revient :','تعود الصفحة الضعيفة:'],['Une page fragile revient (en plus du qadim) :','تعود الصفحة الضعيفة (زيادةً على القديم):'],
 ['C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Pages fragiles » de cette sourate, plus bas dans « Affiner sourate par sourate ».','هذا هو التكرار الأساسي لكل صفحاتك الضعيفة. ولكي تُراجَع سورة بعينها (مثل البقرة) أكثر، استعمل سطر «الصفحات الضعيفة» لتلك السورة، في الأسفل ضمن «الضبط سورة بسورة».'],
-['Affiner sourate par sourate','الضبط سورة بسورة'],['Règle ici la fréquence de certaines sourates ou de leurs pages fragiles.','اضبط هنا تكرار بعض السور أو صفحاتها الضعيفة.'],
+['Affiner sourate par sourate','الضبط سورة بسورة'],['Règle la fréquence de chaque sourate si besoin.','اضبط تكرار كل سورة عند الحاجة.'],
 ['Tout le juzz d’un coup','الجزء كله دفعة واحدة'],['Réglage par défaut pour tout le juzz :','الإعداد الافتراضي للجزء كله:'],
 ['Enregistre ici la durée de la boucle et le jour. Les autres réglages s’enregistrent tout seuls.','احفظ هنا مدة الدورة واليوم. أما بقية الإعدادات فتُحفظ تلقائيًا.'],
 ['Choisis un nombre de jours entre 3 et 40.','اختر عددًا من الأيام بين 3 و40.'],['La boucle dure au moins 3 jours.','تستمر الدورة 3 أيام على الأقل.'],
