@@ -1,5 +1,5 @@
 <!doctype html><html data-theme="light"><head>
-<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.blk .lvall,.lvall{background:var(--surface)!important;border:2.5px solid #C9A227;border-radius:14px;padding:12px 14px!important;margin-top:10px;box-shadow:0 2px 8px rgba(160,130,40,.15)}.lvall .nm{font-size:1rem!important;font-weight:700;color:var(--ink)!important}.lvall.ex{background:rgba(120,120,110,.12)!important}</style><style>
 
 .tst h1{margin:6px 0 4px}.tbackbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}.tbackbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:.9rem;margin:2px 0 6px;min-height:36px}.tcard{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 .tl{font-size:.88rem;color:var(--muted);font-weight:700;margin:10px 0 6px}.tl:first-child{margin-top:0}
@@ -2032,7 +2032,7 @@ function loopHTML(){
   if(others.length) h+=lvAcc('Lothers','Autres sourates',others.length+' sourates',others.map(surLvRow).join(''));
   full.forEach(j=>{
     const ns=juzRange(j), lv=ns.map(n=>levelOf(P,n)), uni=lv.every(x=>x===lv[0])?lv[0]:'';
-    const body=`<div class="lvall${uni==='x'?' ex':''}"><div class="nm">Réglage par défaut pour tout le juzz :</div>${lvSel('leveljuz',`data-j="${j.id}"`,uni)}</div>`+ns.map(surLvRow).join('');
+    const body=`<div class="lvall${uni==='x'?' ex':''}"><div class="nm">Réglage par défaut pour tout le juzz :</div>${lvSel('leveljuz',`data-j="${j.id}"`,uni)}</div>`+ns.map(surLvRow).join('');
     h+=lvAcc('L'+j.id,esc(j.fr),ns.length+' sourates',body,uni==='x');
   });
   h+='</section>';
@@ -2109,7 +2109,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.21';
-const BUILD_TAG=' · test 20h26'; /* test */
+const BUILD_TAG=' · test 20h31'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -5149,7 +5149,7 @@ const G=[
 ['Une page jadida reste bleue pendant :','تبقى الصفحة الجديدة زرقاء لمدة:'],['Une page fragile revient…','تعود الصفحة الضعيفة…'],['Une page jadida reste bleue :','تبقى الصفحة الجديدة زرقاء:'],['Une page fragile revient :','تعود الصفحة الضعيفة:'],['Une page fragile revient (en plus du qadim) :','تعود الصفحة الضعيفة (زيادةً على القديم):'],
 ['C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Pages fragiles » de cette sourate, plus bas dans « Affiner sourate par sourate ».','هذا هو التكرار الأساسي لكل صفحاتك الضعيفة. ولكي تُراجَع سورة بعينها (مثل البقرة) أكثر، استعمل سطر «الصفحات الضعيفة» لتلك السورة، في الأسفل ضمن «الضبط سورة بسورة».'],
 ['Affiner sourate par sourate','الضبط سورة بسورة'],['Règle ici la fréquence de certaines sourates ou de leurs pages fragiles.','اضبط هنا تكرار بعض السور أو صفحاتها الضعيفة.'],
-['Tout le juzz d’un coup','الجزء كله دفعة واحدة'],['Réglage par défaut pour tout le juzz :','الإعداد الافتراضي للجزء كله:'],
+['Tout le juzz d’un coup','الجزء كله دفعة واحدة'],['Réglage par défaut pour tout le juzz :','الإعداد الافتراضي للجزء كله:'],
 ['Enregistre ici la durée de la boucle et le jour. Les autres réglages s’enregistrent tout seuls.','احفظ هنا مدة الدورة واليوم. أما بقية الإعدادات فتُحفظ تلقائيًا.'],
 ['Choisis un nombre de jours entre 3 et 40.','اختر عددًا من الأيام بين 3 و40.'],['La boucle dure au moins 3 jours.','تستمر الدورة 3 أيام على الأقل.'],
 ['Enregistré : boucle de {} jours. Aujourd’hui est le jour {}.','تم الحفظ: دورة من {} أيام. اليوم هو اليوم {}.'],
