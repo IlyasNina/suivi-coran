@@ -831,7 +831,7 @@ body.qwhite .credit{color:#767676}
 .chandle svg,.cswap svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cswrow{display:flex;justify-content:center;height:22px;margin:-4px 0;list-style:none}
 .cswap{border:0;background:none;color:var(--muted);padding:0 12px;height:30px;display:flex;align-items:center}.cswap svg{width:18px;height:18px}
-</style>
+.rpill{display:inline-flex!important;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:4px 12px 4px 8px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.06);cursor:pointer}.rpill #lpn{all:unset;box-sizing:border-box;width:2.2ch!important;min-width:34px!important;text-align:center!important;padding:0!important;border:0!important;background:transparent!important;height:auto!important;font-size:26px!important;font-weight:700!important;color:#0E6B5C!important;letter-spacing:-.5px;font-family:inherit;-moz-appearance:textfield}.rpill #lpn::-webkit-inner-spin-button,.rpill #lpn::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.rpill .sun{font-size:15px;color:#6b6b70;margin:0}.rpill .rchev{width:12px;height:18px;fill:none;stroke:#8e8e93;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}</style>
 <style>
 /* bouton précédent unique */
 .back,.tbackbtn{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:1.5px solid var(--line);background:var(--surface);border-radius:50%;color:var(--ink);font-size:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
@@ -2008,7 +2008,7 @@ function loopHTML(){
   const hst=hzStats(pk), hon=hizbOn(P), byQ=hon&&P.loop.hs==='q', maxN=hon?hst.maxN:40;
   const seg=(lbl,act,opts)=>`<div class="seglbl">${lbl}</div><div class="seg" role="group" aria-label="${lbl}">${opts.map(o=>`<button type="button" data-act="${act}" data-v="${o[0]}" aria-pressed="${o[2]?'true':'false'}"${o[3]?' disabled':''}>${o[1]}</button>`).join('')}</div>`;
   const durRow=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle</label>
-      <span class="rin"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span></span></div>`;
+      <label class="rin rpill" for="lpn"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span><svg class="rchev" viewBox="0 0 12 18" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg></label></div>`;
   let modeHTML=seg('Je révise par…','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
   if(!hst.ok) modeHTML+='<p class="shint">Hizb : disponible à partir de 3 hizb appris.</p>';
   if(hon) modeHTML+=seg('Je révise en fonction de…','hzset',[['n','La durée',!byQ],['q','La quantité par jour',byQ]]);
@@ -2109,7 +2109,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.21';
-const BUILD_TAG=' · test 20h35'; /* test */
+const BUILD_TAG=' · test 20h44'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
