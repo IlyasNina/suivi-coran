@@ -2109,7 +2109,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.16.20';
-const BUILD_TAG=' · test 11h46'; /* test */
+const BUILD_TAG=' · test 11h49'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2206,9 +2206,8 @@ let newsShow=false;
 try{
   const seenV=localStorage.getItem(NEWS_KEY);
   if(seenV!==APP_VERSION){
-    /* nouvelle personne (aucune donnée) : pas de fenêtre, elle a déjà le message de bienvenue */
-    if(seenV===null&&!(localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY))) localStorage.setItem(NEWS_KEY,APP_VERSION);
-    else newsShow=true;
+    /* tout le monde voit la fenêtre (nouvelle personne : d'abord les nouveautés, puis le message de bienvenue) */
+    newsShow=true;
   }
 }catch(e){}
 function newsLine(it,rich){
@@ -2224,14 +2223,14 @@ function newsCur(){
 function newsDone(){ newsShow=false; try{ localStorage.setItem(NEWS_KEY,APP_VERSION); }catch(e){} const o=document.getElementById('nwov'); if(o) o.remove(); }
 function newsSync(){
   const old=document.getElementById('nwov');
-  if(!newsShow||document.getElementById('wel')||main==='test'||(typeof LP!=='undefined'&&LP.on)){ if(old) old.remove(); return; }
+  if(!newsShow||main==='test'||(typeof LP!=='undefined'&&LP.on)){ if(old) old.remove(); return; }
   if(old) return;
   const ar=LANG==='ar';
   const o=document.createElement('div'); o.id='nwov'; o.className='nwov'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.dir=ar?'rtl':'ltr';
   o.innerHTML=`<div class="nwc"><div class="nwh"><span class="nwi" aria-hidden="true">🆕</span><h3>${ar?'الجديد':'Les nouveautés'}</h3></div><p class="nwv">${ar?'الإصدار ':'Version '}${APP_VERSION}</p><ul class="nwl">${newsCur().map(it=>`<li>${newsLine(it,true)}</li>`).join('')}</ul><button type="button" class="nwok">${ar?'فهمت':'Compris'}</button><button type="button" class="nwall">${ar?'عرض كل الجديد':'Voir toutes les nouveautés'}</button></div>`;
   o.setAttribute('data-notr','1');
   document.body.appendChild(o);
-  o.querySelector('.nwok').addEventListener('click',newsDone);
+  o.querySelector('.nwok').addEventListener('click',()=>{ newsDone(); welSync(); });
   o.querySelector('.nwall').addEventListener('click',()=>{ newsDone(); helpOpen=true; render(); setTimeout(()=>{ const e=document.getElementById('nwsec'); if(e) window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-70); },60); });
 }
 function newsSecHTML(){
@@ -2244,7 +2243,7 @@ function welDone(){ try{ localStorage.setItem(WEL_KEY,'1'); }catch(e){} const o=
 function welSync(){
   let seen=true; try{ seen=!!localStorage.getItem(WEL_KEY); }catch(e){}
   const old=document.getElementById('wel'); if(old) old.remove();
-  if(seen) return;
+  if(seen||newsShow) return;
   const b=document.querySelector('.homebar .helpbtn'); if(!b) return;
   window.scrollTo(0,0);
   const r=b.getBoundingClientRect(), ar=LANG==='ar';
