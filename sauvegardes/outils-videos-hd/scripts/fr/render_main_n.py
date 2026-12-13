@@ -1,6 +1,6 @@
 import sys,json,subprocess; sys.path.insert(0,'/tmp/hdt')
 from engine import *
-steps=json.load(open('/tmp/hdt/fr/steps12.json'))+json.load(open('/tmp/hdt/fr/steps38n.json'))
+steps=json.load(open('/tmp/hdt/fr/steps12n.json'))+json.load(open('/tmp/hdt/fr/steps38n.json'))
 steps.sort(key=lambda s:s['t'])
 for s in steps: s['cur']=tuple(s['cur']) if s['cur'] else None
 caps=[tuple(c) for c in json.load(open('/tmp/hdt/fr/caps_main_n.json'))]

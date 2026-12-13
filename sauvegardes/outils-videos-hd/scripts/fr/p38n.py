@@ -84,7 +84,8 @@ with sync_playwright() as p:
     R.step(T(17.45),ck(ex),hl=[ex],cur=ex,click=True,raw=True)
     print('bqw0',out(pg,BQ+' div.frrow output'))
     R.step(T(18.3),None,hl=[BQ+' div.frrow'],cur=BQ+' div.frrow output',raw=True)
-    R.step(T(21.58),sc(0),hl=['section.blk >> nth=0'],cur=None,raw=True)
+    R.step(T(21.58),sc(0),hl=['h3.rh >> nth=0'],cur='h3.rh >> nth=0',raw=True,hlpad=5)
+    R.step(T(23.85),None,hl=['div.rrow.rjad + div.rrow'],cur='div.rrow.rjad + div.rrow output',raw=True)
     R.step(T(27.99),scto('section.blk >> nth=1',70),cur=None,raw=True)
     R.step(T(32.91),None,hl=[BQ],cur=BQ+' .nm',raw=True)
     bp=BQ+' button[data-act=level] >> nth=1'
