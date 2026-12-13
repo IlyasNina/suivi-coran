@@ -21,3 +21,4 @@
 - 1.16.18 : sauvegardée le 12/12/2026 avant le déploiement de la 1.16.19 (correctif barre du bas iPhone, Test : verset donné surligné, suite non récitée en gris clair).
 - 1.16.19 (avant correction Écouter) : sauvegardée le 12/12/2026 avant sourate modifiable en mode pages + bouton Lancer l'écoute en bas de page (même numéro).
 - 1.16.19 (avant Yassin Al-Jazaery + bas de page Écouter) : sauvegardée le 12/12/2026 (même numéro).
+- 1.16.19 : sauvegardée le 13/12/2026 avant le déploiement de la 1.16.20 (nouveaux avatars, photo personnelle, avatar et prénom modifiables, accueil).
