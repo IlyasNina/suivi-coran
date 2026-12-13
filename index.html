@@ -1006,7 +1006,10 @@ function tmPlain(P){ return false; }   /* mode enseignant : « En cours » toujo
 function showE(P){ return !!P&&(tmS(P)||!!P.vopt||Object.keys(P.marks).some(k=>P.marks[k]==='e')); }
 function brushOrder(P){ if(tmS(P)) return ['v','e','n']; return showE(P)?['v','o','b','e','n']:['v','o','b','n']; }
 const LOOP_START='2024-01-01';   // un lundi : repère fixe des boucles
-const LANG=(function(){ try{ return localStorage.getItem('suivi-coran-lang')==='ar'?'ar':'fr'; }catch(e){ return 'fr'; } })();
+const LANG=(function(){ try{ const v=localStorage.getItem('suivi-coran-lang'); if(v) return v==='ar'?'ar':'fr';
+  /* Nouvelle personne : on suit la langue du téléphone (arabe → appli en arabe) */
+  if(!(localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY))){ const l=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase(); if(l.startsWith('ar')){ localStorage.setItem('suivi-coran-lang','ar'); return 'ar'; } }
+  return 'fr'; }catch(e){ return 'fr'; } })();
 const DAYS_LONG=LANG==='ar'?['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد']:['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
 const DAYS_SHORT=LANG==='ar'?['اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت','أحد']:['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
 
@@ -2105,7 +2108,7 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.16.20';
+const APP_VERSION='1.16.21';
 const BUILD_TAG=''; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
@@ -2179,7 +2182,7 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
- {v:'1.16.20',d:'12/2026',items:[
+ {v:'1.16.21',d:'12/2026',items:[
   ['👤','Nouveaux avatars','plus de choix, sans visage. Change ton avatar et ton prénom dans Réglages.','صور رمزية جديدة','خيارات أكثر، بلا وجوه. غيّر صورتك واسمك من «الإعدادات».'],
   ['🎧','Écouter','choisis maintenant plusieurs sourates d’un coup.','الاستماع','اختر الآن عدة سور دفعة واحدة.'],
   ['🔎','Mutashabihat','maintenant surlignées directement sur les pages de ton mushaf !','المتشابهات','أصبحت الآن ملوّنة مباشرة في صفحات مصحفك!'],
@@ -2203,9 +2206,8 @@ let newsShow=false;
 try{
   const seenV=localStorage.getItem(NEWS_KEY);
   if(seenV!==APP_VERSION){
-    /* nouvelle personne (aucune donnée) : pas de fenêtre, elle a déjà le message de bienvenue */
-    if(seenV===null&&!(localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY))) localStorage.setItem(NEWS_KEY,APP_VERSION);
-    else newsShow=true;
+    /* tout le monde voit la fenêtre (nouvelle personne : d'abord les nouveautés, puis le message de bienvenue) */
+    newsShow=true;
   }
 }catch(e){}
 function newsLine(it,rich){
@@ -2221,14 +2223,14 @@ function newsCur(){
 function newsDone(){ newsShow=false; try{ localStorage.setItem(NEWS_KEY,APP_VERSION); }catch(e){} const o=document.getElementById('nwov'); if(o) o.remove(); }
 function newsSync(){
   const old=document.getElementById('nwov');
-  if(!newsShow||document.getElementById('wel')||main==='test'||(typeof LP!=='undefined'&&LP.on)){ if(old) old.remove(); return; }
+  if(!newsShow||main==='test'||(typeof LP!=='undefined'&&LP.on)){ if(old) old.remove(); return; }
   if(old) return;
   const ar=LANG==='ar';
   const o=document.createElement('div'); o.id='nwov'; o.className='nwov'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.dir=ar?'rtl':'ltr';
   o.innerHTML=`<div class="nwc"><div class="nwh"><span class="nwi" aria-hidden="true">🆕</span><h3>${ar?'الجديد':'Les nouveautés'}</h3></div><p class="nwv">${ar?'الإصدار ':'Version '}${APP_VERSION}</p><ul class="nwl">${newsCur().map(it=>`<li>${newsLine(it,true)}</li>`).join('')}</ul><button type="button" class="nwok">${ar?'فهمت':'Compris'}</button><button type="button" class="nwall">${ar?'عرض كل الجديد':'Voir toutes les nouveautés'}</button></div>`;
   o.setAttribute('data-notr','1');
   document.body.appendChild(o);
-  o.querySelector('.nwok').addEventListener('click',newsDone);
+  o.querySelector('.nwok').addEventListener('click',()=>{ newsDone(); welSync(); });
   o.querySelector('.nwall').addEventListener('click',()=>{ newsDone(); helpOpen=true; render(); setTimeout(()=>{ const e=document.getElementById('nwsec'); if(e) window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-70); },60); });
 }
 function newsSecHTML(){
@@ -2241,7 +2243,7 @@ function welDone(){ try{ localStorage.setItem(WEL_KEY,'1'); }catch(e){} const o=
 function welSync(){
   let seen=true; try{ seen=!!localStorage.getItem(WEL_KEY); }catch(e){}
   const old=document.getElementById('wel'); if(old) old.remove();
-  if(seen) return;
+  if(seen||newsShow) return;
   const b=document.querySelector('.homebar .helpbtn'); if(!b) return;
   window.scrollTo(0,0);
   const r=b.getBoundingClientRect(), ar=LANG==='ar';
