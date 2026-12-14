@@ -25,3 +25,4 @@
 - 1.16.20 : sauvegardée le 13/12/2026 avant la 1.16.21 (appli en arabe si téléphone en arabe pour une nouvelle personne ; nouvelle personne : Les nouveautés puis bulle d'aide).
 - 1.16.21 : sauvegardée le 14/12/2026 avant la 1.17.1 (FAQ en rubriques, fragiles dans le qadim, boutons Retirer/Remettre, nouvelles vidéos d'aide FR et AR).
 - 1.17.1 : sauvegardée le 14/12/2026 avant la 1.17.2 (espace sur l'écran Mutashabihat, réglage par défaut du juzz à 1×, cases en relief dans Ma boucle).
+- 1.17.2 (avant boutons des classes) : sauvegardée le 14/12/2026 avant les boutons des classes en 2 colonnes et « Rechercher un(e) élève » (même numéro de version).
