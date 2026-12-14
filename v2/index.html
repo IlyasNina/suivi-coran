@@ -1304,9 +1304,9 @@ function surW(n){
 function itemW(it){ return it.kind==='b'?1:surW(it.n); }
 /* Une boucle = N jours consécutifs. Tout ce qui est appris y est repassé une fois, dans l'ordre du mushaf,
    en répartissant le travail à parts égales en pages. Les passages à retravailler sont répétés en plus. */
-function buildCycle(pk,k){
+function rawCycle(pk,k,tours){
   const P=state.profiles[pk], N=P.loop.n, marks=P.marks, st=state.settings;
-  if(hizbOn(P)) return buildHizb(pk,k);
+  if(hizbOn(P)) return buildHizb(pk,k,tours);
   const s0=startNum(P)+k*N, dates=[];
   for(let j=0;j<N;j++) dates.push(s0+j);
   const m=dates.length, days=Array.from({length:m},()=>({block:[],reinf:[],prio:[]}));
@@ -1334,7 +1334,7 @@ function buildCycle(pk,k){
     /* Une suite continue : les passages de la sourate (ou du juzz) se suivent, chaque jour reprend là où la veille s'est arrêtée,
        avec à peu près le même nombre de pages. Quand on arrive à la fin, on recommence au début. */
     const kmax=Math.max.apply(null,arr.map(it=>levelLaps(levelOf(P,it.sn))));
-    let seq=arr.slice(); for(let j=2;j<=kmax;j++) seq=seq.concat(arr.filter(it=>levelLaps(levelOf(P,it.sn))>=j));
+    let seq=arr.slice(); if(!tours){ for(let j=2;j<=kmax;j++) seq=seq.concat(arr.filter(it=>levelLaps(levelOf(P,it.sn))>=j)); } else if(kmax>1){ const Lm=Math.min(kmax,m); seq=mkTours(arr.map(it=>({it:it,w:itemW(it),m:Math.min(Lm,levelLaps(levelOf(P,it.sn)))})),Lm).map(o=>o.x.it); }
     const Wg=seq.reduce((a,it)=>a+itemW(it),0); let cum=0;
     const go=order[arr[0].id];
     seq.forEach((it,si)=>{
@@ -1458,14 +1458,14 @@ function hzSolve(seq,N,spaced,gvMin){
   const n=seq.length, M=Math.min(N,n), pre=[0]; seq.forEach(z=>pre.push(pre[pre.length-1]+z.w));
   const T=pre[n]/M;
   const pen=j=>{ if(j===0||j===n) return 0; const a=seq[j-1], b=seq[j]; if(a.rep!==b.rep||b.r!==a.r+1) return Math.ceil(a.r/2)!==Math.ceil(b.r/2)?0:1; return (b.r-1)%2===0?0:1; };
-  const dup=(j,i)=>{ for(let t=j;t<i;t++) for(let u=t+1;u<i;u++) if(seq[t].r===seq[u].r) return true; return false; };
+  const dup=(j,i)=>{ for(let t=j;t<i;t++) for(let u=t+1;u<i;u++) if((seq[t].u||seq[t].r)===(seq[u].u||seq[u].r)) return true; return false; };
   const best=[],bk=[]; for(let d=0;d<=M;d++){ best.push(new Array(n+1).fill(Infinity)); bk.push(new Array(n+1).fill(-1)); }
   best[0][0]=0;
   for(let d=1;d<=M;d++) for(let i=d;i<=n-(M-d);i++){ const seen=new Set(); let dp=false;
-    for(let j=i-1;j>=d-1;j--){ if(seen.has(seq[j].r)) dp=true; seen.add(seq[j].r); const w=pre[i]-pre[j]; if(w>T*2.5&&j<i-1) break;
+    for(let j=i-1;j>=d-1;j--){ if(seen.has(seq[j].u||seq[j].r)) dp=true; seen.add(seq[j].u||seq[j].r); const w=pre[i]-pre[j]; if(w>T*2.5&&j<i-1) break;
       const v=best[d-1][j]+(w-T)*(w-T)+pen(i)+(dp?100000:0); if(v<best[d][i]){ best[d][i]=v; bk[d][i]=j; } } }
   let days=[]; for(let d=M,i=n;d>0;d--){ const j=bk[d][i]; if(!(j>=0)) return null; days.unshift(seq.slice(j,i)); i=j; }
-  const ev=ds=>{ const occ={}; let dd=0; ds.forEach((g,i)=>{ if(new Set(g.map(z=>z.r)).size!==g.length) dd++; g.forEach(z=>(occ[z.r]=occ[z.r]||[]).push(i)); });
+  const ev=ds=>{ const occ={}; let dd=0; ds.forEach((g,i)=>{ if(new Set(g.map(z=>z.u||z.r)).size!==g.length) dd++; g.forEach(z=>(occ[z.u||z.r]=occ[z.u||z.r]||[]).push(i)); });
     let gv=0; Object.keys(occ).forEach(r=>{ const a=occ[r]; if(a.length>1) a.forEach((d,i)=>{ const nx=i+1<a.length?a[i+1]:a[0]+M; if(nx-d<=1) gv++; }); });
     Object.keys(occ).forEach(r=>{ const st=new Set(occ[r]); occ[r].forEach(d=>{ if(M>2&&st.has((d+1)%M)&&st.has((d+2)%M)) gv+=2; }); });
     const w=ds.map(g=>g.reduce((a,z)=>a+z.w,0)), sp=Math.max.apply(null,w)-Math.min.apply(null,w), sse=w.reduce((a,v)=>a+(v-T)*(v-T),0)/M;
@@ -1475,12 +1475,110 @@ function hzSolve(seq,N,spaced,gvMin){
   if(M<N){ const all=Array.from({length:N},()=>[]); days.forEach((g,i)=>{ all[Math.floor(i*N/M)]=g; }); days=all; }
   return {days:days,score:score,good:!dd&&gv<=(gvMin||0)&&sp<=6};
 }
+/* Répète en « tours » : chaque tour a la même charge, chaque sourate reste dans son ordre. */
+function mkTours(A,L){
+  const bins=Array.from({length:L},()=>[]), load=new Array(L).fill(0), W=A.reduce((a,x)=>a+x.w*x.m,0);
+  A.forEach((x,i)=>x.i=i);
+  Array.from(new Set(A.map(x=>x.m))).filter(m=>m>1).sort((a,b)=>b-a).forEach(m=>{
+    const S=A.filter(x=>x.m===m), at=o=>Array.from({length:m},(_,j)=>(o+Math.floor(j*L/m))%L);
+    let best=0,bv=1e18; for(let o=0;o<L;o++){ const v=at(o).reduce((a,r)=>a+load[r],0); if(v<bv-1e-9){ bv=v; best=o; } }
+    at(best).forEach(r=>S.forEach(x=>{ bins[r].push(x); load[r]+=x.w; })); });
+  const one=A.filter(x=>x.m===1), Wo=one.reduce((a,x)=>a+x.w,0), cap=load.map(v=>Math.max(0,W/L-v)), cs=cap.reduce((a,v)=>a+v,0)||1;
+  let c=0; one.forEach(x=>{ const pos=(c+x.w/2)/Wo*cs; let r=0,acc=cap[0]; while(r<L-1&&acc<=pos){ r++; acc+=cap[r]; } bins[r].push(x); c+=x.w; });
+  const out=[]; bins.forEach((b,r)=>b.sort((a,b)=>a.i-b.i).forEach(x=>out.push({x:x,tour:r})));
+  return out;
+}
 const _hzc=new Map();
-function buildHizb(pk,k){
+/* ---------- Choix et lissage du plan : on ne garde un changement que s'il est strictement meilleur ---------- */
+const planW=z=>z.w;
+function planModel(pk,C){
+  const P=state.profiles[pk], hz=C.days.some(d=>d.hz&&d.hz.length), N=C.days.length, fullJ={};
+  const days=C.days.map(d=>(hz?(d.hz||[]):d.block).map(z=>{
+    if(hz){ const pg=z.parts.find(p=>p.it.kind==='b'&&p.it.sn!==1); return {z:z,w:z.w,ids:z.parts.map(p=>p.it.id+':'+p.a),s:pg?'b'+pg.it.sn:'s',pos:z.r}; }
+    const j=z.kind==='b'?null:juzOf(z.n); return {z:z,w:itemW(z),ids:[z.id],s:z.kind==='b'?'b'+z.sn:(j?'j'+j.id:'o'),pos:z.kind==='b'?z.p:z.n}; }));
+  const base=C.days.map(d=>d.reinf.reduce((a,x)=>a+((P.marks[x.id]==='o'||P.marks[x.id]==='b')?itemW(x):0),0));
+  return {hz:hz,N:N,days:days,base:base};
+}
+function planScore(M){
+  const N=M.N, load=M.days.map((d,i)=>d.reduce((a,u)=>a+u.w,M.base[i])), mean=load.reduce((a,v)=>a+v,0)/N, mx=Math.max.apply(null,load), mn=Math.min.apply(null,load);
+  let dup=0; const occ={};
+  M.days.forEach((d,i)=>{ const seen={}; d.forEach(u=>u.ids.forEach(x=>{ if(seen[x]) dup++; seen[x]=1; const a=occ[x]||(occ[x]=[]); if(a[a.length-1]!==i) a.push(i); })); });
+  let close=0; for(const x in occ){ const a=occ[x]; if(a.length<2||N<2*a.length+1) continue; for(let i=0;i<a.length;i++){ const nx=i+1<a.length?a[i+1]:a[0]+N; if(nx-a[i]<=1) close++; } }
+  const seq={}; M.days.forEach(d=>d.forEach(u=>{ if(u.s.charAt(0)!=='b') return; const a=seq[u.s]||(seq[u.s]=[]); if(a[a.length-1]!==u.pos) a.push(u.pos); }));
+  let order=0; for(const k in seq){ const a=seq[k], ref=Array.from(new Set(a)).sort((x,y)=>x-y); if(ref.length<2) continue; let n=0; for(let i=1;i<a.length;i++) if(ref.indexOf(a[i])!==(ref.indexOf(a[i-1])+1)%ref.length) n++; if(n>1) order+=n-1; }
+  const unb=(mean>=4&&N>=3&&(mx>mean*1.35+2||mn<mean*0.6-2))?1:0, empty=mean>=2?load.filter(v=>v===0).length:0;
+  let sse=0; load.forEach(v=>sse+=(v-mean)*(v-mean));
+  return {dup:dup,order:order,unb:unb,empty:empty,close:close,spread:sse/N/((mean*mean)||1),load:load};
+}
+const SKEYS=['dup','order','unb','empty','close','spread'];
+function planBetter(a,b){ for(const k of SKEYS){ if(a[k]<b[k]-1e-9) return true; if(a[k]>b[k]+1e-9) return false; } return false; }
+function planBad(s){ return s.dup||s.order||s.unb||s.empty||s.close; }
+/* Déplace le premier passage d'une sourate vers la veille, ou son dernier vers le lendemain : l'ordre de la sourate est gardé. */
+function planMoves(M,d){
+  const out=[], D=M.days[d], seen={};
+  D.forEach((u,i)=>{ if(seen[u.s]===undefined){ seen[u.s]={f:i,l:i}; } else seen[u.s].l=i; });
+  for(const s in seen){ if(d>0) out.push({from:d,to:d-1,i:seen[s].f}); if(d<M.N-1) out.push({from:d,to:d+1,i:seen[s].l}); }
+  return out;
+}
+function planApply(M,m){
+  const u=M.days[m.from][m.i], T=M.days[m.to];
+  if(T.some(x=>x.ids.some(id=>u.ids.indexOf(id)>=0))) return null;
+  const days=M.days.slice(), F=days[m.from].slice(); F.splice(m.i,1); days[m.from]=F; const G=T.slice();
+  let at=-1; if(m.to<m.from){ for(let i=G.length-1;i>=0;i--) if(G[i].s===u.s){ at=i+1; break; } } else at=G.findIndex(x=>x.s===u.s);
+  if(at<0){ at=G.findIndex(x=>x.z&&u.z&&(x.z.r||0)>(u.z.r||0)); if(at<0) at=G.length; }
+  G.splice(at,0,u); days[m.to]=G;
+  return {hz:M.hz,N:M.N,days:days,base:M.base};
+}
+function planPolish(M){
+  let cur=M, sc=planScore(M), budget=2500;
+  for(let it=0;it<120&&planBad(sc)&&budget>0;it++){
+    let best=null, bs=sc;
+    /* déplacements en chaîne : d'un jour vers un autre, de proche en proche */
+    const byLoad=sc.load.map((v,i)=>i).sort((a,b)=>sc.load[b]-sc.load[a]), starts=byLoad.slice(0,3).concat(byLoad.slice(-3));
+    for(let d=0;d<cur.N;d++) planMoves(cur,d).forEach(m=>{ if(budget<=0) return; const X=planApply(cur,m); if(!X) return; budget--; const s=planScore(X); if(planBetter(s,bs)){ bs=s; best=X; } });
+    if(!best) for(const st of starts){ for(const dir of [1,-1]){
+        let X=cur, d=st;
+        for(let n=0;n<cur.N-1&&budget>0;n++){
+          const heavy=sc.load[st]>=sc.load[byLoad[Math.floor(byLoad.length/2)]], from=heavy?d:d+dir, to=heavy?d+dir:d;
+          if(from<0||from>=cur.N||to<0||to>=cur.N) break;
+          let nb=null, ns=null; planMoves(X,from).filter(m=>m.to===to).forEach(m=>{ const Y=planApply(X,m); if(!Y) return; budget--; const s=planScore(Y); if(!ns||planBetter(s,ns)){ ns=s; nb=Y; } });
+          if(!nb) break; X=nb; d+=dir; if(planBetter(ns,bs)){ bs=ns; best=X; }
+        }
+      } if(best) break; }
+    if(!best) break; cur=best; sc=bs;
+  }
+  return {M:cur,score:sc};
+}
+const _plc=new Map();
+function buildCycle(pk,k){
+  const P=state.profiles[pk];
+  const key=JSON.stringify([pk,k,P.loop,P.marks,P.levels,P.fragLv,P.extra,state.settings.fo,state.settings.foT]);
+  let r=_plc.get(key); if(r) return r;
+  let C=rawCycle(pk,k,false);
+  if(C.days.length){
+    let M=planModel(pk,C), sc=planScore(M);
+    if(planBad(sc)){
+      const repeated=itemsFor(pk).some(it=>P.marks[it.id]&&levelLaps(levelOf(P,it.sn))>1);
+      let changed=false;
+      if(repeated){ const C2=rawCycle(pk,k,true), M2=planModel(pk,C2), s2=planScore(M2); if(planBetter(s2,sc)){ C=C2; M=M2; sc=s2; } }
+      if(planBad(sc)){ const res=planPolish(M); if(planBetter(res.score,sc)){ M=res.M; changed=true; } }
+      if(changed){
+        const days=C.days.map((d,i)=>{ const o={block:d.block,reinf:d.reinf,prio:d.prio};
+          if(M.hz){ o.hz=M.days[i].map(u=>u.z); const seen={}, bl=[]; o.hz.forEach(z=>z.parts.forEach(p=>{ if(!seen[p.it.id]){ seen[p.it.id]=1; bl.push(p.it); } })); o.block=bl; }
+          else { if(d.hz) o.hz=d.hz; o.block=M.days[i].map(u=>u.z); }
+          return o; });
+        C={dates:C.dates,days:days};
+      }
+    }
+  }
+  if(_plc.size>40) _plc.clear(); _plc.set(key,C);
+  return C;
+}
+function buildHizb(pk,k,tours){
   const P=state.profiles[pk], N=P.loop.n, marks=P.marks, s0=startNum(P)+k*N, dates=[];
   for(let j=0;j<N;j++) dates.push(s0+j);
   const L=cycleItems(pk,k), fo=foEff(P);
-  const key=JSON.stringify([pk,N,L.map(it=>it.id+marks[it.id]),itemsFor(pk).filter(it=>marks[it.id]==='e').map(it=>it.id),P.levels,P.fragLv,fo]);
+  const key=JSON.stringify([tours?1:0,pk,N,L.map(it=>it.id+marks[it.id]),itemsFor(pk).filter(it=>marks[it.id]==='e').map(it=>it.id),P.levels,P.fragLv,fo]);
   let days=_hzc.get(key);
   if(!days){
     const qad=qadimaOnly(P,L), B=hzAtoms(qad), order={}; L.forEach((it,i)=>order[it.id]=i);
@@ -1498,9 +1596,15 @@ function buildHizb(pk,k){
           for(let j=1;j<f.l;j++){ const target=(((first+(j+ph[fi])/f.l*W)%W)+W)%W, d=v=>Math.min(Math.abs(v.pos-target),W-Math.abs(v.pos-target));
             const bst=cands.reduce((p,q)=>d(q)<d(p)?q:p); (ins[bst.i]=ins[bst.i]||[]).push.apply(ins[bst.i],at.map(z=>({r:z.r,w:z.w,v:z.v,parts:z.parts,rep:f.sn}))); } });
         const sq=[]; B.forEach((z,i)=>{ if(ins[i]) sq.push.apply(sq,ins[i]); sq.push(z); if(aft[i]) sq.push.apply(sq,aft[i]); }); return sq; };
+      const lapsOf=it=>Math.min(N,levelLaps(levelOf(P,it.sn))), Lm=qad.reduce((a,it)=>Math.max(a,lapsOf(it)),1);
+      let nv=null;
+      if(Lm>1&&tours){ const A=[]; Array.from(new Set(qad.map(lapsOf))).forEach(m=>hzAtoms(qad.filter(it=>lapsOf(it)===m)).forEach(z=>{ z.m=m; A.push(z); }));
+        A.sort((a,b)=>a.r-b.r||a.m-b.m);
+        const sq=mkTours(A,Lm).map(o=>({r:o.x.r,w:o.x.w,v:o.x.v,parts:o.x.parts,u:o.x.r+'|'+o.x.m,rep:o.tour}));
+        nv=hzSolve(sq,N,N>=2*Lm,0); }
       const maxL=freq.reduce((a,f)=>Math.max(a,f.l),1), spaced=N>=7&&N>=2*maxL;
       const gvMin=freq.reduce((a,f)=>a+hzAtoms(qad.filter(it=>it.sn===f.sn)).length*Math.max(0,f.l-Math.floor(N/2)),0);
-      const ph=freq.map(()=>0); let bs=hzSolve(mkSeq(ph,bounds),N,spaced,gvMin), budget=90;
+      const ph=freq.map(()=>0); let bs=nv||hzSolve(mkSeq(ph,bounds),N,spaced,gvMin), budget=nv?0:90;
       for(let pass=0;pass<2&&bs&&!bs.good&&budget>0;pass++) for(let f=0;f<freq.length&&!bs.good&&budget>0;f++){ let keep=ph[f];
         for(const cands of [bounds,half]) for(const t of [0,-1,1,-2,2,-3,3,-4,4,-6,6,-8,8,-10,10]){ if(budget<=0||bs.good) break; budget--; ph[f]=t/20; const r=hzSolve(mkSeq(ph,cands),N,spaced,gvMin); if(r&&r.score<bs.score){ bs=r; keep=ph[f]; } }
         ph[f]=keep; }
@@ -2129,8 +2233,8 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.17.2';
-const BUILD_TAG=' · test 09h07'; /* test */
+const APP_VERSION='1.17.3';
+const BUILD_TAG=' · test 11h19'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2203,7 +2307,7 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
- {v:'1.17.2',d:'12/2026',items:[
+ {v:'1.17.3',d:'12/2026',items:[
   ['🛠️','Correctifs','amélioration de l’interface.','إصلاحات','تحسين الواجهة.'],
   ['👤','Nouveaux avatars','plus de choix, sans visage. Change ton avatar et ton prénom dans Réglages.','صور رمزية جديدة','خيارات أكثر، بلا وجوه. غيّر صورتك واسمك من «الإعدادات».'],
   ['🎧','Écouter','choisis maintenant plusieurs sourates d’un coup.','الاستماع','اختر الآن عدة سور دفعة واحدة.'],
@@ -2438,7 +2542,19 @@ function paint(ids,st){
   return ch.length;
 }
 function fragIds(){ try{ return daySecs(pk,weekPlan(pk,mondayOf(new Date()))[selDay]).oranges.map(it=>it.id); }catch(e){ return []; } }
+/* Appli restée ouverte : quand la date change, on repasse sur le jour d'aujourd'hui (sinon on cochait le mauvais jour). */
+let dayStamp=new Date().toDateString();
+function dayRoll(){
+  const d=new Date().toDateString(); if(d===dayStamp) return false;
+  dayStamp=d; selDay=todayWd();
+  if(screen==='profile'&&(tab==='plan'||main==='plan')&&!setOpen&&!helpOpen) render();
+  return true;
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) dayRoll(); });
+window.addEventListener('pageshow',dayRoll); window.addEventListener('focus',dayRoll);
+setInterval(dayRoll,20000);
 function toggleDone(sec){
+  if(dayRoll()) return; /* premier appui après minuit : on affiche d'abord le bon jour, sans rien cocher */
   const wk=wkKey(mondayOf(new Date())), done=state.profiles[pk].done;
   done[wk]=done[wk]||{};
   const d=done[wk][selDay]=done[wk][selDay]||{b:0,r:0,p:0};
@@ -2447,6 +2563,7 @@ function toggleDone(sec){
   save();
 }
 function strikeFrag(id){
+  if(dayRoll()) return;
   const wk=wkKey(mondayOf(new Date())), done=state.profiles[pk].done;
   done[wk]=done[wk]||{};
   const d=done[wk][selDay]=done[wk][selDay]||{b:0,r:0,p:0};
