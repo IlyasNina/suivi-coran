@@ -124,6 +124,10 @@ with sync_playwright() as p:
     R.step(O7+4.52,ck(TAB('القرآن')),hl=[TAB('القرآن'),'[data-act=qread]'],cur=TAB('القرآن'),click=True)
     R.step(O7+8.5,None,hl=['[data-act=qlisten]'],cur='[data-act=qlisten]')
     R.step(O7+12.64,None,hl=['[data-act=qmuta]'],cur='[data-act=qmuta]')
+    def mupage(g):
+        g.click('[data-act=qmuta]'); g.wait_for_timeout(800); g.click('[data-act=mustart]'); g.wait_for_timeout(2000)
+        g.evaluate("()=>{qp=3; render();}"); g.wait_for_timeout(2000)
+    R.step(S4+5.4,mupage,hl=[],cur=None,raw=True,wait=500); print('mu',pg.evaluate("()=>document.querySelectorAll('.muov > *').length"))
     # ---- Test (viewport 390, comme un iPhone)
     ctx2=b.new_context(viewport={'width':390,'height':598},device_scale_factor=900/390); fonts(ctx2)
     ctx2.add_init_script("localStorage.setItem('suivi-coran-bienvenue','1');localStorage.setItem('suivi-coran-lang','fr');localStorage.setItem('suivi-coran-v2',%s);Math.random=()=>0.37;"%json.dumps(json.dumps(RS)))
