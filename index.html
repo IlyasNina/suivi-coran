@@ -713,6 +713,9 @@ html body #hchips .clschip{justify-content:center;min-width:0;height:36px;paddin
 #hchips .clschip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hchips .clschip small{flex:none}
 html body #hchips .clschip[aria-pressed=true]{background:#D9EEE7;color:#0A4A40}
+#hlist:empty{display:none}
+#hchips:not(.schips) .clsbar{margin-bottom:30px}
+.home .hsearch{margin-bottom:24px}
 html body #hchips .clschip.plus{font-size:21px;font-weight:300;color:#6b6b6b}
 .seg.rlf{gap:4px;padding:5px;border-radius:19px;background:#EFE8D6;box-shadow:inset 2px 2px 5px rgba(120,100,60,.2),inset -2px -2px 4px rgba(255,255,255,.85)}
 .seg.rlf button{border-radius:14px;color:var(--muted);font-size:.9rem}
@@ -1658,7 +1661,7 @@ const Q_CDN=[r=>'https://cdn.jsdelivr.net/gh/'+r+'@main/',r=>'https://raw.github
 function qImgUrl(p,k){ const v=QVERS[qVer]; return Q_CDN[k||0](v[3]||'QuranHub/quran-pages-images')+v[1]+p+'.'+v[2]; }
 const qbackEl=document.getElementById('qback');
 let main='suivi', screen='home', pk='', tab='suivi', brush='v', selDay=todayWd();
-let history=[], flash='', backupText='', confirmReset=false, confirmDel=false, confirmRem=0, confirmJuz='', hq='', hcls='', creatingCls='', openAcc=new Set(['juz30']), openRange=0, rng={}, pickQ='';
+let history=[], flash='', backupText='', confirmReset=false, confirmDel=false, confirmRem=0, confirmJuz='', hq='', hcls='', hoff=false, creatingCls='', openAcc=new Set(['juz30']), openRange=0, rng={}, pickQ='';
 
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function pluralize(n,one,many){ return n+' '+(n>1?many:one); }
@@ -1670,6 +1673,7 @@ function visIds(){ return state.order.filter(k=>state.teacher?!!state.profiles[k
 function normQ(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
 function cardsHTML(){
   const q=normQ(hq.trim());
+  if(state.teacher&&hoff&&!hcls&&!q) return '';
   const list=visIds().filter(k=>!state.teacher||((!hcls||state.profiles[k].cls===hcls)&&(!q||normQ(state.profiles[k].name).indexOf(q)>=0)));
   if(!list.length&&state.teacher) return '<p class="note hnone">Aucun profil trouvé.</p>';
   return list.map(k=>{
@@ -1682,7 +1686,7 @@ function cardsHTML(){
 function chipsHTML(){
   const cnt=id=>visIds().filter(k=>state.profiles[k].cls===id).length;
   if(hcls&&!state.classes.some(c=>c.id===hcls)) hcls='';
-  const ch=(id,label,n)=>`<button class="clschip" data-act="clsfilter" data-c="${id}" data-cid="${id}" aria-pressed="${hcls===id}"><span>${esc(label)}</span><small>(${n})</small></button>`;
+  const ch=(id,label,n)=>`<button class="clschip" data-act="clsfilter" data-c="${id}" data-cid="${id}" aria-pressed="${hcls===id&&!(hoff&&!id&&main!=='seance')}"><span>${esc(label)}</span><small>(${n})</small></button>`;
   return `<div class="clsbar" role="group" aria-label="Classes">${ch('','Toutes',visIds().length)}${state.classes.map(c=>ch(c.id,c.name,cnt(c.id))).join('')}<button class="clschip plus" data-act="newcls" aria-label="Nouvelle classe">+</button></div>`;
 }
 function teacherTop(){
@@ -2698,7 +2702,7 @@ const handlers={
     setTimeout(()=>{ if(on) state.teacher=1; else { delete state.teacher; hq=''; hcls=''; ctl.on=false; state.order.forEach(k=>{ const P=state.profiles[k]; if(P.tmo){ Object.keys(P.tmo).forEach(id=>{ if(P.marks[id]==='v') P.marks[id]=P.tmo[id]; }); delete P.tmo; } }); } save(); render(); window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-fb)); },230);
   },
   tverse(el){ if(state.tverse) delete state.tverse; else state.tverse=1; if(el) el.setAttribute('aria-checked',String(!!state.tverse)); save(); },
-  clsfilter(el){ hcls=el.dataset.c; if(clsLP) return; render(); },
+  clsfilter(el){ const c=el.dataset.c; if(clsLP){ hcls=c; return; } if(main!=='seance'&&hcls===c&&!(hoff&&!c)){ hoff=true; hcls=''; } else { hoff=false; hcls=c; } render(); },
   newcls(){ clsSheet(''); },
   clspick(el){ creatingCls=el.dataset.c; document.querySelectorAll('#creator .clschip').forEach(b=>b.setAttribute('aria-pressed',String(b===el))); },
   setcls(el){ const P=state.profiles[pk], c=el.dataset.c; if(c) P.cls=c; save(); render(); },
