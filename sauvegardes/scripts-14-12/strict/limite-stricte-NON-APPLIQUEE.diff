@@ -1,0 +1,12 @@
+--- index.html	2026-12-14 11:19:06.172478878 +0100
++++ /tmp/strict/index.html	2026-12-14 11:52:47.416962854 +0100
+@@ -1506,7 +1506,8 @@
+   let close=0; for(const x in occ){ const a=occ[x]; if(a.length<2||N<2*a.length+1) continue; for(let i=0;i<a.length;i++){ const nx=i+1<a.length?a[i+1]:a[0]+N; if(nx-a[i]<=1) close++; } }
+   const seq={}; M.days.forEach(d=>d.forEach(u=>{ if(u.s.charAt(0)!=='b') return; const a=seq[u.s]||(seq[u.s]=[]); if(a[a.length-1]!==u.pos) a.push(u.pos); }));
+   let order=0; for(const k in seq){ const a=seq[k], ref=Array.from(new Set(a)).sort((x,y)=>x-y); if(ref.length<2) continue; let n=0; for(let i=1;i<a.length;i++) if(ref.indexOf(a[i])!==(ref.indexOf(a[i-1])+1)%ref.length) n++; if(n>1) order+=n-1; }
+-  const unb=(mean>=4&&N>=3&&(mx>mean*1.35+2||mn<mean*0.6-2))?1:0, empty=mean>=2?load.filter(v=>v===0).length:0;
++  let unb=0; if(mean>=4&&N>=3){ const hi=mean*1.25+1, lo=mean*0.75-1; load.forEach(v=>{ if(v>hi) unb+=v-hi; if(v<lo) unb+=lo-v; }); }
++  const empty=mean>=2?load.filter(v=>v===0).length:0;
+   let sse=0; load.forEach(v=>sse+=(v-mean)*(v-mean));
+   return {dup:dup,order:order,unb:unb,empty:empty,close:close,spread:sse/N/((mean*mean)||1),load:load};
+ }

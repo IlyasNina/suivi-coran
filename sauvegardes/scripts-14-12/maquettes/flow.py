@@ -1,0 +1,23 @@
+exec(open('/tmp/mq/mq.py').read().split("async def m():")[0])
+async def m():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
+    await pg.add_init_script("localStorage.setItem('suivi-coran-bienvenue','1');localStorage.setItem('suivi-coran-lang','fr');localStorage.setItem('suivi-coran-nouveautes','1.17.2')")
+    errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.goto('http://127.0.0.1:8766/index.html'); await pg.wait_for_timeout(1500)
+    await pg.evaluate("""()=>{state.teacher=1;state.classes=[{id:'caaa',name:'Lundi 9h30'},{id:'cbbb',name:'Tajwid'}];state.profiles.n={name:'Nina',kind:'adult',marks:{},fresh:{},done:{},extra:[],levels:{},loop:{n:7,start:'2026-12-14'},cls:'cbbb'};state.order=['n'];hcls='';screen='home';main='suivi';render();}""")
+    await pg.add_style_tag(content=FONT)
+    async def st(label):
+      print(label,await pg.evaluate("()=>[[...document.querySelectorAll('.clschip[aria-pressed=true]')].map(e=>e.innerText.replace(/\\n/g,' ')),[...document.querySelectorAll('.pcard:not(.add),.scard')].length]"))
+    await st('départ')
+    await pg.click('.clschip[data-c=""]'); await st('2e appui Toutes')
+    await pg.screenshot(path='off.png')
+    await pg.fill('#hq','ni'); await st('recherche'); await pg.fill('#hq','')
+    await pg.click('.clschip[data-c="cbbb"]'); await st('Tajwid')
+    await pg.click('.clschip[data-c="cbbb"]'); await st('Tajwid 2e appui')
+    await pg.click('.nav >> text=Séance'); await pg.wait_for_timeout(400); await st('séance')
+    await pg.click('.nav >> text=Suivi'); await pg.wait_for_timeout(400)
+    await pg.click('.clschip[data-c=""]'); await st('retour Toutes')
+    await pg.screenshot(path='on.png'); print(errs)
+    await b.close()
+asyncio.run(m())

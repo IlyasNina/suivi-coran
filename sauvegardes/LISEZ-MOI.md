@@ -30,3 +30,4 @@
 - 1.17.2 (avant barre de recherche) : sauvegardée le 14/12/2026 avant la barre de recherche creusée sans contour (même numéro de version).
 - 1.17.2 (avant bande blanche) : sauvegardée le 14/12/2026 avant le retrait de la bande blanche autour de la barre de recherche (même numéro de version).
 - 1.17.2 (version finale) : sauvegardée le 14/12/2026 avant la 1.17.3 (équilibre du planning mouraja'a, correction du changement de jour appli restée ouverte).
+- maquettes-14-12/ et scripts-14-12/ : maquettes, scripts de simulation et résultats du 14/12/2026.
