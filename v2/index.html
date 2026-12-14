@@ -707,6 +707,10 @@ body.qwhite .credit{color:#767676}
 .mubar .mun{display:flex;align-items:center;gap:2px;border-radius:99px;padding:3px;color:#1B2B26;flex:none}.mubar .mun b small{display:block;font-weight:400;font-size:.62rem}.mubar .mun button{border:0;background:none;font-size:1.6rem;width:40px;height:40px;color:#1B2B26;padding:0}.mubar .mun b{font-size:.95rem;min-width:56px;text-align:center;line-height:1.1}
 .muset h3{margin:18px 0 10px;font-size:1.05rem}.museg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:0 0 10px}.museg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font:inherit;color:var(--muted)}.museg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:700}
 .tcard .tl.musep{margin-top:32px}
+.seg.rlf{gap:4px;padding:5px;border-radius:19px;background:#EFE8D6;box-shadow:inset 2px 2px 5px rgba(120,100,60,.2),inset -2px -2px 4px rgba(255,255,255,.85)}
+.seg.rlf button{border-radius:14px;color:var(--muted);font-size:.9rem}
+.seg.rlf button[aria-pressed="true"]{background:linear-gradient(#fff,#F7F2E4);box-shadow:2px 3px 6px rgba(120,100,60,.2);color:var(--accent)}
+.seg.rlf button:disabled{color:#A6AAA2}
 .murow{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 8px;font:inherit;color:var(--ink);text-align:start}.murow.on{border:2px solid var(--accent)}
 .murow i{width:18px;height:18px;border-radius:99px;border:2px solid var(--line);flex:none}.murow.on i{border:6px solid var(--accent)}
 .mustart{width:100%;margin-top:16px;min-height:50px}.muhint{color:var(--muted);font-size:.88rem;margin:12px 2px}
@@ -2007,7 +2011,7 @@ function loopHTML(){
   const st2=(key,val,unit)=>`<span class="ctl"><button data-act="freq" data-k="${key}" data-delta="-1" aria-label="Moins">−</button><output>${val}<small>${unit}</small></output><button data-act="freq" data-k="${key}" data-delta="1" aria-label="Plus">+</button></span>`;
   const infoI=(id,txt)=>`<span class="infow"><button type="button" class="infob" data-act="info" data-t="${id}" aria-expanded="false" aria-label="Plus d’information"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none"/></svg></button><div class="pop" id="${id}" role="tooltip" hidden>${txt}</div></span>`;
   const hst=hzStats(pk), hon=hizbOn(P), byQ=hon&&P.loop.hs==='q', maxN=hon?hst.maxN:40;
-  const seg=(lbl,act,opts)=>`<div class="seglbl">${lbl}</div><div class="seg" role="group" aria-label="${lbl}">${opts.map(o=>`<button type="button" data-act="${act}" data-v="${o[0]}" aria-pressed="${o[2]?'true':'false'}"${o[3]?' disabled':''}>${o[1]}</button>`).join('')}</div>`;
+  const seg=(lbl,act,opts)=>`<div class="seglbl">${lbl}</div><div class="seg rlf" role="group" aria-label="${lbl}">${opts.map(o=>`<button type="button" data-act="${act}" data-v="${o[0]}" aria-pressed="${o[2]?'true':'false'}"${o[3]?' disabled':''}>${o[1]}</button>`).join('')}</div>`;
   const durRow=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle</label>
       <label class="rin rpill" for="lpn"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span><svg class="rchev" viewBox="0 0 12 18" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg></label></div>`;
   let modeHTML=seg('Je révise par…','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
@@ -2112,7 +2116,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.1';
-const BUILD_TAG=' · test 02h00'; /* test */
+const BUILD_TAG=' · test 02h07'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
