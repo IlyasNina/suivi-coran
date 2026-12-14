@@ -306,6 +306,9 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .vsheet[hidden]{display:none}
 .hsearch{position:relative;margin-bottom:10px}.hsearch svg{position:absolute;left:12px;top:50%;margin-top:-11px;width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2;pointer-events:none}
 .hsearch input{width:100%;box-sizing:border-box;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font:inherit;color:var(--ink);padding:0 14px 0 42px}
+.home .hsearch input{border-color:transparent;box-shadow:inset 2px 2px 6px rgba(120,100,60,.22),inset -2px -2px 4px rgba(255,255,255,.9)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .home .hsearch input{box-shadow:inset 2px 2px 6px rgba(0,0,0,.5),inset -1px -1px 3px rgba(255,255,255,.06)}}
+:root[data-theme="dark"] .home .hsearch input{box-shadow:inset 2px 2px 6px rgba(0,0,0,.5),inset -1px -1px 3px rgba(255,255,255,.06)}
 .clsbar{display:flex;gap:8px;overflow-x:auto;margin:0 -2px 12px;padding:2px;scrollbar-width:none}.clsbar::-webkit-scrollbar{display:none}
 .clsrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .clschip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font:inherit;font-weight:700;font-size:.9rem;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -715,7 +718,7 @@ html body #hchips .clschip{justify-content:center;min-width:0;height:36px;paddin
 html body #hchips .clschip[aria-pressed=true]{background:#D9EEE7;color:#0A4A40}
 #hlist:empty{display:none}
 #hchips:not(.schips) .clsbar{margin-bottom:30px}
-.home .hsearch{margin-bottom:24px}
+
 html body #hchips .clschip.plus{font-size:21px;font-weight:300;color:#6b6b6b}
 .seg.rlf{gap:4px;padding:5px;border-radius:19px;background:#EFE8D6;box-shadow:inset 2px 2px 5px rgba(120,100,60,.2),inset -2px -2px 4px rgba(255,255,255,.85)}
 .seg.rlf button{border-radius:14px;color:var(--muted);font-size:.9rem}
@@ -2127,7 +2130,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.2';
-const BUILD_TAG=' · test 08h43'; /* test */
+const BUILD_TAG=' · test 08h56'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };

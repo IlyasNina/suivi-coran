@@ -27,3 +27,4 @@
 - 1.17.1 : sauvegardée le 14/12/2026 avant la 1.17.2 (espace sur l'écran Mutashabihat, réglage par défaut du juzz à 1×, cases en relief dans Ma boucle).
 - 1.17.2 (avant boutons des classes) : sauvegardée le 14/12/2026 avant les boutons des classes en 2 colonnes et « Rechercher un(e) élève » (même numéro de version).
 - 1.17.2 (avant espacement des classes) : sauvegardée le 14/12/2026 avant l'espace autour des classes et la désélection (même numéro de version).
+- 1.17.2 (avant barre de recherche) : sauvegardée le 14/12/2026 avant la barre de recherche creusée sans contour (même numéro de version).
