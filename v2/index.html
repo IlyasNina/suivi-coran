@@ -706,6 +706,7 @@ body.qwhite .credit{color:#767676}
 .mubar{justify-content:center}.mubar .mur{flex:none;max-width:62%;min-width:0;border:0;background:#1B2B26;color:#fff;border-radius:99px;padding:12px 14px;font:inherit;font-weight:700;font-size:.92rem;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mubar .mun{display:flex;align-items:center;gap:2px;border-radius:99px;padding:3px;color:#1B2B26;flex:none}.mubar .mun b small{display:block;font-weight:400;font-size:.62rem}.mubar .mun button{border:0;background:none;font-size:1.6rem;width:40px;height:40px;color:#1B2B26;padding:0}.mubar .mun b{font-size:.95rem;min-width:56px;text-align:center;line-height:1.1}
 .muset h3{margin:18px 0 10px;font-size:1.05rem}.museg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:0 0 10px}.museg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font:inherit;color:var(--muted)}.museg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:700}
+.tcard .tl.musep{margin-top:32px}
 .murow{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 8px;font:inherit;color:var(--ink);text-align:start}.murow.on{border:2px solid var(--accent)}
 .murow i{width:18px;height:18px;border-radius:99px;border:2px solid var(--line);flex:none}.murow.on i{border:6px solid var(--accent)}
 .mustart{width:100%;margin-top:16px;min-height:50px}.muhint{color:var(--muted);font-size:.88rem;margin:12px 2px}
@@ -2111,7 +2112,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.1';
-const BUILD_TAG=' · test 01h38'; /* test */
+const BUILD_TAG=' · test 01h58'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -4145,7 +4146,7 @@ function muSetHTML(){
   return `<div class="tst"><div class="thd tstart"><button class="back" data-act="qmenu" aria-label="${MU_T('Retour','رجوع')}"></button><h1>Mutashabihat</h1></div>
   <div class="tcard"><p class="tl">${MU_T('Je cherche les mutashabihat dans…','أبحث عن المتشابهات في…')}</p><div class="tseg">${chip('s',MU_T('Sourate','سورة'))}${chip('j',MU_T('Juzz','جزء'))}</div>
   <div class="tselw"><span class="tic">${T_BOOK}</span><select id="musel" class="tsel" aria-label="${MU_T('Choisir','اختر')}">${opts}</select>${T_CHEV}</div>
-  ${oth?`<p class="tl">${MU_T('Je veux voir les mutashabihat…','أريد رؤية المتشابهات…')}</p>
+  ${oth?`<p class="tl musep">${MU_T('Je veux voir les mutashabihat…','أريد رؤية المتشابهات…')}</p>
   ${row(S.mode==='in','in',LANG==='ar'?'في '+esc(muName(S.sec))+' فقط':'Dans '+esc(muName(S.sec))+' seulement')}
   ${row(S.mode==='with','with',MU_T('Entre '+muName(S.sec)+' et '+muName(oth),'بين '+muName(S.sec)+' و'+muName(oth)))}`:''}
   <button class="btn primary tfull" data-act="mustart">${MU_T('Commencer','ابدأ')}${T_GO}</button>
