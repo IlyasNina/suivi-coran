@@ -1819,7 +1819,7 @@ function navHTML(){
   const pop=qPop?`<div class="qpopbd" data-act="qpopclose"></div><div class="qpop" role="menu">
     <button role="menuitem" class="qpopi" data-act="qread"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-8-1.5v13c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5v-13C17 4 14 4.4 12 6z"/><path d="M12 6v13"/></svg><span class="t"><b>Lire le Coran</b><small>${qPos?esc(SUR[surOfAyah(QPAGE[qPos.p])-1].fr)+' · page '+qPos.p:'Depuis le début'}</small></span></button>
     <button role="menuitem" class="qpopi" data-act="qlisten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/></svg><span class="t"><b>Écouter</b><small>Réciter et répéter</small></span></button>
-    <button role="menuitem" class="qpopi" data-act="qmuta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/><path d="M5.5 9h2.5M5.5 12h2.5M16 9h2.5M16 12h2.5"/></svg><span class="t"><b>Mutashabihat</b><small>Les versets qui se ressemblent</small></span></button></div>`:'';
+    <button role="menuitem" class="qpopi" data-act="qmuta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/><path d="M5.5 9h2.5M5.5 12h2.5M16 9h2.5M16 12h2.5"/></svg><span class="t"><b>Moutashabihat</b><small>Les versets qui se ressemblent</small></span></button></div>`:'';
   return pop+`<div class="in" role="tablist">
     ${t('suivi','Suivi','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10"/></svg>')}
     ${state.teacher?t('seance','Séance','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="2.8"/><path d="M7.2 19c.3-3 2.2-4.8 4.8-4.8s4.5 1.8 4.8 4.8"/><circle cx="4.8" cy="9.5" r="2"/><path d="M1.5 17.5c.2-2.2 1.4-3.4 3.3-3.4"/><circle cx="19.2" cy="9.5" r="2"/><path d="M22.5 17.5c-.2-2.2-1.4-3.4-3.3-3.4"/></svg>'):''}
@@ -2173,7 +2173,7 @@ const SHARE_MSG={fr:`Je vous présente مراجعتنا, une appli web gratuite 
 🔁 *Mouraja'a* : l’appli prépare votre révision du jour selon la durée choisie, les sourates ou pages à revoir plus souvent et vos pages fragiles.
 🎧 *Écouter* : plusieurs récitateurs, répétition de versets, choix de la vitesse, verset en cours surligné.
 🧠 *Test* : l’appli vous donne un verset, vous récitez la suite au micro et elle vous corrige.
-📚 *Lecture et mutashabihat* : le mushaf page par page, et les versets qui se ressemblent pour ne plus les confondre.
+📚 *Lecture et moutashabihat* : le mushaf page par page, et les versets qui se ressemblent pour ne plus les confondre.
 
 ━━━━━━━━━━━━━━━
 🆕 *MAJ §V§ - LES NOUVEAUTÉS*
@@ -2182,7 +2182,7 @@ const SHARE_MSG={fr:`Je vous présente مراجعتنا, une appli web gratuite 
 🛠️ *Correctifs* : amélioration de l’interface.
 👤 *Nouveaux avatars* : plus de choix, sans visage. Changez votre avatar et votre prénom dans Réglages.
 🎧 *Écouter* : choisissez maintenant plusieurs sourates d’un coup.
-🔎 *Mutashabihat* : maintenant surlignées directement sur les pages de votre mushaf !
+🔎 *Moutashabihat* : maintenant surlignées directement sur les pages de votre mushaf !
 🎙️ *Test* : le modèle de reconnaissance vocale a été amélioré. Vous pouvez aussi réécouter votre récitation.
 📚 *Mode hizb* : dans les réglages de votre Mouraja’a, révisez par hizb. Vous pouvez désormais réviser 1 ou plusieurs hizb par jour et l’appli s’occupe du reste.
 
@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 11h19'; /* test */
+const BUILD_TAG=' · test 15h39'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2311,7 +2311,7 @@ const NEWS=[
   ['🛠️','Correctifs','amélioration de l’interface.','إصلاحات','تحسين الواجهة.'],
   ['👤','Nouveaux avatars','plus de choix, sans visage. Change ton avatar et ton prénom dans Réglages.','صور رمزية جديدة','خيارات أكثر، بلا وجوه. غيّر صورتك واسمك من «الإعدادات».'],
   ['🎧','Écouter','choisis maintenant plusieurs sourates d’un coup.','الاستماع','اختر الآن عدة سور دفعة واحدة.'],
-  ['🔎','Mutashabihat','maintenant surlignées directement sur les pages de ton mushaf !','المتشابهات','أصبحت الآن ملوّنة مباشرة في صفحات مصحفك!'],
+  ['🔎','Moutashabihat','maintenant surlignées directement sur les pages de ton mushaf !','المتشابهات','أصبحت الآن ملوّنة مباشرة في صفحات مصحفك!'],
   ['🎙️','Test','le modèle de reconnaissance vocale a été amélioré. Tu peux aussi réécouter ta récitation.','الاختبار','تحسّن نموذج التعرّف على الصوت، ويمكنك أيضًا إعادة الاستماع إلى تلاوتك.'],
   ['📚','Mode hizb','dans les réglages de ta Mouraja’a, révise par hizb. Tu peux désormais réviser 1 ou plusieurs hizb par jour et l’appli s’occupe du reste.','وضع الحزب','في إعدادات «المراجعة»، راجع بالحزب. يمكنك الآن مراجعة حزب واحد أو عدة أحزاب في اليوم، والتطبيق يتكفّل بالباقي.']]},
  {v:'1.12 à 1.16.17',d:'12/2026',items:[
@@ -4135,7 +4135,7 @@ function qLayout(){
   if(qMu){ qLayoutInto(box,qp,false,id=>'w'+id,0,true); muBands(box); return; }
   qLayoutInto(box,qp,false,0,0,true);
 }
-/* ===== Mutashabihat dans le Coran : passages communs (4 mots et plus) surlignés sur la page ===== */
+/* ===== Moutashabihat dans le Coran : passages communs (4 mots et plus) surlignés sur la page ===== */
 const MU_T=(fr,ar)=>LANG==='ar'?ar:fr;
 const MU_SECS=[{k:'baqara',t:'s',n:2,p:2},{k:'imran',t:'s',n:3,p:50},{k:'amma',t:'j',j:30,p:582},{k:'tabarak',t:'j',j:29,p:562},{k:'qad',t:'j',j:28,p:542}];
 const MU_COLS={bleu:['rgba(80,200,220,.40)','Bleu','أزرق'],jaune:['rgba(255,210,60,.50)','Jaune','أصفر'],vert:['rgba(110,200,120,.40)','Vert','أخضر'],rose:['rgba(240,140,185,.40)','Rose','وردي'],orange:['rgba(255,160,70,.42)','Orange','برتقالي'],violet:['rgba(160,140,235,.40)','Violet','بنفسجي']};
@@ -4182,7 +4182,7 @@ function muTargets(idsStr){
   if(qMu.mode==='with'){ const s0=surOfAyah(A0), oth=out.filter(o=>surOfAyah(o.A)!==s0), same=out.filter(o=>surOfAyah(o.A)===s0); return {list:oth.concat(same),i:0}; }
   return {list:out,i:st};
 }
-/* ===== Recherche vocale (Mutashabihat) : tu récites quelques mots, l'appli ouvre le passage dans l'ordre du Coran ===== */
+/* ===== Recherche vocale (Moutashabihat) : tu récites quelques mots, l'appli ouvre le passage dans l'ordre du Coran ===== */
 let muHelp=false;
 let muV={st:'idle',msg:''}, muVR=null, muVTm=null;
 const muVPause='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>';
@@ -4265,7 +4265,7 @@ function muHelpHTML(){
   ${st(1,MU_T('<b>Choisis</b> une sourate ou un juzz, puis touche « Commencer ».','<b>اختر</b> سورة أو جزءًا ثم المس «ابدأ».'))}
   ${st(2,MU_T('Les passages qui <b>se ressemblent</b> sont surlignés. Tu peux changer la couleur avec la pastille en haut à droite.','تُظلَّل المقاطع <b>المتشابهة</b>. يمكنك تغيير اللون من الدائرة الملوّنة في الأعلى.'))}
   ${st(3,MU_T('<b>Touche un passage surligné</b> : tu vas au verset similaire. Les flèches ‹ › passent aux autres, et « Revenir » te ramène où tu étais.','<b>المس مقطعًا مظلَّلًا</b> للانتقال إلى الآية المتشابهة. الأسهم ‹ › تنقلك إلى باقي المواضع، و«العودة» ترجعك إلى مكانك.'))}
-  ${st(4,MU_T('<b>Récite</b> : touche le micro vert puis récite le verset. Touche ensuite « ‖ » (pause) pour envoyer. L’appli te trouve les mutashabihat correspondants à ta récitation.','<b>اقرأ</b>: المس الميكروفون الأخضر ثم اقرأ الآية. بعدها المس زر « ‖ » (إيقاف مؤقت) للإرسال. سيجد لك التطبيق المتشابهات المطابقة لقراءتك.'))}
+  ${st(4,MU_T('<b>Récite</b> : touche le micro vert puis récite le verset. Touche ensuite « ‖ » (pause) pour envoyer. L’appli te trouve les moutashabihat correspondants à ta récitation.','<b>اقرأ</b>: المس الميكروفون الأخضر ثم اقرأ الآية. بعدها المس زر « ‖ » (إيقاف مؤقت) للإرسال. سيجد لك التطبيق المتشابهات المطابقة لقراءتك.'))}
   ${st('+',MU_T('Pour changer de page, utilise le menu en haut ou <b>glisse</b> à gauche ou à droite.','لتغيير الصفحة استخدم القائمة في الأعلى أو <b>اسحب</b> يمينًا أو يسارًا.'))}
   <button class="btn primary tfull" data-act="muhelpx">${MU_T('J’ai compris','فهمت')}</button></div>`;
 }
@@ -4278,10 +4278,10 @@ function muSetHTML(){
     return `<option value="${n}"${n===cur?' selected':''}${ok?'':' disabled'}>${esc(lab)}${ok?'':' · '+soon}</option>`; }).join('');
   const chip=(k,l)=>`<button class="tchip" data-act="mut" data-t="${k}" aria-pressed="${S.t===k}">${l}</button>`;
   const row=(on,m,txt)=>`<button class="murow${on?' on':''}" data-act="mumode" data-m="${m}" aria-pressed="${on}"><span>${txt}</span><i aria-hidden="true"></i></button>`;
-  return `<div class="tst"><div class="thd tstart"><button class="back" data-act="qmenu" aria-label="${MU_T('Retour','رجوع')}"></button><h1>Mutashabihat</h1></div>
-  <div class="tcard"><p class="tl">${MU_T('Je cherche les mutashabihat dans…','أبحث عن المتشابهات في…')}</p><div class="tseg">${chip('s',MU_T('Sourate','سورة'))}${chip('j',MU_T('Juzz','جزء'))}</div>
+  return `<div class="tst"><div class="thd tstart"><button class="back" data-act="qmenu" aria-label="${MU_T('Retour','رجوع')}"></button><h1>Moutashabihat</h1></div>
+  <div class="tcard"><p class="tl">${MU_T('Je cherche les moutashabihat dans…','أبحث عن المتشابهات في…')}</p><div class="tseg">${chip('s',MU_T('Sourate','سورة'))}${chip('j',MU_T('Juzz','جزء'))}</div>
   <div class="tselw"><span class="tic">${T_BOOK}</span><select id="musel" class="tsel" aria-label="${MU_T('Choisir','اختر')}">${opts}</select>${T_CHEV}</div>
-  ${oth?`<p class="tl musep">${MU_T('Je veux voir les mutashabihat…','أريد رؤية المتشابهات…')}</p>
+  ${oth?`<p class="tl musep">${MU_T('Je veux voir les moutashabihat…','أريد رؤية المتشابهات…')}</p>
   ${row(S.mode==='in','in',LANG==='ar'?'في '+esc(muName(S.sec))+' فقط':'Dans '+esc(muName(S.sec))+' seulement')}
   ${row(S.mode==='with','with',MU_T('Entre '+muName(S.sec)+' et '+muName(oth),'بين '+muName(S.sec)+' و'+muName(oth)))}`:''}
   <button class="btn primary tfull" data-act="mustart">${MU_T('Commencer','ابدأ')}${T_GO}</button>
@@ -4296,7 +4296,7 @@ function qLayoutInto(box,p,tag,cf,extra,scr){
   let navTop=window.innerHeight-84, boxTop=56;
   try{ const nv=document.querySelector('.nav'); if(nv){ const r=nv.getBoundingClientRect(); if(r.top>0&&r.top<=window.innerHeight) navTop=r.top; }
     const br=box.getBoundingClientRect(), t=br.top+(window.scrollY||0); if(t>0&&t<navTop) boxTop=t; }catch(e){}
-  /* scr : page du lecteur (Coran / Mutashabihat) qui doit tenir dans l'écran ; sinon (Test, Écouter) hauteur standard */
+  /* scr : page du lecteur (Coran / Moutashabihat) qui doit tenir dans l'écran ; sinon (Test, Écouter) hauteur standard */
   const availH=scr?Math.max(200,navTop-boxTop-6-(tag?58:0)-(qMu&&qMuJump?60:0)-(extra||0)):Math.max(200,window.innerHeight-56-84-6-(tag?58:0)-(qMu&&qMuJump?60:0));
   const f=W*0.99/19.354;   /* taille unique pour les 604 pages : la ligne la plus dense (à 99 %) tient juste dans la largeur */
   const lh=Math.min(availH/15,f*2.3);
@@ -4344,7 +4344,7 @@ function quranHTML(){
   return `<div class="qmenu"><h1>Coran</h1>
     <button class="qbig" data-act="qread"><span class="ar" lang="ar">ٱلۡقُرۡءَانُ ٱلۡكَرِيمُ</span><b>Coran</b><span class="s">${r?esc(r.fr)+' · page '+qPos.p:'604 pages · 114 sourates'}</span></button>
     <button class="qbig" data-act="qlisten"><span class="ar" lang="ar">ٱسۡتَمِعۡ</span><b>Écouter</b><span class="s">Réciter, répéter, mémoriser</span></button>
-    <button class="qbig" data-act="qmuta"><span class="ar" lang="ar">ٱلۡمُتَشَٰبِهَٰتُ</span><b>Mutashabihat</b><span class="s">Les versets qui se ressemblent</span></button></div>`+credit;
+    <button class="qbig" data-act="qmuta"><span class="ar" lang="ar">ٱلۡمُتَشَٰبِهَٰتُ</span><b>Moutashabihat</b><span class="s">Les versets qui se ressemblent</span></button></div>`+credit;
 }
 function qFonts(p){ return Promise.all(qPagesOf(p).map(n=>document.fonts.load('20px p'+n,'\uFC41')).concat([document.fonts.load('20px KFGQPCHafs','\u0628')])).catch(()=>{}); }
 function afterQuran(){
@@ -4670,9 +4670,9 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(e.target&&e.target.id==='lsur'){ LS.s=+e.target.value; LS.a=1; LS.b=lNb(LS.s); lClamp(); lSave(); render(); } });
 window.addEventListener('resize',()=>{ if(main==='quran'&&qv==='listen'&&LP.on&&LP.page) lShowPage(LP.page); });
 
-/* ---------- Onglet Mutashabihat ---------- */
+/* ---------- Onglet Moutashabihat ---------- */
 const MUTA_CSS=":host{display:block;--shared:rgba(179,235,242,.45);--diff:rgba(246,220,231,.55);--pivot:#B4531F;--focus:#FFF1C9;--good:#0E6B5C;--warn:#9A5B00;\n--t-m6:#9E1B2E;--t-m246:#E8851C;--t-m45:#E8456B;--t-m2:#B8860B;--t-gh:#2E8B3E;--t-gr:#8C8C80;--t-q:#4DB3EA;--t-tf:#1B4F9C}\n@media (prefers-color-scheme: dark){:host(:not([data-theme=\"light\"])){--shared:rgba(179,235,242,.20);--diff:rgba(246,220,231,.18);--pivot:#F0A472;--focus:#3A3217;--good:#5CC9AF;--warn:#E3B25A;\n--t-m6:#D9485E;--t-m246:#F0A04B;--t-m45:#F27A9C;--t-m2:#D9B24A;--t-gh:#5CC06C;--t-gr:#A7A79A;--t-q:#8AD3F7;--t-tf:#5B8EE6}}\n:host([data-theme=\"dark\"]){--shared:rgba(179,235,242,.20);--diff:rgba(246,220,231,.18);--pivot:#F0A472;--focus:#3A3217;--good:#5CC9AF;--warn:#E3B25A;\n--t-m6:#D9485E;--t-m246:#F0A04B;--t-m45:#F27A9C;--t-m2:#D9B24A;--t-gh:#5CC06C;--t-gr:#A7A79A;--t-q:#8AD3F7;--t-tf:#5B8EE6}\n*{box-sizing:border-box}\n.mt{font-family:var(--f-ui);font-size:15px;line-height:1.5;color:var(--ink)}\n/* Concept : un cahier de révision. Une barre de recherche fixe en haut, puis des fiches\n   où l'expression commune est surlignée et où les mots qui font la différence sont soulignés. */\n*{box-sizing:border-box}\nheader.top{padding-top:20px}\nh1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}\n.sub{margin:4px 0 0;color:var(--muted);font-size:.9rem}\n.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:12px 0 10px;margin-top:8px;border-bottom:1px solid var(--line)}\n.sbox{display:flex;gap:8px}\n.sbox input[type=search]{flex:1;min-width:0;font:inherit;font-family:var(--f-ar);font-size:1.25rem;padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}\n.sbox input::placeholder{font-family:var(--f-ui);font-size:.95rem;color:var(--muted)}\nbutton{font:inherit;cursor:pointer;color:inherit}\n.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600;min-height:44px}\n.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}\n.btn.rec{background:var(--pivot);border-color:var(--pivot);color:#fff}\n.btn:disabled{opacity:.5;cursor:not-allowed}\n:focus-visible{outline:3px solid var(--accent);outline-offset:2px}\n.msg{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:.88rem;color:var(--muted)}\n.msg b{color:var(--ink)}\n.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}\n.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:600;min-height:34px}\n.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}\n.tools label{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted);margin-left:auto}\n.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 4px;font-size:.82rem;color:var(--muted)}\n.sw{font-family:var(--f-ar);font-size:1.05rem;padding:0 6px;border-radius:4px;color:var(--ink)}\n.sw.s{background:var(--shared)}\n.sw.p{background:var(--diff)}\nmain{display:flex;flex-direction:column;gap:14px;margin-top:14px}\n.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:8px;max-width:100%;margin-top:10px}\n.seg button{font-variant-ligatures:none;line-height:1.15;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.85rem;padding:8px 4px;min-height:44px}\n.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}\n.ometa small{font-weight:500;color:var(--muted)}\n.nx{border-top:2px dashed var(--line);margin-top:8px;padding-top:6px}\n.nxl{font-size:.78rem;font-weight:600;color:var(--muted)}\n.ae{color:var(--accent)}\n.count{font-size:.85rem;color:var(--muted);margin:2px 0 -4px}\n.fiche{display:flex;flex-direction:column;gap:10px;min-width:0;margin-bottom:12px}\n.hub{display:flex;gap:6px;align-items:center;justify-content:space-between;background:var(--surface);border:2.5px solid var(--accent);border-radius:16px;padding:6px 10px 6px 6px}\n.fiche.hit .hub{box-shadow:0 0 0 3px var(--focus)}\n.tree{position:relative;margin-right:28px;display:flex;flex-direction:column;gap:16px;padding:6px 0 4px}\n.tree::before{content:\"\";position:absolute;right:-18px;top:-8px;bottom:32px;width:3px;background:#CFCFCA;border-radius:2px}\n.node{position:relative;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 14px 12px;cursor:pointer}\n.node.nofull{cursor:default}\n.node .vt{position:relative}\n.node .vt::before{content:\"\";position:absolute;right:-33.5px;top:calc(1.125em - 1.5px);width:8px;height:3px;background:#CFCFCA}\n.node .vt::after{content:\"\";position:absolute;right:-27.5px;top:calc(1.125em - 8px);border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:11px solid #CFCFCA}\n.node.me{border-color:var(--accent);border-width:2px}\n.vfu{display:none}.node.open .vfu{display:block}.node.open .vex{display:none}\n.phrase .el{color:var(--muted);-webkit-text-stroke:0}\n.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}\n.card.hit{border-color:var(--accent);border-width:2px}\n.chead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}\n.phrase{-webkit-text-stroke:.5px currentColor;font-family:var(--f-ar);font-size:1.5rem;line-height:2;direction:rtl;margin:0;min-width:0;overflow-wrap:anywhere}\n.badges{display:flex;flex-wrap:wrap;gap:6px;font-size:.78rem;color:var(--muted);margin-top:-4px}\n.badge{border:1px solid var(--line);border-radius:6px;padding:1px 8px;white-space:nowrap}\n.star{border:0;background:transparent;font-size:1.5rem;line-height:1;padding:6px;min-width:44px;min-height:44px;color:var(--muted)}\n.star[aria-pressed=true]{color:var(--warn)}\n.occ{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px}\n.occ.me{background:var(--focus);margin:0 -8px;padding:10px 8px;border-radius:8px;border-top-color:transparent}\n.ometa{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}\n.ometa b{color:var(--ink);font-size:.85rem}\n.vt{font-family:var(--f-ar);font-size:1.45rem;line-height:2.25;direction:rtl;margin:0;overflow-wrap:anywhere}\n.vt .s{background:var(--shared);border-radius:5px;padding:2px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}\n.vt .p{background:var(--diff);border-radius:5px;padding:2px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}\n.vt i{font-style:normal}\n.t-m6{color:var(--t-m6)}.t-m246{color:var(--t-m246)}.t-m45{color:var(--t-m45)}.t-m2{color:var(--t-m2)}.t-gh{color:var(--t-gh)}.t-gr{color:var(--t-gr)}.t-q{color:var(--t-q)}.t-tf{color:var(--t-tf)}\n.fr{margin:0;font-size:.88rem;color:var(--muted)}\ntextarea{width:100%;font:inherit;font-size:.9rem;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;resize:vertical;min-height:44px}\n.note-l{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}\n.rowx{display:flex;gap:8px;flex-wrap:wrap;align-items:center}\n.link{border:0;background:none;color:var(--accent);font-weight:600;padding:6px 0;min-height:36px;text-decoration:underline}\n.link.danger{color:var(--pivot)}\n.cands{display:flex;flex-wrap:wrap;gap:8px}\n.cand{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-size:.88rem;font-weight:600;min-height:40px}\n.cand[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}\n.cand small{font-weight:500;opacity:.8}\n.empty{padding:22px 16px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:12px}\ndetails.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px}\ndetails.panel summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}\ndetails.panel[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}\n.form{display:flex;flex-direction:column;gap:10px;padding-bottom:14px}\n.form label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600}\n.form input[type=text]{font:inherit;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:9px 10px;min-height:44px}\nfooter{margin-top:28px;font-size:.78rem;color:var(--muted)}\nfooter a{color:var(--accent)}\n@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}\n@media (max-width:480px){.phrase{font-size:1.3rem}.vt{font-size:1.3rem}.tools label{margin-left:0}}\n\n#mic{min-height:42px;height:42px;padding:0 16px;border:0;border-radius:14px;background:linear-gradient(180deg,#DADADD,#C4C4C8);color:#2B2B2D;box-shadow:3px 1px 6px rgba(30,30,35,.14),inset 0 1.5px 0 rgba(255,255,255,.7),inset -2px 0 3px rgba(0,0,0,.07);transition:transform .12s ease,box-shadow .12s ease}\n#mic:active{transform:translateX(3px);box-shadow:2px 1px 4px rgba(30,30,35,.2)}\n.sbox{gap:10px;padding-right:4px;align-items:center}\n.sbox input[type=search]{height:42px;padding:4px 14px;border-radius:14px}\n.sbox input::placeholder{font-size:.85rem}\n.lrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}\n.lrow .legend{margin:0;flex:1;flex-wrap:nowrap;gap:8px}\n.lrow .tools{margin:0;flex:none}\n.sw{font-size:.95rem;padding:4px 10px;border-radius:7px;white-space:nowrap}\n.chip{display:inline-flex;align-items:center;gap:7px;min-height:32px;height:32px;padding:0 14px}\n.bk{width:16px;height:16px;flex:none;fill:none;stroke:#8E3B46;stroke-width:2;stroke-linejoin:round}\n.chip[aria-pressed=true] .bk{fill:#fff;stroke:#fff}\n.star .bk{width:20px;height:20px}\n.star[aria-pressed=true] .bk{fill:#8E3B46}\n";
-const MUTA_HTML="\n  <header class=\"top\">\n    <h1 id=\"h1\">Mutashabihat Al Baqara<\/h1>\n    <div class=\"seg\" id=\"seg\" role=\"group\" aria-label=\"Choisir la section\"><button data-s=\"baqara\" aria-pressed=\"true\">Al Baqara<\/button><button data-s=\"imran\" aria-pressed=\"false\">Al Imran<\/button><button data-s=\"bqim\" aria-pressed=\"false\">Al Baqara ↔ Al Imran<\/button><button data-s=\"amma\" aria-pressed=\"false\">Juzz 'Amma<\/button><button data-s=\"tabarak\" aria-pressed=\"false\">Juzz Tabarak<\/button><button data-s=\"qad\" aria-pressed=\"false\">Juzz Qad Sami'<\/button><\/div>\n  <\/header>\n\n  <div class=\"bar\">\n    <div class=\"sbox\">\n      <input type=\"search\" id=\"q\" readonly inputmode=\"none\" dir=\"rtl\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" enterkeyhint=\"search\"\n        placeholder=\"Récite le verset à voix haute\" aria-label=\"Verset reconnu à l’oral\">\n      <button class=\"btn primary\" id=\"mic\" type=\"button\" aria-label=\"Réciter au micro\"><svg viewBox='0 0 32 32' aria-hidden='true' style='width:1.2em;height:1.2em;vertical-align:-.25em;fill:currentColor;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round'><path d='M16.003 22.377c3.231 0 5.851-2.619 5.851-5.851v-10.639c0-3.231-2.62-5.85-5.851-5.85s-5.851 2.619-5.851 5.85v10.639c0 3.231 2.62 5.851 5.851 5.851zM11.216 5.888c0-2.639 2.147-4.786 4.787-4.786s4.787 2.147 4.787 4.786v10.639c0 2.64-2.147 4.787-4.787 4.787s-4.787-2.147-4.787-4.787v-10.639z'/><path d='M23.978 11.207v5.319c0 4.399-3.579 7.978-7.978 7.978s-7.978-3.579-7.978-7.978v-5.319h-1.064v5.319c0 4.83 3.81 8.776 8.581 9.018h-0.068v5.354h-4.79v1.064h10.637v-1.064h-4.784v-5.354h-0.073c4.771-0.243 8.581-4.189 8.581-9.018v-5.319h-1.064z'/></svg> Réciter<\/button>\n    <\/div>\n    <div class=\"msg\" id=\"micmsg\" hidden><\/div>\n  <\/div>\n\n  <div class=\"lrow\">\n    <div class=\"legend\" aria-hidden=\"true\">\n      <span><span class=\"sw s\">verset similaire<\/span><\/span>\n      <span><span class=\"sw p\">différence<\/span><\/span>\n    <\/div>\n    <div class=\"tools\" id=\"chips\">\n      <button class=\"chip\" data-f=\"star\" aria-pressed=\"false\">À revoir <svg class='bk' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 3h12v18l-6-4.5L6 21z'/><\/svg><\/button>\n      <label id=\"tjl\"><input type=\"checkbox\" id=\"tjc\"> Tajwid<\/label>\n    <\/div>\n  <\/div>\n\n  <main id=\"out\" aria-live=\"polite\"><\/main>\n\n  <footer id=\"foot\"><\/footer>\n";
+const MUTA_HTML="\n  <header class=\"top\">\n    <h1 id=\"h1\">Moutashabihat Al Baqara<\/h1>\n    <div class=\"seg\" id=\"seg\" role=\"group\" aria-label=\"Choisir la section\"><button data-s=\"baqara\" aria-pressed=\"true\">Al Baqara<\/button><button data-s=\"imran\" aria-pressed=\"false\">Al Imran<\/button><button data-s=\"bqim\" aria-pressed=\"false\">Al Baqara ↔ Al Imran<\/button><button data-s=\"amma\" aria-pressed=\"false\">Juzz 'Amma<\/button><button data-s=\"tabarak\" aria-pressed=\"false\">Juzz Tabarak<\/button><button data-s=\"qad\" aria-pressed=\"false\">Juzz Qad Sami'<\/button><\/div>\n  <\/header>\n\n  <div class=\"bar\">\n    <div class=\"sbox\">\n      <input type=\"search\" id=\"q\" readonly inputmode=\"none\" dir=\"rtl\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" enterkeyhint=\"search\"\n        placeholder=\"Récite le verset à voix haute\" aria-label=\"Verset reconnu à l’oral\">\n      <button class=\"btn primary\" id=\"mic\" type=\"button\" aria-label=\"Réciter au micro\"><svg viewBox='0 0 32 32' aria-hidden='true' style='width:1.2em;height:1.2em;vertical-align:-.25em;fill:currentColor;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round'><path d='M16.003 22.377c3.231 0 5.851-2.619 5.851-5.851v-10.639c0-3.231-2.62-5.85-5.851-5.85s-5.851 2.619-5.851 5.85v10.639c0 3.231 2.62 5.851 5.851 5.851zM11.216 5.888c0-2.639 2.147-4.786 4.787-4.786s4.787 2.147 4.787 4.786v10.639c0 2.64-2.147 4.787-4.787 4.787s-4.787-2.147-4.787-4.787v-10.639z'/><path d='M23.978 11.207v5.319c0 4.399-3.579 7.978-7.978 7.978s-7.978-3.579-7.978-7.978v-5.319h-1.064v5.319c0 4.83 3.81 8.776 8.581 9.018h-0.068v5.354h-4.79v1.064h10.637v-1.064h-4.784v-5.354h-0.073c4.771-0.243 8.581-4.189 8.581-9.018v-5.319h-1.064z'/></svg> Réciter<\/button>\n    <\/div>\n    <div class=\"msg\" id=\"micmsg\" hidden><\/div>\n  <\/div>\n\n  <div class=\"lrow\">\n    <div class=\"legend\" aria-hidden=\"true\">\n      <span><span class=\"sw s\">verset similaire<\/span><\/span>\n      <span><span class=\"sw p\">différence<\/span><\/span>\n    <\/div>\n    <div class=\"tools\" id=\"chips\">\n      <button class=\"chip\" data-f=\"star\" aria-pressed=\"false\">À revoir <svg class='bk' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 3h12v18l-6-4.5L6 21z'/><\/svg><\/button>\n      <label id=\"tjl\"><input type=\"checkbox\" id=\"tjc\"> Tajwid<\/label>\n    <\/div>\n  <\/div>\n\n  <main id=\"out\" aria-live=\"polite\"><\/main>\n\n  <footer id=\"foot\"><\/footer>\n";
 let mutaReady=false;
 function ensureMuta(){
   if(mutaReady) return; mutaReady=true;
@@ -4818,7 +4818,7 @@ try{ const r = localStorage.getItem(KEY); if(r){ const o = JSON.parse(r); S = Ob
 function setSec(name){
   SEC = name; V = SECS[name].data.verses; G = SECS[name].data.groups; keptRuns = null; prepSec();
   ROOT.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.s===name)));
-  $('h1').textContent = name==='bqim' ? 'Mutashabihat entre Al Baqara et Al Imran' : MULTI.indexOf(name)>=0 ? 'Mutashabihat '+JUZNAME[name] : name==='imran' ? 'Mutashabihat Al Imran' : 'Mutashabihat Al Baqara';
+  $('h1').textContent = name==='bqim' ? 'Moutashabihat entre Al Baqara et Al Imran' : MULTI.indexOf(name)>=0 ? 'Moutashabihat '+JUZNAME[name] : name==='imran' ? 'Moutashabihat Al Imran' : 'Moutashabihat Al Baqara';
   $('q').placeholder = 'Récite le verset à voix haute';
   $('tjl').hidden = true; $('tjl').style.display = 'none'; S.tj = false;
   { const ab=ROOT.querySelector('#seg button[aria-pressed="true"]'); if(ab&&ab.scrollIntoView) ab.scrollIntoView({inline:'nearest',block:'nearest'}); }
@@ -5020,7 +5020,7 @@ function render(){
     if(ex.L<ex.n) h += '<div class="msg">J\'ai retrouvé <b>'+ex.L+' mots sur '+ex.n+'</b> dans ce que tu as dit. Corrige le texte si un mot est faux.</div>';
     if(ms.length>=2){
       const shown = ms.slice(0,12);
-      h += '<article class="card hit"><div class="note-l">Mutashabihat de ce que tu as récité</div>';
+      h += '<article class="card hit"><div class="note-l">Moutashabihat de ce que tu as récité</div>';
       h += '<p class="phrase" lang="ar">'+esc(phrase)+'</p>';
       
       shown.forEach(m=>{
@@ -5037,7 +5037,7 @@ function render(){
         h += '</div>';
       }
     } else {
-      h += '<article class="card hit"><div class="msg" style="margin:0"><b>Ce passage n\'apparaît que dans le verset '+vnum(m0.v)+'.</b> Voici ses autres mutashabihat.</div>';
+      h += '<article class="card hit"><div class="msg" style="margin:0"><b>Ce passage n\'apparaît que dans le verset '+vnum(m0.v)+'.</b> Voici ses autres moutashabihat.</div>';
       h += '<div class="ometa"><b>'+vlabel(m0.v)+'</b><span>page '+m0.v.p+'</span>'+hz(m0.v)+'</div>';
       h += '<p class="vt" lang="ar">'+verseHTML(m0.v, [m0.sp])+'</p>'+(S.tr?'<p class="fr">'+esc(m0.v.fr)+'</p>':'')+'</article>';
     }
@@ -5153,11 +5153,11 @@ if(LANG!=='ar') return;
 const FP='Texte coranique (rasm ‘uthmani) : The Noble Qur’an Encyclopedia, via le paquet quran-json (CC BY-SA 4.0), même source que pour Al Baqara. Pages et juzz : quran-meta, mushaf de Médine (riwaya Hafs). ';
 const G=[
 ['Questions fréquentes','أسئلة شائعة'],['Découvrir l’application','اكتشف التطبيق'],['Pour tous','للجميع'],['Enseignant(e)','المعلّم/المعلّمة'],['Le suivi, la mouraja’a et les réglages, en images.','المتابعة والمراجعة والإعدادات في صور.'],['Pour les enseignants','للمعلّمين والمعلّمات'],['Découvre comment مراجعتنا peut t’aider à suivre tes élèves.','اكتشف كيف يساعدك مراجعتنا على متابعة طلابك.'],['Voir la vidéo','شاهد الفيديو'],['3 min 30','3 د 30 ث'],['3 min 50','3 د 50 ث'],['4 min 55','4 د 55 ث'],['5 min 2','5 د 2 ث'],['4 min 47','4 د 47 ث'],['1 min','دقيقة'],
-/* — mutashabihat : phrases à trous — */
+/* — moutashabihat : phrases à trous — */
 ['Nom enregistré.','تم حفظ الاسم.'],['Profil remis à zéro.','تم تصفير الملف.'],['Sauvegarde restaurée.','تمت استعادة النسخة الاحتياطية.'],
 ['Entre deux pages entre {} et {}.','بين صفحتين، اختر بين {} و{}.'],
 ['Pages {} à {} : acquis.','الصفحات {} إلى {} : محفوظة.'],['Pages {} à {} : fragiles.','الصفحات {} إلى {} : ضعيفة.'],['Pages {} à {} : nouveau.','الصفحات {} إلى {} : جديدة.'],['Pages {} à {} : pas appris.','الصفحات {} إلى {} : غير محفوظة.'],
-['Mutashabihat {}','متشابهات {}'],['{} · versets {} à {}','{} · الآيات {} إلى {}'],
+['Moutashabihat {}','متشابهات {}'],['{} · versets {} à {}','{} · الآيات {} إلى {}'],
 ['Verset {}','الآية {}'],['(hizb {})','(الحزب {})'],['v. {}','آية {}'],['p. {}','ص {}'],['dans la sourate','في السورة'],['dans {}','في {}'],
 ['Et {} autres versets. Récite quelques mots de plus pour préciser.','و{} آيات أخرى. اتلُ بضع كلمات إضافية للتدقيق.'],
 ['Ce passage n’apparaît que dans le verset {}.','هذا المقطع لا يرد إلا في الآية {}.'],
@@ -5197,7 +5197,7 @@ const G=[
 /* — barre du bas, menu Coran — */
 ['Suivi','المتابعة'],['Mouraja’a','المراجعة'],['Coran','القرآن'],['Test','اختبار'],
 ['Lire le Coran','قراءة القرآن'],['Depuis le début','من البداية'],['Écouter','استماع'],['Réciter et répéter','التلاوة والتكرار'],
-['Mutashabihat','المتشابهات'],['Les versets qui se ressemblent','الآيات المتشابهة'],
+['Moutashabihat','المتشابهات'],['Les versets qui se ressemblent','الآيات المتشابهة'],
 ['Réciter, répéter, mémoriser','التلاوة والتكرار والحفظ'],['604 pages · 114 sourates','٦٠٤ صفحة · ١١٤ سورة'],
 ['{} · page {}','{} · صفحة {}'],
 /* — états des pages — */
@@ -5332,8 +5332,8 @@ const G=[
 ['Terminé. Touche ▶ pour recommencer.','انتهى. المس ▶ للإعادة.'],['Verset {} · tour {} · répétition {}','الآية {} · الدورة {} · التكرار {}'],
 ['Impossible de charger l’audio. Vérifie ta connexion.','تعذّر تحميل الصوت. تحقّق من اتصالك.'],
 ['page {}','صفحة {}'],['pages {} à {}','الصفحات {} إلى {}'],['verset {}','الآية {}'],['versets {} à {}','الآيات {} إلى {}'],
-/* — Mutashabihat — */
-['Mutashabihat Al Baqara','متشابهات سورة البقرة'],['Mutashabihat Al Imran','متشابهات سورة آل عمران'],['Mutashabihat entre Al Baqara et Al Imran','المتشابهات بين البقرة وآل عمران'],
+/* — Moutashabihat — */
+['Moutashabihat Al Baqara','متشابهات سورة البقرة'],['Moutashabihat Al Imran','متشابهات سورة آل عمران'],['Moutashabihat entre Al Baqara et Al Imran','المتشابهات بين البقرة وآل عمران'],
 ['Al Baqara','البقرة'],['Al Imran','آل عمران'],['Al Baqara ↔ Al Imran','البقرة ↔ آل عمران'],['Juzz Amma','جزء عمّ'],['Juzz Tabarak','جزء تبارك'],['Juzz Qad Sami’a','جزء قد سمع'],['Juzz Qad Sami’','جزء قد سمع'],
 ['Choisir la section','اختيار القسم'],['Récite le verset à voix haute','اتلُ الآية بصوت مرتفع'],['Verset reconnu à l’oral','الآية المتعرَّف عليها شفهيًا'],['Réciter au micro','التلاوة عبر الميكروفون'],
 ['verset similaire','آية مشابهة'],['différence','اختلاف'],['À revoir','للمراجعة'],['Tajwid','التجويد'],['Marquer à revoir','تعليم للمراجعة'],
@@ -5341,9 +5341,9 @@ const G=[
 ['Astuce :','نصيحة:'],['Supprimer cette fiche','حذف هذه البطاقة'],['Appuie encore pour confirmer','اضغط مرة أخرى للتأكيد'],
 ['Rien à afficher avec ce filtre.','لا شيء للعرض بهذا التصفية.'],['Appuie sur le marque-page dans une fiche pour la retrouver ici.','اضغط على علامة القراءة في بطاقة لتجدها هنا.'],
 ['Aucune fiche sur la page {}.','لا توجد بطاقة في الصفحة {}.'],
-['Mutashabihat de ce que tu as récité','متشابهات ما تلوته'],['dans ce que tu as dit. Corrige le texte si un mot est faux.','فيما قلته. صحّح النص إن كانت كلمة خاطئة.'],
+['Moutashabihat de ce que tu as récité','متشابهات ما تلوته'],['dans ce que tu as dit. Corrige le texte si un mot est faux.','فيما قلته. صحّح النص إن كانت كلمة خاطئة.'],
 ['J’ai retrouvé','وجدتُ'],['{} mots sur {}','{} كلمة من {}'],
-['Voir les fiches d’un de ces versets','عرض بطاقات إحدى هذه الآيات'],['Voici ses autres mutashabihat.','هذه بقية متشابهاتها.'],
+['Voir les fiches d’un de ces versets','عرض بطاقات إحدى هذه الآيات'],['Voici ses autres moutashabihat.','هذه بقية متشابهاتها.'],
 ['Tape ou récite au moins trois lettres.','اكتب أو اتلُ ثلاثة أحرف على الأقل.'],
 ['Aucun verset ne ressemble à cette récitation. Essaie avec le début ou la fin du verset, ou corrige le texte reconnu.','لا توجد آية تشبه هذه التلاوة. جرّب بداية الآية أو نهايتها، أو صحّح النص المتعرَّف عليه.'],
 ['Versets qui ressemblent à ce que tu as dit','آيات تشبه ما قلته'],
