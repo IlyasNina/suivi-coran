@@ -706,6 +706,11 @@ body.qwhite .credit{color:#767676}
 .mubar{justify-content:center}.mubar .mur{flex:none;max-width:62%;min-width:0;border:0;background:#1B2B26;color:#fff;border-radius:99px;padding:12px 14px;font:inherit;font-weight:700;font-size:.92rem;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mubar .mun{display:flex;align-items:center;gap:2px;border-radius:99px;padding:3px;color:#1B2B26;flex:none}.mubar .mun b small{display:block;font-weight:400;font-size:.62rem}.mubar .mun button{border:0;background:none;font-size:1.6rem;width:40px;height:40px;color:#1B2B26;padding:0}.mubar .mun b{font-size:.95rem;min-width:56px;text-align:center;line-height:1.1}
 .muset h3{margin:18px 0 10px;font-size:1.05rem}.museg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:0 0 10px}.museg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font:inherit;color:var(--muted)}.museg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:700}
+.tcard .tl.musep{margin-top:32px}
+.seg.rlf{gap:4px;padding:5px;border-radius:19px;background:#EFE8D6;box-shadow:inset 2px 2px 5px rgba(120,100,60,.2),inset -2px -2px 4px rgba(255,255,255,.85)}
+.seg.rlf button{border-radius:14px;color:var(--muted);font-size:.9rem}
+.seg.rlf button[aria-pressed="true"]{background:linear-gradient(#fff,#F7F2E4);box-shadow:2px 3px 6px rgba(120,100,60,.2);color:var(--accent)}
+.seg.rlf button:disabled{color:#A6AAA2}
 .murow{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 8px;font:inherit;color:var(--ink);text-align:start}.murow.on{border:2px solid var(--accent)}
 .murow i{width:18px;height:18px;border-radius:99px;border:2px solid var(--line);flex:none}.murow.on i{border:6px solid var(--accent)}
 .mustart{width:100%;margin-top:16px;min-height:50px}.muhint{color:var(--muted);font-size:.88rem;margin:12px 2px}
@@ -1951,7 +1956,7 @@ function reglagesHTML(){
 }
 
 function lvSel(act,attrs,cur,ptx){
-  const N=state.profiles[pk].loop.n, ex=cur==='x', i=LADDER.indexOf(cur), pt=ptx||(cur===''?['—','réglages différents']:freqParts(cur,N));
+  const N=state.profiles[pk].loop.n, ex=cur==='x', i=LADDER.indexOf(cur), pt=ptx||freqParts(cur||'n',N);
   return `<div class="fq"><span class="ctl"><button data-act="${act}" ${attrs} data-d="-1" aria-label="Moins souvent"${ex||i===0?' disabled':''}>−</button><output>${pt[0]}${pt[1]?`<small>${pt[1]}</small>`:''}</output><button data-act="${act}" ${attrs} data-d="1" aria-label="Plus souvent"${ex||i===LADDER.length-1?' disabled':''}>+</button></span><button class="exb" data-act="${act}" ${attrs} data-l="x" aria-pressed="${ex}">${ex?'Remettre':'Retirer'}</button></div>`;
 }
 function surLvRow(n){
@@ -2006,7 +2011,7 @@ function loopHTML(){
   const st2=(key,val,unit)=>`<span class="ctl"><button data-act="freq" data-k="${key}" data-delta="-1" aria-label="Moins">−</button><output>${val}<small>${unit}</small></output><button data-act="freq" data-k="${key}" data-delta="1" aria-label="Plus">+</button></span>`;
   const infoI=(id,txt)=>`<span class="infow"><button type="button" class="infob" data-act="info" data-t="${id}" aria-expanded="false" aria-label="Plus d’information"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none"/></svg></button><div class="pop" id="${id}" role="tooltip" hidden>${txt}</div></span>`;
   const hst=hzStats(pk), hon=hizbOn(P), byQ=hon&&P.loop.hs==='q', maxN=hon?hst.maxN:40;
-  const seg=(lbl,act,opts)=>`<div class="seglbl">${lbl}</div><div class="seg" role="group" aria-label="${lbl}">${opts.map(o=>`<button type="button" data-act="${act}" data-v="${o[0]}" aria-pressed="${o[2]?'true':'false'}"${o[3]?' disabled':''}>${o[1]}</button>`).join('')}</div>`;
+  const seg=(lbl,act,opts)=>`<div class="seglbl">${lbl}</div><div class="seg rlf" role="group" aria-label="${lbl}">${opts.map(o=>`<button type="button" data-act="${act}" data-v="${o[0]}" aria-pressed="${o[2]?'true':'false'}"${o[3]?' disabled':''}>${o[1]}</button>`).join('')}</div>`;
   const durRow=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle</label>
       <label class="rin rpill" for="lpn"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span><svg class="rchev" viewBox="0 0 12 18" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg></label></div>`;
   let modeHTML=seg('Je révise par…','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
@@ -2110,7 +2115,7 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.17.1';
+const APP_VERSION='1.17.2';
 const BUILD_TAG=''; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
@@ -2184,7 +2189,7 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
- {v:'1.17.1',d:'12/2026',items:[
+ {v:'1.17.2',d:'12/2026',items:[
   ['🛠️','Correctifs','amélioration de l’interface.','إصلاحات','تحسين الواجهة.'],
   ['👤','Nouveaux avatars','plus de choix, sans visage. Change ton avatar et ton prénom dans Réglages.','صور رمزية جديدة','خيارات أكثر، بلا وجوه. غيّر صورتك واسمك من «الإعدادات».'],
   ['🎧','Écouter','choisis maintenant plusieurs sourates d’un coup.','الاستماع','اختر الآن عدة سور دفعة واحدة.'],
@@ -4145,7 +4150,7 @@ function muSetHTML(){
   return `<div class="tst"><div class="thd tstart"><button class="back" data-act="qmenu" aria-label="${MU_T('Retour','رجوع')}"></button><h1>Mutashabihat</h1></div>
   <div class="tcard"><p class="tl">${MU_T('Je cherche les mutashabihat dans…','أبحث عن المتشابهات في…')}</p><div class="tseg">${chip('s',MU_T('Sourate','سورة'))}${chip('j',MU_T('Juzz','جزء'))}</div>
   <div class="tselw"><span class="tic">${T_BOOK}</span><select id="musel" class="tsel" aria-label="${MU_T('Choisir','اختر')}">${opts}</select>${T_CHEV}</div>
-  ${oth?`<p class="tl">${MU_T('Je veux voir les mutashabihat…','أريد رؤية المتشابهات…')}</p>
+  ${oth?`<p class="tl musep">${MU_T('Je veux voir les mutashabihat…','أريد رؤية المتشابهات…')}</p>
   ${row(S.mode==='in','in',LANG==='ar'?'في '+esc(muName(S.sec))+' فقط':'Dans '+esc(muName(S.sec))+' seulement')}
   ${row(S.mode==='with','with',MU_T('Entre '+muName(S.sec)+' et '+muName(oth),'بين '+muName(S.sec)+' و'+muName(oth)))}`:''}
   <button class="btn primary tfull" data-act="mustart">${MU_T('Commencer','ابدأ')}${T_GO}</button>
