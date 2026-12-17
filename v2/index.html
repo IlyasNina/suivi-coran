@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 21h26'; /* test */
+const BUILD_TAG=' · test 21h40'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3227,7 +3227,7 @@ function tLiveDraw(){
   if(cur&&+cur.dataset.p!==need){ box.innerHTML=tLivePageHTML(need); const nb=box.querySelector('.tlpg'); tLiveLayBox(nb); tLiveP1=need; window.scrollTo(0,0);
     if(document.fonts&&document.fonts.load) qFonts(need).then(()=>{ if(nb.isConnected){ tLiveLayBox(nb); tLiveDraw(); } }); }
   box.querySelectorAll('[class*="qle"]').forEach(sp=>{ const m=sp.className.match(/qle(\d+)/), k=+m[1], x=tLiveSeq[k];
-    sp.classList.toggle('qlv',!x); sp.classList.toggle('qs-ok',!!x&&x.ok); sp.classList.toggle('qs-bad',!!x&&!x.ok); });
+    const c=x?(x.st||(x.ok?'ok':'bad')):''; sp.classList.toggle('qlv',!x); sp.classList.toggle('qs-ok',c==='ok'); sp.classList.toggle('qs-bad',c==='bad'||c==='miss'); sp.classList.toggle('qs-unk',c==='unk'); });
   const done=new Set(); for(let k=0;k<n;k++){ const a=E[k]&&E[k].a; if(a&&tLiveOff[a]&&k===tLiveOff[a][0]+tLiveOff[a][1]-1) done.add(a); }
   box.querySelectorAll('.qlm').forEach(sp=>{ const a=+(sp.className.match(/qla(\d+)/)||[0,0])[1]; const on=done.has(a); sp.classList.toggle('qlv',!on); sp.classList.toggle('qmi',on); });
   tLiveLast=n-1;
@@ -3246,7 +3246,7 @@ function tLiveStart(){
         await qlFeed(pcm,false); tLiveFail=0;
         if(TS.mic!=='rec') return;
         const E=tExpected(), Al=qlAlign(E,qlHyp(qlR)), st=qlClass(Al,E), seq=[]; let last=-1; st.forEach((x,i)=>{ if(x!=='todo') last=i; });
-        for(let i=0;i<=last;i++) seq.push({t:E[i].w,ok:st[i]==='ok'});
+        for(let i=0;i<=last;i++) seq.push({t:E[i].w,ok:st[i]==='ok',st:st[i]});
         const okN=q=>q.filter(x=>x.ok).length; if(okN(seq)>=okN(tLiveSeq)) tLiveSeq=seq;
         tLiveDraw();
         if(Date.now()-t0>9000){ if(++tLiveSlow>=2) tLiveGiveUp(); } else tLiveSlow=0;
@@ -3459,7 +3459,7 @@ function tFreeLiveTick(){
     if(st.d==null){ const L=qlLocate(hyp,false);
       if(L){ if(st.cand&&Math.abs(L.w-st.cand.w)<=60){ const c=st.cand.w<=L.w?st.cand:L, a=qlIndex().E[c.w].a; st.d=c.w; st.off=c.off; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
     else { const E=tExpected(), Al=qlAlign(E,qlCol(hyp).slice(Math.max(0,st.off-4))), cl=qlClass(Al,E); let f=-1,l=-1; cl.forEach((x,i)=>{ if(x==='ok'&&f<0) f=i; if(x!=='todo') l=i; });
-      if(f>=0){ const seq=[]; for(let i=0;i<=l;i++) seq[i]=i<f?undefined:{ok:cl[i]==='ok'}; tLiveSeq=seq; tLiveDraw(); } }
+      if(f>=0){ const seq=[]; for(let i=0;i<=l;i++) seq[i]=i<f?undefined:{ok:cl[i]==='ok',st:cl[i]}; tLiveSeq=seq; tLiveDraw(); } }
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
   }catch(e){ if(++st.fail>=2) tFreeLiveGiveUp(); } st.busy=false; })();
 }
