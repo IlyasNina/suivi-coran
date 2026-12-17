@@ -89,7 +89,7 @@
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 110px}
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(var(--navh,98px) + 12px)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -276,7 +276,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .tprange::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(to right,#6E6E73 var(--p),#C4C4CA var(--p))}
 .tprange::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:linear-gradient(#fff,#E4E4E8);border:.5px solid #9A9AA0}
 .tprange::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:.5px solid #9A9AA0}
-.tlive{margin-top:12px}.tlfull .tlcard{padding:0;border:0;background:#fff;box-shadow:none;margin:0}.tlfull .tlive{margin:0}.tlon .nav{display:none!important}.tlhd{position:sticky;top:0;z-index:20;margin:0 -2px 6px;padding:10px 14px;background:#f3f2ee;border-radius:14px;display:flex;flex-direction:column;gap:1px}.tlhd b{font-size:1.05rem;color:#14211D}.tlhd span{font-size:.82rem;color:#5d665f}.tlfull .tfmid{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 22px calc(14px + env(safe-area-inset-bottom));background:#f3f2ee;border-top:1px solid #e4e1d8;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:12px;z-index:30}.tlfull .tfmic.xl{width:68px;height:68px;font-size:26px;box-shadow:0 4px 16px rgba(47,125,58,.35)}.tlfull .tfsq{transform:scale(.6)}.tlfull .tlcard{border-radius:0}.tlive .qlv,.tlive .qban,.tlive .qbism{visibility:hidden}.tcur{display:inline-block;width:2px;height:1.2em;background:#14211D;vertical-align:middle;margin:0 4px;animation:tlp 1s steps(2) infinite}.tlpill{display:inline-flex;align-items:center;gap:6px;background:#EAF3E6;color:#2F7D3A;border-radius:20px;padding:4px 12px;font-size:.8rem;margin-top:12px}.tlpill i{width:8px;height:8px;border-radius:50%;background:#2F7D3A;display:inline-block;animation:tlp 1.2s ease-in-out infinite}@keyframes tlp{50%{opacity:.25}}
+.tlive{margin-top:12px}.tlfull .tlcard{padding:0;border:0;background:#fff;box-shadow:none;margin:0}.tlfull .tlive{margin:0}.tlon .nav{display:none!important}body.tlon{padding-bottom:0}.tlhd{position:sticky;top:0;z-index:20;margin:0 -2px 6px;padding:6px 12px;background:#f3f2ee;border-radius:14px;display:flex;flex-direction:column;gap:1px}.tlhd b{font-size:1.05rem;color:#14211D}.tlhd span{font-size:.82rem;color:#5d665f}.tlfull .tfmid{position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px 18px calc(6px + env(safe-area-inset-bottom,0px));background:#f3f2ee;border-top:1px solid #e4e1d8;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:12px;z-index:30}.tlfull .tfmic.xl{width:52px;height:52px;font-size:22px;box-shadow:0 4px 16px rgba(47,125,58,.35)}.tlfull .tfsq{transform:scale(.6)}.tlfull .tlcard{border-radius:0;margin:0 -12px!important}.tlive .qlv,.tlive .qban,.tlive .qbism{visibility:hidden}.tcur{display:inline-block;width:2px;height:1.2em;background:#14211D;vertical-align:middle;margin:0 4px;animation:tlp 1s steps(2) infinite}.tlpill{display:inline-flex;align-items:center;gap:6px;background:#EAF3E6;color:#2F7D3A;border-radius:20px;padding:4px 12px;font-size:.8rem;margin-top:12px}.tlpill i{width:8px;height:8px;border-radius:50%;background:#2F7D3A;display:inline-block;animation:tlp 1.2s ease-in-out infinite}@keyframes tlp{50%{opacity:.25}}
 .shbd{position:fixed;inset:0;z-index:60;background:rgba(20,33,29,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 .shbox{width:100%;max-width:290px;background:#fff;border-radius:16px;padding:18px 16px 16px;text-align:center}
 .shbox h4{margin:0 0 14px;font-size:1.05rem;font-weight:600;color:var(--ink)}
@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 20h14'; /* test */
+const BUILD_TAG=' · test 20h24'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2283,6 +2283,7 @@ function render(){
   if(vsId&&(main!=='suivi'||tab!=='suivi'||screen!=='profile'||helpOpen)) vsHide();
   if(tAud&&(main!=='test'||TS.step!=='ask'||tAudFor!==TS.id)) tAudStop();
   if(main!=='test') document.body.classList.remove('tlon');
+  requestAnimationFrame(()=>{ try{ const nv=document.querySelector('.nav'); if(nv&&nv.offsetHeight) document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px'); }catch(e){} });
   if(LP.on&&!(main==='quran'&&qv==='listen')) lStop();
   if(screen==='profile'&&!state.profiles[pk]) screen='home';
   if(main!=='suivi'&&main!=='plan'&&main!=='seance'){ helpOpen=false; setOpen=false; }
@@ -3207,7 +3208,8 @@ function tLiveCf(){
 function tLiveBand(b){ b.querySelectorAll('.tgv').forEach(e=>e.remove()); const sp=[...b.querySelectorAll('.qg')]; if(!sp.length) return; const br=b.getBoundingClientRect(), L={};
   sp.forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width) return; const k=Math.round((r.top+r.bottom)/2/8); const o=L[k]||(L[k]={l:1e9,t:1e9,r:-1e9,b:-1e9}); o.l=Math.min(o.l,r.left); o.t=Math.min(o.t,r.top); o.r=Math.max(o.r,r.right); o.b=Math.max(o.b,r.bottom); });
   Object.values(L).forEach(o=>{ const d=document.createElement('div'); d.className='tgv'; const f=window.TGVF||0.6, h=(o.b-o.t+2)*f; d.style.cssText='left:'+(o.l-br.left-4)+'px;top:'+((o.t+o.b)/2-br.top-h/2)+'px;width:'+(o.r-o.l+8)+'px;height:'+h+'px'; b.appendChild(d); }); }
-function tLiveLayBox(b){ const p=+b.dataset.p; tPalettes(p); try{ const nv=document.querySelector('.nav'); if(nv) document.documentElement.style.setProperty('--tlnav',Math.max(0,window.innerHeight-nv.getBoundingClientRect().top)+'px'); }catch(e){} qLayoutInto(b,p,false,tLiveCf(),60,true); const hd=document.querySelector('.tlhd'); if(hd){ const j=juzOfAyah(QPAGE[p]), h=hizbOfAyah(QPAGE[p]); hd.innerHTML='<b>'+esc(SUR[surOfAyah(QPAGE[p])-1].fr)+'</b><span>Page '+p+' · Juzz '+j+' · Hizb '+h+'</span>'; } b.dataset.ok='1'; }
+function tLiveLayBox(b){ const p=+b.dataset.p; tPalettes(p); try{ const nv=document.querySelector('.nav'); if(nv) document.documentElement.style.setProperty('--tlnav',Math.max(0,window.innerHeight-nv.getBoundingClientRect().top)+'px'); }catch(e){} const bar=document.querySelector('.tlfull .tfmid'), bh=bar?bar.getBoundingClientRect().height:90; let ex=Math.max(1,bh-84+4); qLayoutInto(b,p,false,tLiveCf(),ex,true);
+  for(let k=0;k<3&&bar;k++){ const ov=b.getBoundingClientRect().bottom+(window.scrollY||0)-(window.innerHeight-bh-6); if(ov<=1) break; ex+=ov+2; qLayoutInto(b,p,false,tLiveCf(),ex,true); } const hd=document.querySelector('.tlhd'); if(hd){ const j=juzOfAyah(QPAGE[p]), h=hizbOfAyah(QPAGE[p]); hd.innerHTML='<b>'+esc(SUR[surOfAyah(QPAGE[p])-1].fr)+'</b><span>Page '+p+' · Juzz '+j+' · Hizb '+h+'</span>'; } b.dataset.ok='1'; }
 function tLiveLayout(){
   const box=document.getElementById('tlive'); if(!box) return;
   const E=tExpected(); tLiveOff={}; E.forEach((x,i)=>{ const o=tLiveOff[x.a]||(tLiveOff[x.a]=[i,0]); o[1]++; });
