@@ -276,7 +276,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .tprange::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(to right,#6E6E73 var(--p),#C4C4CA var(--p))}
 .tprange::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:linear-gradient(#fff,#E4E4E8);border:.5px solid #9A9AA0}
 .tprange::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:.5px solid #9A9AA0}
-.tlive{margin-top:12px}.tcur{display:inline-block;width:2px;height:1.2em;background:#14211D;vertical-align:middle;margin:0 4px;animation:tlp 1s steps(2) infinite}.tlpill{display:inline-flex;align-items:center;gap:6px;background:#EAF3E6;color:#2F7D3A;border-radius:20px;padding:4px 12px;font-size:.8rem;margin-top:12px}.tlpill i{width:8px;height:8px;border-radius:50%;background:#2F7D3A;display:inline-block;animation:tlp 1.2s ease-in-out infinite}@keyframes tlp{50%{opacity:.25}}
+.tlive{margin-top:12px}.tlive .qlv,.tlive .qban,.tlive .qbism{visibility:hidden}.tcur{display:inline-block;width:2px;height:1.2em;background:#14211D;vertical-align:middle;margin:0 4px;animation:tlp 1s steps(2) infinite}.tlpill{display:inline-flex;align-items:center;gap:6px;background:#EAF3E6;color:#2F7D3A;border-radius:20px;padding:4px 12px;font-size:.8rem;margin-top:12px}.tlpill i{width:8px;height:8px;border-radius:50%;background:#2F7D3A;display:inline-block;animation:tlp 1.2s ease-in-out infinite}@keyframes tlp{50%{opacity:.25}}
 .shbd{position:fixed;inset:0;z-index:60;background:rgba(20,33,29,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 .shbox{width:100%;max-width:290px;background:#fff;border-radius:16px;padding:18px 16px 16px;text-align:center}
 .shbox h4{margin:0 0 14px;font-size:1.05rem;font-weight:600;color:var(--ink)}
@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 15h39'; /* test */
+const BUILD_TAG=' · test 17h48'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2295,7 +2295,7 @@ function render(){
   qbackEl.hidden=(main!=='muta');
   if(main==='muta'){ app.hidden=true; mutaHost.hidden=false; ensureMuta(); }
   else if(main==='quran'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=quranHTML(); afterQuran(); }
-  else if(main==='test'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=testHTML(); if(TS.step==='result'&&!TS.free) tMushaf(); }
+  else if(main==='test'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=testHTML(); if(TS.step==='result'&&!TS.free) tMushaf(); else if(TS.step==='ask'&&TS.mic==='rec') tLiveLayout(); }
   else { mutaHost.hidden=true; app.hidden=false; app.innerHTML=helpOpen?helpHTML():setOpen?gsetHTML():(screen==='home'?((main==='seance'&&state.teacher)?seanceHTML():homeHTML()):profileHTML())+creditHTML(); }
   navEl.innerHTML=navHTML();
   window.scrollTo(0,y);
@@ -3189,9 +3189,48 @@ function tLiveBuild(E,R){
   }
   return out;
 }
+/* affichage en direct sur la page du mushaf : la page est vide, chaque mot récité se pose à sa place (vert juste, rouge faux) */
+let tLiveOff={}, tLiveP1=0, tLiveLast=-1;
+function tLivePageHTML(p){ return '<p class="tmpn">Page '+p+'</p><div class="qpage tmpg tlpg" data-p="'+p+'" lang="ar" dir="rtl"></div>'; }
+function tLiveRange(){
+  const E=tExpected(), p0=TS.start&&E.length?pageOfAyah(E[0].a):pageOfAyah(TS.id);
+  return [p0,Math.max(p0,pageOfAyah(TS.pend||TS.end),E.length?pageOfAyah(E[0].a):p0)];
+}
+function tLivePagesHTML(){ const [p0,p1]=tLiveRange(); let h=''; for(let p=p0;p<=p1;p++) h+=tLivePageHTML(p); return h; }
+function tLiveCf(){
+  const first=a=>a>1?QEND[a-2]+1:1;
+  return i=>{ const a=QAY(i);
+    if(QMK.has(i)) return 'qlv qlm qla'+a;
+    if(!TS.start&&a===TS.id) return 'qg qlv';
+    const o=tLiveOff[a]; if(!o) return 'qlv';
+    const ord=i-first(a), nm=QEND[a-1]-first(a), k=nm===o[1]?ord:Math.floor(ord*o[1]/Math.max(nm,1));
+    return k<o[1]?'qlv qle'+(o[0]+k):'qlv'; };
+}
+function tLiveBand(b){ b.querySelectorAll('.tgv').forEach(e=>e.remove()); const sp=[...b.querySelectorAll('.qg')]; if(!sp.length) return; const br=b.getBoundingClientRect(), L={};
+  sp.forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width) return; const k=Math.round((r.top+r.bottom)/2/8); const o=L[k]||(L[k]={l:1e9,t:1e9,r:-1e9,b:-1e9}); o.l=Math.min(o.l,r.left); o.t=Math.min(o.t,r.top); o.r=Math.max(o.r,r.right); o.b=Math.max(o.b,r.bottom); });
+  Object.values(L).forEach(o=>{ const d=document.createElement('div'); d.className='tgv'; const f=window.TGVF||0.6, h=(o.b-o.t+2)*f; d.style.cssText='left:'+(o.l-br.left-4)+'px;top:'+((o.t+o.b)/2-br.top-h/2)+'px;width:'+(o.r-o.l+8)+'px;height:'+h+'px'; b.appendChild(d); }); }
+function tLiveLayBox(b){ const p=+b.dataset.p; tPalettes(p); qLayoutInto(b,p,false,tLiveCf()); tLiveBand(b); b.dataset.ok='1'; }
+function tLiveLayout(){
+  const box=document.getElementById('tlive'); if(!box) return;
+  const E=tExpected(); tLiveOff={}; E.forEach((x,i)=>{ const o=tLiveOff[x.a]||(tLiveOff[x.a]=[i,0]); o[1]++; });
+  tPalettes(1); tLiveP1=0; tLiveLast=-1;
+  box.querySelectorAll('.tlpg').forEach(b=>{ tLiveLayBox(b); tLiveP1=Math.max(tLiveP1,+b.dataset.p); });
+  if(document.fonts&&document.fonts.load){ Promise.all([...box.querySelectorAll('.tlpg')].map(b=>qFonts(+b.dataset.p)).concat([qFonts(1)])).then(()=>{ if(document.getElementById('tlive')===box){ box.querySelectorAll('.tlpg').forEach(tLiveLayBox); tLiveLast=-1; tLiveDraw(); } }); }
+  tLiveDraw();
+}
 function tLiveDraw(){
   const box=document.getElementById('tlive'); if(!box) return;
-  box.innerHTML=tLiveSeq.map(x=>`<span class="tw ${x.ok?'ok':'bad'}">${esc(x.t)}</span>`).join(' ')+'<span class="tcur"></span>';
+  if(!box.querySelector('.tlpg[data-ok]')){ tLiveLayout(); return; }
+  const E=tExpected(), n=tLiveSeq.length;
+  /* tu vas plus loin que prévu : on ajoute la page suivante */
+  if(n&&E[n-1]){ const need=pageOfAyah(E[n-1].a); while(tLiveP1<need&&tLiveP1<604){ tLiveP1++; box.insertAdjacentHTML('beforeend',tLivePageHTML(tLiveP1)); tLiveLayBox(box.querySelector('.tlpg[data-p="'+tLiveP1+'"]')); } }
+  box.querySelectorAll('[class*="qle"]').forEach(sp=>{ const m=sp.className.match(/qle(\d+)/), k=+m[1], x=tLiveSeq[k];
+    sp.classList.toggle('qlv',!x); sp.classList.toggle('qs-ok',!!x&&x.ok); sp.classList.toggle('qs-bad',!!x&&!x.ok); });
+  const done=new Set(); for(let k=0;k<n;k++){ const a=E[k]&&E[k].a; if(a&&tLiveOff[a]&&k===tLiveOff[a][0]+tLiveOff[a][1]-1) done.add(a); }
+  box.querySelectorAll('.qlm').forEach(sp=>{ const a=+(sp.className.match(/qla(\d+)/)||[0,0])[1]; const on=done.has(a); sp.classList.toggle('qlv',!on); sp.classList.toggle('qmi',on); });
+  /* l'écran suit le dernier mot posé */
+  if(n-1!==tLiveLast){ tLiveLast=n-1; const sp=n?box.querySelector('.qle'+(n-1)):null;
+    if(sp){ const r=sp.getBoundingClientRect(), bot=window.innerHeight-170; if(r.bottom>bot||r.top<70) window.scrollBy({top:r.top-window.innerHeight*0.4,behavior:'smooth'}); } }
 }
 function tLiveStop(){ clearInterval(tLiveT); tLiveT=null; }
 function tLiveStart(){
@@ -3213,7 +3252,7 @@ function tLiveStart(){
         if(Date.now()-t0>9000){ if(++tLiveSlow>=2) tLiveGiveUp(); } else tLiveSlow=0;
       }catch(e){ if(++tLiveFail>=2) tLiveGiveUp(); }
     })().then(()=>{ tLiveP=null; },()=>{ tLiveP=null; });
-  },1500);
+  },1000);
 }
 let qlR=null, qlF=new Float32Array(0), qlFn=0;
 /* enregistrement -> son 16 kHz */
@@ -3297,7 +3336,7 @@ async function tToggleRec(){
     }catch(e){ TS.msg='Analyse impossible : '+e.message; }
     TS.mic='idle'; render(); window.scrollTo(0,0);
   };
-  tMR.start(1000); TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart();
+  tMR.start(500); tLiveSeq=[]; TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart();
   tTimer=setTimeout(()=>{ if(tMR&&tMR.state==='recording') tMR.stop(); },600000);
   tLiveStart();
 }
@@ -3593,7 +3632,7 @@ function testHTML(){
     return `<div class="tst"><div class="thd">${backBtn}<h1>Test</h1></div>
     <div class="tcard"><p class="tl">${esc(SUR[s-1].fr)} · verset ${TS.id-sFirst[s-1]+1}</p><div class="tv" lang="ar" dir="rtl">${tAyaPlay()}<button class="btn taud tvplay" data-act="taud" aria-label="${tAudSt==='play'?'Mettre en pause':'Écouter le verset'}">${tAudLabel()}</button></span></div>
     ${tNote?`<p class="tgoal"><small class="tnote">${tNote}</small></p>`:''}
-    ${TS.mic==='rec'?'<div id="tlive" class="tv tres tlive" lang="ar" dir="rtl"></div>':''}
+    ${TS.mic==='rec'?'<div id="tlive" class="tmcard tlive">'+tLivePagesHTML()+'</div>':''}
     ${(TS.mic==='idle'&&TS.msg)?`<p class="tmsg">${TS.msg}</p>`:''}
     ${TS.start?'':`<div class="tlinks tc"><button class="link tother" data-act="tnext">${T_SHUF}Autre verset</button></div>`}</div>${tMicBar()}</div>`;
   }
