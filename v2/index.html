@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 20h53'; /* test */
+const BUILD_TAG=' · test 21h05'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2297,7 +2297,7 @@ function render(){
   qbackEl.hidden=(main!=='muta');
   if(main==='muta'){ app.hidden=true; mutaHost.hidden=false; ensureMuta(); }
   else if(main==='quran'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=quranHTML(); afterQuran(); }
-  else if(main==='test'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=testHTML(); document.body.classList.toggle('tlon',TS.step==='ask'&&TS.mic==='rec'); if(TS.step==='result'&&!TS.free) tMushaf(); else if(TS.step==='ask'&&TS.mic==='rec') tLiveLayout(); }
+  else if(main==='test'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=testHTML(); document.body.classList.toggle('tlon',TS.step==='ask'&&TS.mic==='rec'); if(TS.step==='result') tMushaf(); else if(TS.step==='ask'&&TS.mic==='rec') tLiveLayout(); }
   else { mutaHost.hidden=true; app.hidden=false; app.innerHTML=helpOpen?helpHTML():setOpen?gsetHTML():(screen==='home'?((main==='seance'&&state.teacher)?seanceHTML():homeHTML()):profileHTML())+creditHTML(); }
   navEl.innerHTML=navHTML();
   window.scrollTo(0,y);
@@ -2992,7 +2992,7 @@ function tNorm(w){
 function tFold(w){ const f=w.replace(/[اويءى]/g,'').replace(/[رل]/g,'ل').replace(/[قك]/g,'ك').replace(/[تط]/g,'ت').replace(/[دذضظز]/g,'د').replace(/[سصثش]/g,'س').replace(/[حخهعغ]/g,'ح'); return f||w; }
 function tExpected(upTo){
   const out=[]; for(let i=TS.id+1;i<=(upTo||TS.end);i++){ const s=surOfAyah(i), n=i-sFirst[s-1]+1;
-    if(TS.free&&n===1&&s!==1&&s!==9) QDATA[0][0].split(/\s+/).forEach(w=>{ const nw=tNorm(w); if(nw) out.push({w,n:nw,v:0,b:1,a:i}); });
+    if(TS.free&&n===1&&s!==1&&s!==9){ let c=0; const pb=qlPh&&qlPh[0]; QDATA[0][0].split(/\s+/).forEach(w=>{ const nw=tNorm(w); if(nw){ out.push({w,n:nw,v:0,b:1,a:i,ph:(pb&&pb[c])||''}); c++; } }); }
     { let c=0; const pw=qlPh&&qlPh[i-1]; T_AYAH[i-1].split(/\s+/).forEach(w=>{ const nw=tNorm(w); if(nw) out.push({w,n:nw,v:0,a:i,ph:(pw&&pw[c])||''}); if(nw) c++; }); }
     if(out.length) out[out.length-1].v=n; }
   return out;
@@ -3254,6 +3254,22 @@ function tLiveStart(){
     })().then(()=>{ tLiveP=null; },()=>{ tLiveP=null; });
   },1000);
 }
+/* récitation libre : on retrouve l'endroit récité dans tout le Coran, à partir des sons entendus (modèle Quran Lab) */
+let qlIx=null;
+function qlIndex(){ if(qlIx) return qlIx; const E=tExpected(); let ref=''; const own=[], st=[];
+  E.forEach((e,k)=>{ const p=qlCol(e.ph||''); st.push(ref.length); ref+=p; for(let c=0;c<p.length;c++) own.push(k); });
+  const G=6, m=new Map(); for(let i=0;i+G<=ref.length;i++){ const g=ref.substr(i,G); const a=m.get(g); if(a){ if(a.length<=40) a.push(i); } else m.set(g,[i]); }
+  return qlIx={E,ref,own,st,G,m}; }
+/* renvoie {w: mot où commence (ou finit) le passage, off: position dans les sons entendus} ou null */
+function qlLocate(hyp,atEnd){ if(!atEnd){ const h=qlCol(hyp); for(const k of [0,30,60,100,150]){ if(k&&k+40>h.length) break; const r=qlLocate1(h,false,k); if(r) return r; } return null; } return qlLocate1(qlCol(hyp),true,0); }
+function qlLocate1(h,atEnd,skip){ const ix=qlIndex(), G=ix.G; if(h.length-skip<18) return null;
+  const L=Math.min(h.length-skip,90), h0=atEnd?h.length-L:skip, seg=h.substr(h0,L), votes=new Map(), first=new Map();
+  for(let o=0;o+G<=seg.length;o++){ const a=ix.m.get(seg.substr(o,G)); if(!a||a.length>40) continue; const wt=1/Math.sqrt(a.length);
+    for(const p of a){ const b=Math.round((p-o)/6); votes.set(b,(votes.get(b)||0)+wt); if(!first.has(b)||first.get(b)>o) first.set(b,o); } }
+  let bb=null,bv=0; for(const [b,v] of votes){ const t=v+0.6*((votes.get(b-1)||0)+(votes.get(b+1)||0)); if(t>bv){ bv=t; bb=b; } }
+  if(bb==null||bv<4) return null;
+  const o=first.get(bb)||0, c=Math.max(0,Math.min(ix.ref.length-1,bb*6+(atEnd?seg.length:o)));
+  return {w:ix.own[Math.min(ix.own.length-1,c)],off:h0+o,score:bv}; }
 let qlR=null, qlF=new Float32Array(0), qlFn=0;
 /* enregistrement -> son 16 kHz */
 async function tPcm(blob){
@@ -3434,13 +3450,12 @@ function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el|
   if(!st.ayah){ el.className='tfposp wait'; el.textContent='Je cherche où tu en es…'; return; }
   const q=surOfAyah(st.ayah); el.className='tfposp ok'; el.innerHTML='<i></i>'+esc(SUR[q-1].fr)+' · verset '+(st.ayah-sFirst[q-1]+1); }
 function tFreeLiveGiveUp(){ const st=tFR; if(st){ clearInterval(st.t); st.dead=true; } tFreeDraw(); }
+function tFreePcm(st){ if(!st.f32) st.f32=new Float32Array(st.buf.length), st.fn=0; for(let i=st.fn;i<st.n;i++) st.f32[i]=st.buf[i]/32768; st.fn=st.n; return st.f32.subarray(0,st.n); }
 function tFreeLiveTick(){
-  const st=tFR; if(!st||st.busy||TS.mic!=='rec') return; const N=st.n; if(N-st.lastN<16000*1.5) return; st.busy=true; const t0=Date.now();
+  const st=tFR; if(!st||st.busy||st.dead||TS.mic!=='rec') return; const N=st.n; if(N-st.lastN<16000*0.9) return; st.busy=true; const t0=Date.now();
   (async()=>{ try{
-    const from=Math.max(0,N-16000*6); const pcm=Float32Array.from(st.buf.subarray(from,N),v=>v/32768);
-    const text=await tRecognize(pcm); st.lastN=N; st.fail=0;
-    const R=text.split(/\s+/).map(tNorm).filter(Boolean);
-    const Rq=tStripBas(R); if(Rq.length>=4){ const d=tFind(st.E,Rq); if(d>=0){ const k=Math.min(st.E.length-1,d+Rq.length); tFreeTrack(st,k); } }
+    await qlFeed(tFreePcm(st),false); st.lastN=N; st.fail=0;
+    const L=qlLocate(qlHyp(qlR),true); if(L) tFreeTrack(st,L.w);
     tFreeDraw();
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
   }catch(e){ if(++st.fail>=2) tFreeLiveGiveUp(); } st.busy=false; })();
@@ -3452,13 +3467,15 @@ async function tFreeToggle(){
   try{ tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}); }
   catch(e){ try{ ac&&ac.close(); }catch(_){} TS.msg='Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.'; render(); return; }
   if(!ac){ tStream.getTracks().forEach(t=>t.stop()); TS.msg='Ce navigateur ne permet pas l’enregistrement continu.'; render(); return; }
-  TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (19 Mo, une seule fois)…'; render();
-  try{ await tLoadModel(); if(!tWarm){ tWarm=1; try{ await tRecognize(new Float32Array(16000*3)); }catch(_){} } }
+  const qlWas=!!qlSess; TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (73 Mo, une seule fois)…'; render();
+  try{ await qlLoad(); qlIndex(); }
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message; render(); return; }
   tRecFree(); tChunks=[]; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(1000); }catch(e){ tMR=null; }
-  tFR=tFreeCapStart(tStream,ac); tFR.E=tExpected();
+  if(!qlWas){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg='Le modèle est prêt. Touche le bouton pour commencer.'; render(); return; }
+  qlR=qlNew(); qlF=new Float32Array(0); qlFn=0;
+  tFR=tFreeCapStart(tStream,ac); tFR.E=qlIndex().E;
   try{ if(navigator.wakeLock) tFR.wl=await navigator.wakeLock.request('screen'); }catch(e){}
-  TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart(); tFreeDraw(); tFR.t=setInterval(tFreeLiveTick,1500);
+  TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart(); tFreeDraw(); tFR.t=setInterval(tFreeLiveTick,1000);
   tFR.cap=setTimeout(tFreeStop,25*60*1000-5000);
 }
 function tFreeStop(){ clearInterval(tFTimer);
@@ -3466,30 +3483,28 @@ function tFreeStop(){ clearInterval(tFTimer);
   else { tStream&&tStream.getTracks().forEach(t=>t.stop()); tFreeFinish(); }
 }
 function tFreeAbort(){ clearInterval(tFTimer); if(tFR) tFreeCapStop(); if(tMR&&tMR.state==='recording'){ tMR.onstop=null; try{ tMR.stop(); }catch(e){} } tStream&&tStream.getTracks().forEach(t=>t.stop()); if(TS.free) TS.mic='idle'; }
+/* à partir des sons entendus : retrouve le passage, colore les mots (TS.words), complète les versets coupés */
+function tFreeFrom(hyp){
+  const L=qlLocate(hyp,false); if(!L) return false;
+  const E=qlIndex().E; let d=L.w;
+  const hs=qlCol(hyp).slice(Math.max(0,L.off-4)), Es=E.slice(d,d+Math.ceil(hs.length/2)+300), Al=qlAlign(Es,hs), cl=qlClass(Al,Es);
+  let f=-1,l=-1; cl.forEach((x,i)=>{ if(x!=='todo'){ if(f<0) f=i; l=i; } }); if(f<0) return false;
+  let lo=d+f, hi=d+l; while(lo>0&&!E[lo-1].b&&E[lo-1].a===E[lo].a) lo--; while(hi<E.length-1&&!E[hi+1].b&&E[hi+1].a===E[hi].a) hi++;
+  TS.words=[]; TS.fres={ok:0,er:0,a:0,b:0};
+  for(let x=lo;x<=hi;x++){ const e=E[x]; if(e.b) continue; const i=x-d, y=(i>=f&&i<=l)?cl[i]:'todo'; TS.words.push({w:e.w,v:e.v,a:e.a,pg:pageOfAyah(e.a),st:y}); }
+  return TS.words.length>0; }
 async function tFreeFinish(){
-  const st=tFR; if(!st) return; tFreeCapStop(); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
+  const st=tFR; if(!st) return; clearInterval(st.t); while(st.busy) await new Promise(r=>setTimeout(r,60)); tFreeCapStop(); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
   try{
     if(tChunks.length){ try{ tRecUrl=URL.createObjectURL(new Blob(tChunks,{type:(tMR&&tMR.mimeType)||'audio/mp4'})); }catch(e){ tRecUrl=''; } }
-    let pcm=null;
-    if(tChunks.length){ try{ const recBlob=new Blob(tChunks,{type:(tMR&&tMR.mimeType)||'audio/mp4'}); const ab=await recBlob.arrayBuffer(); const ac2=new (window.AudioContext||window.webkitAudioContext)(); const buf=await ac2.decodeAudioData(ab); try{ ac2.close(); }catch(e){}
-      const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const sr=oc.createBufferSource(); sr.buffer=buf; sr.connect(oc.destination); sr.start(); pcm=(await oc.startRendering()).getChannelData(0); }catch(e){ pcm=null; } }
-    if(!pcm) pcm=Float32Array.from(st.buf.subarray(0,st.n),v=>v/32768);
-    const parts=tSplit(pcm); let text='';
-    for(let k=0;k<parts.length;k++){ TS.msg='Analyse de ta récitation… '+(k+1)+' / '+parts.length; render();
-      const t=await tRecognize(parts[k]); if(t) text+=(text?' ':'')+t; await new Promise(r=>setTimeout(r,0)); }
-    TS.fheard=''; TS.fraw=text; TS.fshow=false; TS.frms=(()=>{ const o=[]; for(let a=0;a+16000<=pcm.length&&o.length<40;a+=16000){ let e=0; for(let k=0;k<16000;k++){ const v=pcm[a+k]; e+=v*v; } o.push(Math.round(Math.sqrt(e/16000)*1000)); } return o; })(); const E=tExpected(), R=text.split(/\s+/).map(tNorm).filter(Boolean), Rq=tStripBas(R), d=Rq.length>=4?tFind(E,Rq):-1;
-    if(d<0){ TS.fheard=R.slice(0,16).join(' '); TS.msg='Je n’ai pas reconnu quel passage tu récites. Voici ce que j’ai entendu :'; TS.step='ask'; tFR=null; TS.mic='idle'; render(); return; }
-    const s0=Math.max(0,d-20), Es=E.slice(s0), A=tAlignSemi(Es,R);
-    A.st=tClass(A,Es);
-    let ok=0,er=0,f=-1,l=-1; A.st.forEach((x,i)=>{ let y=x; if(y==='miss'&&Es[i].b) y='todo'; if(y==='ok') ok++; else if(y==='bad'||y==='miss') er++; if(y!=='todo'){ if(f<0) f=i; l=i; } });
-    TS.fres={ok,er,a:f>=0?Es[f].a:0,b:l>=0?Es[l].a:0}; TS.words=[];
-    if(f>=0){ const pa=pageOfAyah(Es[f].a), pb=pageOfAyah(Es[l].a); let lo=s0+f, hi=s0+l;
-      while(lo>0&&pageOfAyah(E[lo-1].a)===pa) lo--; while(hi<E.length-1&&pageOfAyah(E[hi+1].a)===pb) hi++;
-      for(let x=lo;x<=hi;x++){ const i=x-s0; let y=(i>=0&&i<A.st.length)?A.st[i]:'todo'; if(y==='miss'&&E[x].b) y='todo'; TS.words.push({w:E[x].w,v:E[x].v,pg:pageOfAyah(E[x].a),a:E[x].a,b:E[x].b||0,st:y}); } }
-    TS.step='result'; TS.msg='';
+    if(!qlR) qlR=qlNew(); await qlFeed(tFreePcm(st),true);
+    const hyp=qlHyp(qlR), ok=tFreeFrom(hyp);
+    if(!ok){ TS.fheard=''; TS.msg='Je n’ai pas reconnu quel passage tu récites. Récite un peu plus longtemps, ou plus près du téléphone.'; TS.step='ask'; tFR=null; TS.mic='idle'; render(); return; }
+    TS.heard=hyp||' '; TS.start=true; TS.id=0; TS.step='result'; TS.msg='';
   }catch(e){ TS.msg='Analyse impossible : '+e.message; }
   tFR=null; TS.mic='idle'; render(); window.scrollTo(0,0);
 }
+
 function tMicBar(){
   const m=TS.mic, big=m==='rec'?'<span class="tfsq"></span>':(m==='loading'||m==='busy')?'<span class="tfspin"></span>':T_MIC;
   const under=m==='rec'?'<span id="tftime" class="tfpill"><span class="tfdot"></span><b>00:00</b></span>':m==='loading'?'<span class="tfpill">Préparation…</span>':m==='busy'?`<span class="tfpill">${esc(TS.msg||'Analyse…')}</span>`:'<span class="tfpill hint">Touche pour réciter</span>';
@@ -3522,7 +3537,7 @@ function tClass(A,Es){
 function tFreeResultHTML(backBtn){
   const r=TS.fres||{ok:0,er:0,a:0,b:0}, w=TS.words||[], pl=a=>{ if(!a) return ''; const q=surOfAyah(a); return SUR[q-1].fr+' · verset '+(a-sFirst[q-1]+1); };
   let pages=[], cur=null; w.forEach(x=>{ if(!cur||cur.pg!==x.pg){ cur={pg:x.pg,h:[],er:0,su:[]}; pages.push(cur); } const q=x.a?surOfAyah(x.a):0; if(q&&cur.su.indexOf(q)<0) cur.su.push(q); if(x.st==='bad'||x.st==='miss') cur.er++; if(x.b&&!(cur.inb)){ cur.h.push('<span class="tbasl">'); cur.inb=1; } if(!x.b&&cur.inb){ cur.h.push('</span>'); cur.inb=0; } cur.h.push(`<span class="tw ${x.st}">${esc(x.w)}</span>${x.v?`<span class="tn">${x.v}</span>`:''}`); }); pages.forEach(q=>{ if(q.inb){ q.h.push('</span>'); q.inb=0; } });
-  const body=pages.map(q=>`<div class="tcard"><p class="tl">${esc(q.su.map(i=>SUR[i-1].fr).join(' · '))} · Page ${q.pg}</p><div class="tv tres" lang="ar" dir="rtl">${q.h.join(' ')}</div></div>`).join('');
+  const body=`<div class="tcard tmcard">${tMPages()}</div>`;
   return `<div class="tst"><div class="thd">${backBtn}<h1>Récitation libre</h1></div>
   ${body}
   <p class="tnote tc"><span class="tw ok">vert</span> bien récité · <span class="tw bad">rouge</span> erreur · <span class="tw unk">gris foncé</span> mal entendu par l’appli · <span class="tw todo">gris clair</span> pas récité</p>
@@ -3617,7 +3632,7 @@ function testHTML(){
   if(TS.step==='setup'){
     const p0=SUR[TS.sur-1].p,p1=lastPage(TS.sur);
     return `<div class="tst"><div class="thd tstart"><span class="tbadge">${T_BRAIN}</span><h1>Test</h1></div>
-    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Sourate')}${chip('juz','Juzz')}${chip('hizb','Hizb')}</div>
+    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Sourate')}${chip('juz','Juzz')}${chip('hizb','Hizb')}${chip('free','Libre')}</div>
     ${TS.kind==='free'||TS.kind==='hizb'?'':TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
     ${TS.kind==='hizb'?`<p class="tl">Quel hizb ?</p><div class="tselw"><span class="tic">${T_BOOK}</span><select id="thz" class="tsel">${Array.from({length:60},(_,i)=>`<option value="${i+1}"${TS.hz===i+1?' selected':''}>${LANG==='ar'?'الحزب':'Hizb'} ${i+1} · ${esc(LANG==='ar'?SUR[surOfAyah(QRUB[i*4+1])-1].ar:SUR[surOfAyah(QRUB[i*4+1])-1].fr)}</option>`).join('')}</select>${T_CHEV}</div>
     <div class="tseg tsegm">${[['h','Hizb entier'],['1','1ère moitié'],['2','2ème moitié']].map(x=>`<button class="tchip" data-act="thp" data-k="${x[0]}" aria-pressed="${TS.hp===x[0]}">${x[1]}</button>`).join('')}</div>
@@ -3652,7 +3667,7 @@ Object.assign(handlers,{
   tkind(el){ TS.kind=el.dataset.k; TS.pf=''; TS.pt=''; render(); },
   thp(el){ TS.hp=el.dataset.k; render(); },
   thm(el){ TS.hm=el.dataset.k; render(); },
-  tstart(){ if(!qlSess&&!qlLoading) qlLoad().catch(()=>{ qlLoading=null; }); if(TS.kind==='free') TS.kind='sur'; if(false){ TS.free=true; const [a,b]=tFreeRange(); TS.id=a-1; TS.end=b; TS.pend=b; TS.words=null; TS.heard=''; TS.errs=[]; TS.msg=''; TS.mic='idle'; TS.step='ask'; tRecFree(); render(); window.scrollTo(0,0); return; } TS.free=false; TS.hist=[]; TS.id=0; if(!tPick()) TS.msg='Aucun verset ne convient dans ce choix. Élargis-le.'; else TS.msg=''; render(); window.scrollTo(0,0); },
+  tstart(){ if(!qlSess&&!qlLoading) qlLoad().catch(()=>{ qlLoading=null; }); if(TS.kind==='free'){ TS.free=true; const [a,b]=tFreeRange(); TS.id=a-1; TS.end=b; TS.pend=b; TS.words=null; TS.heard=''; TS.errs=[]; TS.msg=''; TS.mic='idle'; TS.step='ask'; tRecFree(); render(); window.scrollTo(0,0); return; } TS.free=false; TS.hist=[]; TS.id=0; if(!tPick()) TS.msg='Aucun verset ne convient dans ce choix. Élargis-le.'; else TS.msg=''; render(); window.scrollTo(0,0); },
   tsurah(){ TS.showS=true; render(); },
   taud(){ if(tAud&&tAudFor===TS.id&&tAudSt!=='err'&&!tAud.paused){ tAud.pause(); return; } tAudPlay(); },
   trec(){ tAudStop(); tAudUI(); if(TS.free) tFreeToggle(); else tToggleRec(); },
