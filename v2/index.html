@@ -3694,9 +3694,9 @@ function tErrCards(){
     cards.push({o:j.from,h:`<div class="terr"><div class="tt"><span class="tg e3">Moutashabih</span>${esc(sn(j.from))} · v. ${vn(j.from)} → v. ${vn(j.to)}</div><div class="td">Après le v. ${vn(j.from)} (p. ${j.pf}), tu as continué avec la suite du v. ${vn(j.to)}${surOfAyah(j.to)!==surOfAyah(j.from)?' ('+esc(sn(j.to))+')':''} (p. ${j.pt}).</div>${tail.length?`<div class="td">Suite attendue :</div><div class="tar" lang="ar" dir="rtl">${tail.map(x=>esc(x.ws.join(' '))).join(' … ')}</div>`:''}</div>`}); });
   for(let i=0;i<runs.length;i++){ const x=runs[i]; if(used.has(x)) continue;
     if(x.ws.length>=Math.max(1,tot[x.a]-1)&&tot[x.a]>=3||x.ws.length>=tot[x.a]){ let k=i; while(k+1<runs.length&&!used.has(runs[k+1])&&runs[k+1].a===runs[k].a+1&&runs[k+1].ws.length>=Math.max(1,tot[runs[k+1].a]-1)) k++;
-      const a0=x.a, a1=runs[k].a; cards.push({o:a0,h:`<div class="terr"><div class="tt"><span class="tg e2">${a0===a1?'Verset sauté':'Versets sautés'}</span>${esc(sn(a0))} · ${a0===a1?'v. '+vn(a0):'v. '+vn(a0)+' à '+vn(a1)} · p. ${pg(a0)}</div></div>`}); i=k; continue; }
+      const a0=x.a, a1=runs[k].a; cards.push({o:a0,h:`<div class="terr"><div class="tt"><span class="tg e2">${a0===a1?'Verset oublié':'Versets oubliés'}</span>${esc(sn(a0))} · ${a0===a1?'v. '+vn(a0):'v. '+vn(a0)+' à '+vn(a1)} · p. ${pg(a0)}</div></div>`}); i=k; continue; }
     const lg=x.ws.length>=4;
-    cards.push({o:x.a,h:`<div class="terr"><div class="tt"><span class="tg ${lg?'e2':'e1'}">${lg?'Passage oublié':'Erreur'}</span>${esc(sn(x.a))} · v. ${vn(x.a)} · p. ${pg(x.a)}</div><div class="tar" lang="ar" dir="rtl">${esc(x.ws.join(' '))}</div></div>`}); }
+    cards.push({o:x.a,h:`<div class="terr"><div class="tt"><span class="tg e1">Erreur</span>${esc(sn(x.a))} · v. ${vn(x.a)} · p. ${pg(x.a)}</div><div class="tar" lang="ar" dir="rtl">${esc(x.ws.join(' '))}</div></div>`}); }
   cards.sort((a,b)=>a.o-b.o);
   return `<div class="terrs"><h3>Erreurs <i${cards.length?'':' class="z"'}>${cards.length}</i></h3>${cards.length?cards.map(c=>c.h).join(''):'<p class="tnote">Aucune erreur, bravo !</p>'}</div>`;
 }
