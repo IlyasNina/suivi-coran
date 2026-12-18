@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 09h13'; /* test */
+const BUILD_TAG=' · test 10h14'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3478,7 +3478,7 @@ function tFreeLiveTick(){
     st.lastC=tChunks.length; const pcm=await tPcm(new Blob(tChunks.slice(),{type:tMR.mimeType})); await qlFeed(pcm,false); st.fail=0;
     const hyp=qlHyp(qlR);
     if(st.d==null){ const L=qlLocate(hyp,false);
-      if(L){ if(L.score>=8||(st.cand&&Math.abs(L.w-st.cand.w)<=60)){ const c=(st.cand&&st.cand.w0<=L.w0&&L.score<8)?st.cand:L, a=qlIndex().E[c.w0].a; st.d=c.w0; st.off=0; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
+      if(L){ if(L.score>=6||(st.cand&&Math.abs(L.w-st.cand.w)<=60)){ const c=(st.cand&&st.cand.w0<=L.w0&&L.score<6)?st.cand:L, a=qlIndex().E[c.w0].a; st.d=c.w0; st.off=0; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
     else { const E=tExpected(), Al=qlAlign(E,qlCol(hyp),true), cl=qlClass(Al,E); let f=-1,l=-1; cl.forEach((x,i)=>{ if(i<Al.sw) return; if(x==='ok'&&f<0) f=i; if(x!=='todo') l=i; });
       if(f>=0){ const seq=[]; for(let i=0;i<=l;i++) seq[i]=i<f?undefined:{ok:cl[i]==='ok',st:cl[i]}; tLiveSeq=seq; tLiveDraw(); } }
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
@@ -3494,13 +3494,13 @@ async function tFreeToggle(){
   const qlWas=!!qlSess; TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (73 Mo, une seule fois)…'; render();
   try{ await qlLoad(); qlIndex(); }
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message; render(); return; }
-  tRecFree(); tChunks=[]; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(1000); }catch(e){ tMR=null; }
+  tRecFree(); tChunks=[]; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(500); }catch(e){ tMR=null; }
   if(!qlWas){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg='Le modèle est prêt. Touche le bouton pour commencer.'; render(); return; }
   qlR=qlNew(); qlF=new Float32Array(0); qlFn=0;
   try{ ac.close(); }catch(_){}
   tFR={buf:null,n:0,lastC:0,busy:false,slow:0,fail:0,t:null,cap:null,wl:null,gone:false,E:qlIndex().E};
   try{ if(navigator.wakeLock) tFR.wl=await navigator.wakeLock.request('screen'); }catch(e){}
-  TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart(); tFreeDraw(); tFR.t=setInterval(tFreeLiveTick,1000);
+  TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart(); tFreeDraw(); tFR.t=setInterval(tFreeLiveTick,500);
   tFR.cap=setTimeout(tFreeStop,25*60*1000-5000);
 }
 function tFreeStop(){ clearInterval(tFTimer);
