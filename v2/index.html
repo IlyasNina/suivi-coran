@@ -2237,7 +2237,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 20h25'; /* test */
+const BUILD_TAG=' · test 21h25'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3287,7 +3287,7 @@ function tLiveDraw(){
   const cur=box.querySelector('.tlpg'), need=tLiveCurPage();
   if(cur&&+cur.dataset.p!==need){ box.innerHTML=tLivePageHTML(need); const nb=box.querySelector('.tlpg'); tLiveLayBox(nb); tLiveP1=need; window.scrollTo(0,0);
     if(document.fonts&&document.fonts.load) qFonts(need).then(()=>{ if(nb.isConnected){ tLiveLayBox(nb); tLiveDraw(); } }); }
-  const curA0=n>0&&E[n-1]?E[n-1].a:0; let fk=0; while(fk<tLiveSeq.length&&!tLiveSeq[fk]) fk++; const firstA=E[fk]?E[fk].a:0, curA=curA0!==firstA?curA0:0; /* pas de surlignage de verset tant qu'on est dans le premier */
+  const curA0=n>0&&E[n-1]?E[n-1].a:0; let fk=0; while(fk<tLiveSeq.length&&!tLiveSeq[fk]) fk++; const firstA=E[fk]?E[fk].a:0, curA=0; /* décision 18/12 : seul le dernier mot est surligné, pas le verset */
   box.querySelectorAll('[class*="qle"]').forEach(sp=>{ const m=sp.className.match(/qle(\d+)/), k=+m[1], x=tLiveSeq[k];
     const c=x?(x.st||(x.ok?'ok':'bad')):''; sp.classList.toggle('qlv',!x); sp.classList.toggle('qs-ok',c==='ok'); sp.classList.toggle('qs-bad',c==='bad'||c==='miss'); sp.classList.toggle('qs-unk',c==='unk'); sp.classList.toggle('qlcv',!!x&&curA>0&&E[k]&&E[k].a===curA); sp.classList.toggle('qlcw',!!x&&k===n-1); });
   const done=new Set(); for(let k=0;k<n;k++){ const a=E[k]&&E[k].a; if(a&&tLiveOff[a]&&k===tLiveOff[a][0]+tLiveOff[a][1]-1) done.add(a); }
