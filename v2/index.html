@@ -277,6 +277,8 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .tprange::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:linear-gradient(#fff,#E4E4E8);border:.5px solid #9A9AA0}
 .tprange::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:.5px solid #9A9AA0}
 body:has(.tlfull),html:has(.tlfull){background:#fff}.tlfull .tfpill{background:#f2f2f0}.tlive{margin-top:12px}.tlfull .tlcard{padding:0;border:0;background:#fff;box-shadow:none;margin:0}.tlfull .tlive{margin:0}.tlmut{font-style:normal;font-size:.8rem;color:#8A6412;margin-top:2px}.tjump{margin:10px 4px 12px;padding:10px 14px;border-radius:14px;background:#FBF3DC;color:#6B4E12;font-size:.92rem;line-height:1.4}.trep{position:relative}
+.tmn{display:flex;flex-direction:column;gap:14px;margin-top:18px}.tmc{display:flex;gap:16px;align-items:center;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px 20px;box-shadow:0 6px 18px rgba(120,100,60,.10);color:#14211D;font:inherit;cursor:pointer}.tmc b{font-size:1.15rem;line-height:1.25}.tmi{flex:none;width:64px;height:64px;border-radius:50%;background:linear-gradient(#3F8A74,#2F6B5A);color:#fff;display:flex;align-items:center;justify-content:center}.tmi span{display:block;width:30px;height:30px}
+
 body:has(.trs),html:has(.trs){background:#fff}body:has(.trs) .nav{display:none!important}
 .trs{padding:0 0 96px;background:#fff}.trh{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:20;background:#fff;padding:6px 0 4px}.trtop{position:static!important;margin:0!important;padding:4px 6px!important;background:#fff!important;flex:1}
 .trpg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px}.trpg::-webkit-scrollbar{display:none}.trsl{flex:0 0 100%;min-width:0;scroll-snap-align:center;box-sizing:border-box;padding:0 8px}
@@ -2250,7 +2252,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 21h52'; /* test */
+const BUILD_TAG=' · test 21h58'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2701,7 +2703,7 @@ const handlers={
   vplay(el){ vclose(); const d=document.createElement('div'); d.className='vplayer'; d.id='vplayer'; d.innerHTML='<button class="vclose" data-act="vclose" aria-label="Fermer">×</button><video controls autoplay playsinline></video>'; const v=d.querySelector('video'); v.poster=el.dataset.poster; v.src=el.dataset.src; document.body.appendChild(d); const p=v.play(); if(p&&p.catch) p.catch(()=>{}); },
   vclose(){ vclose(); },
   back(){ pickW=false; if(setOpen){ setOpen=false; render(); window.scrollTo(0,0); return; } if(helpOpen){ helpOpen=false; render(); window.scrollTo(0,0); return; } hidePicker(); hideCreator(); go(()=>{ if(tab==='reglages'&&screen==='profile'){ tab='suivi'; resetUI(); return; } if(tab==='loop'&&screen==='profile'){ tab='plan'; resetUI(); return; } screen='home'; history=[]; resetUI(); }); },
-  tab(el){ go(()=>{ pickW=false; const t=el.dataset.tab; helpOpen=false; setOpen=false; resetUI(); if(t==='quran'){ qPop=!qPop; return; } qPop=false; if(t==='test'){ main='test'; return; } if(t==='seance'){ main='seance'; tab='plan'; screen='home'; return; } if(t==='plan'){ main='plan'; tab='plan'; } else if(t==='reglages'){ main='suivi'; tab='reglages'; } else { main='suivi'; tab='suivi'; } }); },
+  tab(el){ go(()=>{ pickW=false; const t=el.dataset.tab; helpOpen=false; setOpen=false; resetUI(); if(t==='quran'){ qPop=!qPop; return; } qPop=false; if(t==='test'){ main='test'; if(TS.step==='setup') TS.menu=true; return; } if(t==='seance'){ main='seance'; tab='plan'; screen='home'; return; } if(t==='plan'){ main='plan'; tab='plan'; } else if(t==='reglages'){ main='suivi'; tab='reglages'; } else { main='suivi'; tab='suivi'; } }); },
   brush(el){ brush=el.dataset.st; render(); },
   loop(){ go(()=>{ tab='loop'; resetUI(); }); },
   info(el){ const p=document.getElementById(el.dataset.t); if(!p) return; p.hidden=!p.hidden; el.setAttribute('aria-expanded',String(!p.hidden)); },
@@ -2953,7 +2955,7 @@ function fragHTML(){
   return `<div class="notice"><p><b>${L.length>1?'Pages à marquer comme fragiles ?':'Page à marquer comme fragile ?'}</b><br>Au test, tu as souvent eu faux sur ${L.length>1?'ces passages':'ce passage'} :</p>
     ${L.map(it=>`<div class="row2" style="align-items:center;justify-content:space-between;gap:8px"><span>${esc(itemLabel(it))} · ${o[it.id].e} fois faux</span><span><button class="btn primary" data-act="fragok" data-id="${it.id}">Marquer fragile</button> <button class="link" data-act="fragno" data-id="${it.id}">Ignorer</button></span></div>`).join('')}</div>`;
 }
-const TS={hist:[],step:'setup',kind:'sur',sur:2,juz:1,hz:1,hp:'h',hm:'r',free:false,fsz:'h',fh:2,fhalf:3,pf:'',pt:'',id:0,end:0,showS:false,mic:'idle',msg:'',words:null,extras:[],heard:'',nq:0,good:0,bad:0};
+const TS={menu:true,hist:[],step:'setup',kind:'sur',sur:2,juz:1,hz:1,hp:'h',hm:'r',free:false,fsz:'h',fh:2,fhalf:3,pf:'',pt:'',id:0,end:0,showS:false,mic:'idle',msg:'',words:null,extras:[],heard:'',nq:0,good:0,bad:0};
 const TRANGE={}; 
 function tSurRange(s){ const a=sFirst[s-1]; return [a,a+QDATA[s-1].length-1]; }
 function tHizbRange(){
@@ -3816,10 +3818,16 @@ function testHTML(){
   const backBtn=(TS.step!=='setup')?'<button class="back" data-act="tprev" aria-label="Retour"></button>':'';
   const sels=(id,n,lab)=>`<div class="tselw"><span class="tic">${T_BOOK}</span><select id="${id}" class="tsel">${Array.from({length:n},(_,i)=>`<option value="${i+1}"${(id==='tjuz'?TS.juz:TS.sur)===i+1?' selected':''}>${lab(i+1)}</option>`).join('')}</select>${T_CHEV}</div>`;
   const chip=(k,l)=>`<button class="tchip" data-act="tkind" data-k="${k}" aria-pressed="${TS.kind===k}">${l}</button>`;
+  if(TS.step==='setup'&&TS.menu){
+    const mc=T_MIC.replace(/style='[^']*'/,"style='width:100%;height:100%;fill:currentColor'"), bk=T_BOOK.replace('<svg',"<svg fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round' style='width:100%;height:100%'");
+    const card=(act,ic,t)=>`<button class="tmc" data-act="${act}"><span class="tmi"><span>${ic}</span></span><b>${t}</b></button>`;
+    return `<div class="tst"><div class="thd tstart"><span class="tbadge">${T_BRAIN}</span><h1>Test</h1></div>
+    <div class="tmn">${card('tmfree',mc,'Tu récites et je te corrige')}${card('tmverse',bk,'Je te donne un verset et tu continues')}</div></div>`;
+  }
   if(TS.step==='setup'){
     const p0=SUR[TS.sur-1].p,p1=lastPage(TS.sur);
-    return `<div class="tst"><div class="thd tstart"><span class="tbadge">${T_BRAIN}</span><h1>Test</h1></div>
-    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Sourate')}${chip('juz','Juzz')}${chip('hizb','Hizb')}${chip('free','Récitation libre')}</div>
+    return `<div class="tst"><div class="thd"><button class="back" data-act="tmenu" aria-label="Retour"></button><h1>Test</h1></div>
+    <div class="tcard"><p class="tl">Que veux-tu réviser ?</p><div class="tseg">${chip('sur','Sourate')}${chip('juz','Juzz')}${chip('hizb','Hizb')}</div>
     ${TS.kind==='free'||TS.kind==='hizb'?'':TS.kind==='juz'?sels('tjuz',30,n=>{ const j=JUZ.find(x=>x.num===n), nm=j?j.fr.replace(/^Juzz /,''):''; return 'Juzz '+n+(nm?' · '+nm:''); }):sels('tsur',114,n=>n+'. '+SUR[n-1].fr)}
     ${TS.kind==='hizb'?`<p class="tl">Quel hizb ?</p><div class="tselw"><span class="tic">${T_BOOK}</span><select id="thz" class="tsel">${Array.from({length:60},(_,i)=>`<option value="${i+1}"${TS.hz===i+1?' selected':''}>${LANG==='ar'?'الحزب':'Hizb'} ${i+1} · ${esc(LANG==='ar'?SUR[surOfAyah(QRUB[i*4+1])-1].ar:SUR[surOfAyah(QRUB[i*4+1])-1].fr)}</option>`).join('')}</select>${T_CHEV}</div>
     <div class="tseg tsegm">${[['h','Hizb entier'],['1','1ère moitié'],['2','2ème moitié']].map(x=>`<button class="tchip" data-act="thp" data-k="${x[0]}" aria-pressed="${TS.hp===x[0]}">${x[1]}</button>`).join('')}</div>
@@ -3873,8 +3881,11 @@ Object.assign(handlers,{
   tnext(){ if(tMR&&tMR.state==='recording'){ tMR.onstop=null; tMR.stop(); tStream&&tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; } tPick(); render(); },
   tprev(){ tFreeAbort(); if(tMR&&tMR.state==='recording'){ tMR.onstop=null; tMR.stop(); tStream&&tStream.getTracks().forEach(t=>t.stop()); }
     TS.mic='idle'; TS.msg='';
-    TS.hist=[]; TS.step='setup'; TS.showS=false; render(); window.scrollTo(0,0); },
-  tsetup(){ tFreeAbort(); if(tMR&&tMR.state==='recording'){ tMR.onstop=null; tMR.stop(); tStream&&tStream.getTracks().forEach(t=>t.stop()); } TS.mic='idle'; TS.step='setup'; TS.msg=''; render(); },
+    TS.hist=[]; TS.step='setup'; TS.menu=true; TS.showS=false; render(); window.scrollTo(0,0); },
+  tmenu(){ TS.menu=true; render(); window.scrollTo(0,0); },
+  tmfree(){ TS.kind='free'; TS.pf=''; TS.pt=''; TS.menu=false; handlers.tstart(); },
+  tmverse(){ TS.menu=false; if(TS.kind==='free') TS.kind='sur'; render(); window.scrollTo(0,0); },
+  tsetup(){ TS.menu=true; tFreeAbort(); if(tMR&&tMR.state==='recording'){ tMR.onstop=null; tMR.stop(); tStream&&tStream.getTracks().forEach(t=>t.stop()); } TS.mic='idle'; TS.step='setup'; TS.msg=''; render(); },
   tword(el){ const w=TS.words[+el.dataset.i]; if(!w) return; w.st=(w.st==='ok')?'bad':'ok'; if(!TS.heard) w.st=(w.st==='ok')?'ok':'bad'; render(); },
   fragok(el){ const id=el.dataset.id, P=state.profiles[pk]; if(!P) return; P.marks[id]='o'; delete P.fresh[id]; const o=terrLoad(); delete o[id]; terrSave(o); save(); render(); },
   fragno(el){ const o=terrLoad(); delete o[el.dataset.id]; terrSave(o); render(); },
