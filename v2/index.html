@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 16h44'; /* test */
+const BUILD_TAG=' · test 16h54'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2297,7 +2297,7 @@ function render(){
   qbackEl.hidden=(main!=='muta');
   if(main==='muta'){ app.hidden=true; mutaHost.hidden=false; ensureMuta(); }
   else if(main==='quran'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=quranHTML(); afterQuran(); }
-  else if(main==='test'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=testHTML(); document.body.classList.toggle('tlon',TS.step==='ask'&&TS.mic==='rec'); if(TS.step==='result') tMushaf(); else if(TS.step==='ask'&&TS.mic==='rec'&&document.querySelector('#tlive .tlpg')) tLiveLayout(); }
+  else if(main==='test'){ mutaHost.hidden=true; app.hidden=false; app.innerHTML=testHTML(); document.body.classList.toggle('tlon',TS.step==='ask'&&TS.mic==='rec'); tWakeSync(); if(TS.step==='result') tMushaf(); else if(TS.step==='ask'&&TS.mic==='rec'&&document.querySelector('#tlive .tlpg')) tLiveLayout(); }
   else { mutaHost.hidden=true; app.hidden=false; app.innerHTML=helpOpen?helpHTML():setOpen?gsetHTML():(screen==='home'?((main==='seance'&&state.teacher)?seanceHTML():homeHTML()):profileHTML())+creditHTML(); }
   navEl.innerHTML=navHTML();
   window.scrollTo(0,y);
@@ -3368,6 +3368,12 @@ handlers.tshare=async function(){ if(!tRecUrl) return; try{
   if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; }
   const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
 }catch(e){ if(e&&e.name!=='AbortError') alert('Partage impossible : '+e.message); } };
+/* pendant la récitation, l'écran ne doit pas se mettre en veille (sinon l'iPhone coupe le micro) */
+let tWL=null, tWLreq=false;
+function tWakeSync(){ const want=main==='test'&&(TS.mic==='rec'||TS.mic==='busy'||TS.mic==='loading');
+  if(want&&!tWL&&!tWLreq&&navigator.wakeLock&&document.visibilityState==='visible'){ tWLreq=true; navigator.wakeLock.request('screen').then(l=>{ tWLreq=false; tWL=l; l.addEventListener('release',()=>{ if(tWL===l) tWL=null; }); if(!(main==='test'&&(TS.mic==='rec'||TS.mic==='busy'||TS.mic==='loading'))){ try{ l.release(); }catch(_){} } }).catch(()=>{ tWLreq=false; }); }
+  if(!want&&tWL){ const l=tWL; tWL=null; try{ l.release(); }catch(_){} } }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') tWakeSync(); });
 function tRecFree(){ if(tRecUrl){ try{ URL.revokeObjectURL(tRecUrl); }catch(e){} tRecUrl=''; } if(tOrigUrl){ try{ URL.revokeObjectURL(tOrigUrl); }catch(e){} tOrigUrl=''; } }
 async function tToggleRec(){
   if(TS.mic==='rec'){ if(tMR&&tMR.state==='recording') tMR.stop(); return; }
