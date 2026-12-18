@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 17h06'; /* test */
+const BUILD_TAG=' · test 17h15'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3172,7 +3172,8 @@ function qlClass(Al,E){
     /* mots sautés : rien entendu à leur place, alors que les mots d'avant et d'après sont justes (quelle que soit la longueur) */
     let tot=0,heard=0; for(let k=i;k<j;k++){ tot+=Math.max(1,qlCol(E[k].ph).length); heard+=(Al.hr[k]||'').length; } const skipped=len>=3&&heard<=0.3*tot;
     /* un seul mot dont l'appli a seulement perdu des sons (rien de faux entendu) : mal entendu → gris, pas rouge */
-    const lostOnly=len===1&&Al.sb&&Al.sb[i]===0&&Al.ins[i]===0&&(Al.hr[i]||'').length>0;
+    const hw=Al.hr[i]||'', rw=qlCol(E[i].ph||''), sk=[...new Set(rw.replace(/[َُِڇٓۥۦا]/g,''))];
+    const lostOnly=len===1&&Al.sb&&Al.sb[i]===0&&Al.ins[i]===0&&hw.length>0&&(hw.length>=0.4*rw.length||(sk.length<=2&&sk.some(c=>hw.includes(c))));
     if(inner&&!lostOnly&&(skipped||(len===1&&r[i]>0.5)||(len>=2&&len<=6))) for(let k=i;k<j;k++) st[k]='bad';
     i=j; }
   return st;
@@ -3559,25 +3560,27 @@ function tFreeAbort(){ clearInterval(tFTimer); if(tFR) tFreeCapStop(); if(tMR&&t
 /* passages reconnus dans la récitation : on suit les sauts vers l'avant, et on retrouve aussi ce qui a été récité avant un saut */
 function tFreeSegs(H,depth){
   const L=qlLocate(H,false); if(!L) return null;
-  const E=qlIndex().E, ST=new Map(); let d=L.w0, hs=H, prevEnd=-1, lo=-1, hi=-1, pre=0, first=-1;
+  const E=qlIndex().E, ST=new Map(); let lo=-1, hi=-1, pre=0, first=-1, prevEnd=-1;
+  const run=(d,hs)=>{ const Es=E.slice(d,d+Math.ceil(hs.length/2)+300), Al=qlAlign(Es,hs,true), cl=qlClass(Al,Es); let f=-1,l=-1; cl.forEach((x,i)=>{ if(x!=='todo'&&i>=Al.sw){ if(f<0) f=i; l=i; } }); return {d,hs,Al,cl,f,l}; };
+  const put=(S,from,to)=>{ for(let i=from;i<=to;i++){ const o=ST.get(S.d+i); if(!o||o!=='ok') ST.set(S.d+i,S.cl[i]); } if(lo<0||S.d+from<lo) lo=S.d+from; hi=Math.max(hi,S.d+to); };
+  let S=run(L.w0,H); if(S.f<0) return null; pre=S.Al.hj0; first=S.d+S.f;
   for(let seg=0;seg<15;seg++){
-    const Es=E.slice(d,d+Math.ceil(hs.length/2)+300), Al=qlAlign(Es,hs,true), cl=qlClass(Al,Es);
-    let f=-1,l=-1; cl.forEach((x,i)=>{ if(x!=='todo'&&i>=Al.sw){ if(f<0) f=i; l=i; } }); if(f<0) break;
-    if(seg===0){ pre=Al.hj0; first=d+f; }
-    if(prevEnd>=0) for(let x=prevEnd+1;x<d+f;x++) if(!E[x].b) ST.set(x,'bad');
-    let g=-1,run=0; for(let i=f;i<=l;i++){ if(cl[i]==='ok'){ if(++run>=3) g=i; } else run=0; }
-    let used=Al.hj0; for(let i=Al.sw;i<=g;i++) used+=(Al.hr[i]||'').length;
-    const rest=g>=0?hs.slice(used):'', L2=(g>=0&&l-g>=4&&rest.length>=25)?qlLocate(rest,false):null;
-    const jump=L2&&L2.w0>d+g-10&&L2.w0<d+g+600;
-    const end=jump?g:l; for(let i=f;i<=end;i++) if(!ST.has(d+i)||ST.get(d+i)==='bad') ST.set(d+i,cl[i]);
-    if(lo<0) lo=d+f; hi=Math.max(hi,d+end);
-    if(!jump) break;
-    prevEnd=d+g; d=Math.max(L2.w0,d+g+1); hs=rest;
+    if(prevEnd>=0) for(let x=prevEnd+1;x<S.d+S.f;x++) if(!E[x].b&&!ST.has(x)) ST.set(x,'bad');
+    /* fin du passage reconnu : dernier groupe d'au moins 3 mots justes ; ce qui suit est-il ailleurs (saut ou reprise) ? */
+    let g=-1,rn=0; for(let i=S.f;i<=S.l;i++){ if(S.cl[i]==='ok'){ if(++rn>=3) g=i; } else rn=0; }
+    let used=S.Al.hj0; for(let i=S.Al.sw;i<=g;i++) used+=(S.Al.hr[i]||'').length;
+    const rest=g>=0?S.hs.slice(used):'', L2=(g>=0&&S.l-g>=4&&rest.length>=25)?qlLocate(rest,false):null;
+    let N=null; if(L2&&L2.w0>S.d+g-250&&L2.w0<S.d+g+600&&Math.abs(L2.w0+40-(S.d+g))>3){ N=run(Math.max(0,L2.w0),rest); if(N.f<0) N=null; }
+    if(!N){ put(S,S.f,S.l); break; }
+    /* on recalcule ce passage avec exactement ses sons (ceux d'avant le passage suivant) */
+    const cut=used+N.Al.hj0, P=run(S.d,S.hs.slice(0,cut));
+    if(P.f>=0){ put(P,P.f,P.l); prevEnd=P.d+P.l; } else { put(S,S.f,g); prevEnd=S.d+g; }
+    S=N;
   }
   if(lo<0) return null;
   /* des sons au début qui n'ont pas été placés : récitation avant un saut */
   if(pre>=25&&depth<3){ const P=tFreeSegs(H.slice(0,pre),depth+1);
-    if(P&&P.hi<first&&first-P.hi<600){ P.ST.forEach((v,k)=>ST.set(k,v)); for(let x=P.hi+1;x<first;x++) if(!E[x].b&&!ST.has(x)) ST.set(x,'bad'); lo=Math.min(lo,P.lo); } }
+    if(P&&P.lo<first&&first-P.lo<800){ P.ST.forEach((v,k)=>{ const o=ST.get(k); if(!o||(o!=='ok'&&v==='ok')) ST.set(k,v); }); for(let x=P.hi+1;x<first;x++) if(!E[x].b&&!ST.has(x)) ST.set(x,'bad'); lo=Math.min(lo,P.lo); hi=Math.max(hi,P.hi); } }
   return {ST,lo,hi};
 }
 function tFreeFrom(hyp){
