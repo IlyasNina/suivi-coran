@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 17h37'; /* test */
+const BUILD_TAG=' · test 18h31'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3081,6 +3081,11 @@ const QL_SH={"cached_key_0":[256,1,128,1],"cached_nonlin_attn_0":[1,1,256,144,1]
 const QL_TOK=["ؙ","ء","ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ـ","ف","ق","ك","ل","م","ن","ه","و","ي","َ","ُ","ِ","ٲ","ڇ","ں","ۜ","ۥ","ۦ","۪","۾","ءَ","ءُ","ءِ","اا","بَ","بُ","بِ","بڇ","تت","تَ","تُ","تِ","ثَ","ثُ","ثِ","جَ","جُ","جِ","جڇ","حح","حَ","حُ","حِ","خَ","خُ","خِ","دَ","دُ","دِ","دڇ","ذَ","ذُ","ذِ","رر","رَ","رُ","رِ","ر۪","زَ","زُ","زِ","سس","سَ","سُ","سِ","شَ","شُ","شِ","صَ","صُ","صِ","ضَ","ضُ","ضِ","طَ","طُ","طِ","طڇ","ظَ","ظُ","ظِ","عَ","عُ","عِ","غَ","غُ","غِ","ــ","فف","فَ","فُ","فِ","قَ","قُ","قِ","قڇ","كك","كَ","كُ","كِ","لل","لَ","لُ","لِ","لۜ","مَ","مُ","مِ","نؙ","نَ","نُ","نِ","نۜ","هَ","هُ","هِ","وو","وَ","وُ","وِ","يي","يَ","يُ","يِ","ۥۥ","ۦۦ","ااۜ","ببَ","ببُ","ببِ","ببڇ","تتَ","تتُ","تتِ","ثثَ","ثثُ","ثثِ","ججَ","ججُ","ججِ","ججڇ","ححَ","ححِ","خخَ","خخِ","ددَ","ددُ","ددِ","ددڇ","ذذَ","ذذُ","ذذِ","ررَ","ررُ","ررِ","ززَ","ززُ","ززِ","سسَ","سسُ","سسِ","ششَ","ششُ","ششِ","صصَ","صصُ","صصِ","ضضَ","ضضُ","ضضِ","ططَ","ططُ","ططِ","ظظَ","ظظُ","ظظِ","ععَ","ععُ","ععِ","ففَ","ففُ","ففِ","ققَ","ققُ","ققِ","ققڇ","ككَ","ككُ","ككِ","للَ","للُ","للِ","ممم","ننن","ههَ","ههُ","ههِ","ووو","ووَ","ووُ","ووِ","ييي","ييَ","ييُ","ييِ","ںںں","۾۾۾","اااا","وووَ","وووُ","وووِ","يييَ","يييُ","ۥۥۥۥ","ۦۦۦۦ","ااااا","ممممَ","ممممُ","ممممِ","ننننَ","ننننُ","ننننِ","ييييي","ۥۥۥۥۥ","ۦۦۦۦۦ","اااااا","ۥۥۥۥۥۥ","ۦۦۦۦۦۦ"];
 const QL_BASE='ql/';
 let qlSess=null, qlLoading=null, qlPh=null;
+/* modèle de reconnaissance : TajweedFormer V4 (Quran Lab, gratuit, licence NPL-1.3). Il tourne dans le téléphone ; la clé web est publique et ne marche que depuis ce site. Mettre false pour revenir à l'ancien modèle. */
+const QL_V4=true, QL4_KEY='qlk_v1_kwtd2qo22ogv_S3rOfLpPPMY-YL4B9fXiFZ';
+const QL4_MAP={a:'َ',i:'ِ',u:'ُ',aa:'َا',ii:'ِۦ',uu:'ُۥ'};
+/* les sons entendus par V4 -> la même écriture que les références (voyelles brèves/longues, ں) */
+function ql4Str(tokens){ let s=''; for(const t of tokens){ const n=t.name; if(n==='|'||n==='<blk>'||n==='<foreign>') continue; s+=(QL4_MAP[n]||n); } return s; }
 /* les sons de chaque verset sont rangés par « mots prononcés », qui ne tombent pas toujours sur les mots écrits
    (ex. « وسطا لتكونوا » prononcés d'un trait) : on recoupe les sons du verset mot écrit par mot écrit, en suivant les lettres */
 const qlPhW=new Map();
@@ -3113,7 +3118,8 @@ function qlFbank(x,t0,t1){ const N=x.length, F=new Float32Array(Math.max(0,t1-t0
     tFft(re,im); for(let k=0;k<256;k++) p[k]=re[k]*re[k]+im[k]*im[k];
     for(let m=0;m<80;m++){ let s=0; const row=qlBanks[m]; for(let k=0;k<256;k++) s+=row[k]*p[k]; F[(t-t0)*80+m]=Math.log(Math.max(s,eps)); } }
   return F; }
-function qlNew(){ const st={}; for(const k in QL_SH){ const s=QL_SH[k], z=s.pop(); let n=1; s.forEach(d=>n*=d); s.push(z);
+function qlNew(){ if(QL_V4) return {v4:true,ses:null,loop:null,tok:[],pushed:0,ids:[]};
+  const st={}; for(const k in QL_SH){ const s=QL_SH[k], z=s.pop(); let n=1; s.forEach(d=>n*=d); s.push(z);
     st[k]=z?new window.ort.Tensor('float32',new Float32Array(n),s.slice(0,-1)):new window.ort.Tensor('int64',new BigInt64Array(1),[1]); }
   return {s:st,done:0,prev:-1,ids:[]}; }
 /* analyse les morceaux de 61 images complets (avance de 48) ; fin=true : on complète la fin avec du silence */
@@ -3126,9 +3132,9 @@ async function qlStep(R,F,T,fin){
     for(const k in R.s) R.s[k]=o['new_'+k];
     R.done+=48; }
   return R; }
-function qlHyp(R){ return R.ids.map(k=>QL_TOK[k]).join(''); }
+function qlHyp(R){ if(R&&R.v4) return ql4Str(R.tok); return R.ids.map(k=>QL_TOK[k]).join(''); }
 /* alignement phonétique : les allongements sont comparés sans leur durée */
-const qlCol=s=>s.replace(/ا+/g,'ا').replace(/ۥ+/g,'ۥ').replace(/ۦ+/g,'ۦ');
+const qlCol=s=>{ s=s.replace(/ا+/g,'ا').replace(/ۥ+/g,'ۥ').replace(/ۦ+/g,'ۦ'); if(QL_V4) s=s.replace(/[ڇ۾ـ۪ۜ]/g,'').replace(/([\u0621-\u064A\u06BA])\1+/g,'$1'); return s; };
 /* E : mots attendus {ph}, hyp : phonèmes entendus. Renvoie par mot le taux d'erreur r et ce qui a été entendu (hr) ; la fin du texte attendu est libre. */
 function qlAlign(E,hyp,fr){
   hyp=qlCol(hyp); const words=E.map(e=>qlCol(e.ph)); const n=hyp.length; let ref='', own=[];
@@ -3182,13 +3188,14 @@ async function qlLoad(onProg){
   if(qlSess) return;
   if(!qlLoading) qlLoading=(async()=>{
     const bases=[new URL('vendor/ort/',location.href).href,'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/','https://unpkg.com/onnxruntime-web@1.30.0/dist/'];
-    if(!window.ort){ let err; for(const b of bases){ try{ await tScript(b+(b.indexOf('/vendor/ort/')>=0?'ort.wasm.min.js':'ort.min.js')); err=null; break; }catch(e){ err=e; } } if(err) throw err; }
-    window.ort.env.wasm.numThreads=1; window.ort.env.wasm.proxy=false;
+    if(!QL_V4&&!window.ort){ let err; for(const b of bases){ try{ await tScript(b+(b.indexOf('/vendor/ort/')>=0?'ort.wasm.min.js':'ort.min.js')); err=null; break; }catch(e){ err=e; } } if(err) throw err; }
+    if(!QL_V4){ window.ort.env.wasm.numThreads=1; window.ort.env.wasm.proxy=false; }
     const get=async(name,json)=>{ const url=new URL(QL_BASE+name,location.href).href; let cache=null; try{ cache=await caches.open('ql-v1'); }catch(e){}
       if(cache){ const hit=await cache.match(url); if(hit) return json?hit.json():hit.arrayBuffer(); }
       const r=await fetch(url); if(!r.ok) throw new Error('Téléchargement impossible ('+r.status+')'); if(cache){ try{ await cache.put(url,r.clone()); }catch(e){} }
       return json?r.json():r.arrayBuffer(); };
     qlPh=await get('ph.json',true);
+    if(QL_V4){ await ql4Init(); return; }
     let buf=await get('model.int8.onnx',false), last;
     for(let n=0;n<2;n++){ if(n) await new Promise(r=>setTimeout(r,2500));
       for(const b of bases){ try{ window.ort.env.wasm.wasmPaths=b; qlSess=await window.ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm'],graphOptimizationLevel:'basic'}); buf=null; return; }
@@ -3197,6 +3204,27 @@ async function qlLoad(onProg){
   })().catch(e=>{ qlLoading=null; throw e; });
   return qlLoading;
 }
+
+/* ---- modèle V4 (Quran Lab) ---- */
+let ql4Client=null, ql4Closing=null;
+function ql4Script(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.crossOrigin='anonymous'; s.onload=res; s.onerror=()=>rej(new Error('Impossible de charger '+src)); document.head.appendChild(s); }); }
+async function ql4Init(){
+  if(!window.QuranLab){ try{ await ql4Script('https://web.quranlab.ai/4/loader.js'); }catch(e){ await ql4Script('https://web2.quranlab.ai/4/loader.js'); } }
+  if(!ql4Client) ql4Client=await window.QuranLab.TajweedClient.create({key:QL4_KEY});
+  qlSess=await ql4Client.model();
+}
+/* envoie au modèle seulement la nouvelle partie du son ; les sons entendus arrivent par petits paquets de 320 ms */
+async function ql4Feed(pcm,fin){
+  const R=qlR; if(!R||!R.v4) return;
+  if(ql4Closing){ try{ await ql4Closing; }catch(e){} ql4Closing=null; }
+  if(!R.ses){ R.ses=qlSess.session(); R.loop=(async()=>{ try{ for await(const ch of R.ses.chunks){ R.tok=ch.decoded.tokens; R.n=(R.n||0)+1; } }catch(e){ R.err=e; } })(); }
+  if(R.err) throw R.err;
+  if(pcm.length>R.pushed){ R.ses.push(pcm.subarray(R.pushed)); R.pushed=pcm.length; }
+  if(fin){ try{ await R.ses.finish(); }catch(e){} await R.loop; }
+  else await new Promise(r=>setTimeout(r,250));
+}
+/* on libère la session du modèle quand on recommence (une seule à la fois) */
+async function ql4Close(){ const R=qlR; if(R&&R.v4&&R.ses){ const s=R.ses; R.ses=null; try{ await s.finish(); }catch(e){} try{ await R.loop; }catch(e){} } }
 
 /* coupe l'enregistrement long en morceaux de 25 s environ, au moment le plus silencieux */
 function tSplit(pcm){
@@ -3265,7 +3293,7 @@ function tLiveDraw(){
 function tLiveStop(){ clearInterval(tLiveT); tLiveT=null; }
 function tLiveStart(){
   tLiveStop(); tLiveP=null; tLiveSeq=[]; tLiveFail=0; tLiveSlow=0; tLiveDraw();
-  qlR=qlNew(); qlF=new Float32Array(0); qlFn=0;
+  ql4Closing=ql4Close(); qlR=qlNew(); qlF=new Float32Array(0); qlFn=0;
   tLiveT=setInterval(()=>{
     if(!(tMR&&tMR.state==='recording'&&TS.mic==='rec')){ tLiveStop(); return; }
     if(tLiveP||!tChunks.length) return;
@@ -3336,6 +3364,7 @@ async function tPcm(blob){
 }
 /* on ne calcule que les nouvelles images du son, et on fait avancer le modèle (il garde sa mémoire d'un morceau à l'autre) */
 async function qlFeed(pcm,fin){
+  if(QL_V4) return ql4Feed(pcm,fin);
   const N=pcm.length, T=fin?Math.floor((N+80)/160):Math.max(0,Math.floor((N-280)/160)+1);
   if(T>qlFn){ const G=new Float32Array(T*80); G.set(qlF); G.set(qlFbank(pcm,qlFn,T),qlFn*80); qlF=G; qlFn=T; }
   await qlStep(qlR,qlF,qlFn,fin);
@@ -3403,7 +3432,7 @@ async function tToggleRec(){
   if(TS.mic==='loading'||TS.mic==='busy') return;
   try{ tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}); }
   catch(e){ TS.msg='Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.'; render(); return; }
-  TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (73 Mo, une seule fois)…'; render();
+  TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (55 Mo, une seule fois)…'; render();
   const qlWas=!!qlSess;
   try{ await qlLoad(); }
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message+'. Vérifie ta connexion.'; render(); return; }
@@ -3545,12 +3574,12 @@ async function tFreeToggle(){
   try{ tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}); }
   catch(e){ try{ ac&&ac.close(); }catch(_){} TS.msg='Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.'; render(); return; }
   if(!ac){ tStream.getTracks().forEach(t=>t.stop()); TS.msg='Ce navigateur ne permet pas l’enregistrement continu.'; render(); return; }
-  const qlWas=!!qlSess; TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (73 Mo, une seule fois)…'; render();
+  const qlWas=!!qlSess; TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (55 Mo, une seule fois)…'; render();
   try{ await qlLoad(); qlIndex(); }
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message; render(); return; }
   tRecFree(); tChunks=[]; tGain=0; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(500); }catch(e){ tMR=null; }
   if(!qlWas){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg='Le modèle est prêt. Touche le bouton pour commencer.'; render(); return; }
-  qlR=qlNew(); qlF=new Float32Array(0); qlFn=0;
+  ql4Closing=ql4Close(); qlR=qlNew(); qlF=new Float32Array(0); qlFn=0;
   try{ ac.close(); }catch(_){}
   tFR={buf:null,n:0,lastC:0,busy:false,slow:0,fail:0,t:null,cap:null,wl:null,gone:false,E:qlIndex().E};
   try{ if(navigator.wakeLock) tFR.wl=await navigator.wakeLock.request('screen'); }catch(e){}
@@ -5482,7 +5511,7 @@ const G=[
 ['Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.','الميكروفون محظور. افتح التطبيق في سفاري (وليس في نافذة مدمجة) واسمح بالميكروفون.'],
 ['Préparation du modèle de reconnaissance (19 Mo, une seule fois)…','جارٍ تحضير نموذج التعرّف (19 ميغابايت، مرة واحدة فقط)…'],
 ['Le modèle est prêt. Touche « Réciter » pour commencer.','النموذج جاهز. اضغط على زر التلاوة لتبدأ.'],
-['Préparation du modèle de reconnaissance (73 Mo, une seule fois)…','جارٍ تحضير نموذج التعرّف (73 ميغابايت، مرة واحدة فقط)…'],
+['Préparation du modèle de reconnaissance (55 Mo, une seule fois)…','جارٍ تحضير نموذج التعرّف (73 ميغابايت، مرة واحدة فقط)…'],
 ['Le modèle n’a pas pu être chargé : {}. Vérifie ta connexion.','تعذّر تحميل النموذج: {}. تحقّق من اتصالك.'],
 ['Analyse de ta récitation…','جارٍ تحليل تلاوتك…'],['Analyse impossible : {}','تعذّر التحليل: {}'],
 ['Récite la suite du verset, puis touche « Arrêter ».','اتلُ تتمّة الآية، ثم المس «إيقاف».'],
