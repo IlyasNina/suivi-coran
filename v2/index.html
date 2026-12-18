@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 21h40'; /* test */
+const BUILD_TAG=' · test 08h28'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3108,31 +3108,35 @@ function qlHyp(R){ return R.ids.map(k=>QL_TOK[k]).join(''); }
 /* alignement phonétique : les allongements sont comparés sans leur durée */
 const qlCol=s=>s.replace(/ا+/g,'ا').replace(/ۥ+/g,'ۥ').replace(/ۦ+/g,'ۦ');
 /* E : mots attendus {ph}, hyp : phonèmes entendus. Renvoie par mot le taux d'erreur r et ce qui a été entendu (hr) ; la fin du texte attendu est libre. */
-function qlAlign(E,hyp){
+function qlAlign(E,hyp,fr){
   hyp=qlCol(hyp); const words=E.map(e=>qlCol(e.ph)); const n=hyp.length; let ref='', own=[];
   const lim=Math.min(1e9, Math.ceil(n*1.6)+400);
   for(let k=0;k<words.length&&ref.length<lim;k++){ ref+=words[k]; for(let c=0;c<words[k].length;c++) own.push(k); }
   const m=ref.length, K=words.length, errs=new Array(K).fill(0), ins=new Array(K).fill(0), hr=new Array(K).fill(''), B=350, W=2*B+1;
   if(!n||!m) return {r:new Array(K).fill(1),hr,n:0,last:-1};
-  const INF=30000; let prev=new Int32Array(W).fill(INF), cur=new Int32Array(W); const BT=new Uint8Array((n+1)*W);
-  for(let k=0;k<W;k++){ const i=k-B; if(i>=0&&i<=m){ prev[k]=i; BT[k]=1; } }
+  const INF=60000, G=fr?2:1; let prev=new Int32Array(W).fill(INF), cur=new Int32Array(W); const BT=new Uint8Array((n+1)*W);
+  for(let k=0;k<W;k++){ const i=k-B; if(i>=0&&i<=m){ prev[k]=fr?0:i; BT[k]=1; } }
   for(let j=1;j<=n;j++){ cur.fill(INF); const hc=hyp[j-1];
     for(let k=0;k<W;k++){ const i=j-B+k; if(i<0||i>m) continue; let best=INF,mv=0;
-      if(i>0){ const v=prev[k]; if(v<INF){ const c=v+(ref[i-1]===hc?0:1); if(c<best){ best=c; mv=0; } } }
-      if(k>0&&i>0){ const v=cur[k-1]; if(v<INF&&v+1<best){ best=v+1; mv=1; } }
-      if(k+1<W){ const v=prev[k+1]; if(v<INF&&v+1<best){ best=v+1; mv=2; } }
+      if(i>0){ const v=prev[k]; if(v<INF){ const c=v+(ref[i-1]===hc?0:G); if(c<best){ best=c; mv=0; } } }
+      if(k>0&&i>0){ const v=cur[k-1]; if(v<INF&&v+G<best){ best=v+G; mv=1; } }
+      if(k+1<W){ const v=prev[k+1]; if(v<INF&&v+G<best){ best=v+G; mv=2; } }
+      if(fr&&j<best){ best=j; mv=3; }
       cur[k]=best; BT[j*W+k]=mv; }
     const t=prev; prev=cur; cur=t; }
   let bi=-1,bv=INF; for(let k=0;k<W;k++){ const i=n-B+k; if(i<0||i>m) continue; if(prev[k]<bv){ bv=prev[k]; bi=i; } }
   if(bi<0) return {r:new Array(K).fill(1),hr,n:0,last:-1};
   let i=bi,j=n,lastW=-1; const seg=new Array(K).fill(null).map(()=>[]);
   const endW=bi>0?own[bi-1]:-1;
-  while(i>0||j>0){ let mv; if(j===0) mv=1; else if(i===0) mv=2; else { const k=i-(j-B); mv=(k>=0&&k<W)?BT[j*W+k]:0; }
+  let s0=0;
+  while(i>0||j>0){ let mv; if(fr&&j===0){ s0=i; break; } if(j===0) mv=1; else if(i===0) mv=fr?3:2; else { const k=i-(j-B); mv=(k>=0&&k<W)?BT[j*W+k]:0; }
+    if(mv===3){ s0=i; break; }
     if(mv===0){ const w=own[i-1]; if(ref[i-1]!==hyp[j-1]) errs[w]++; seg[w].unshift(hyp[j-1]); i--; j--; }
     else if(mv===1){ errs[own[i-1]]++; i--; } else { const w=i>0?own[i-1]:(own.length?own[0]:0); if(i>0) ins[w]++; seg[w].unshift(hyp[j-1]); j--; } }
   /* un son en trop compte moins qu'un son faux ou manquant */
-  const r=words.map((w,k)=>k>endW?1:Math.min(1,(errs[k]+0.3*ins[k])/Math.max(w.length,1)));
-  return {r,hr:seg.map(s=>s.join('')),n:endW+1,last:endW};
+  const sw=fr&&s0>0?own[s0-1]+(own[s0]!==own[s0-1]?1:0):0;
+  const r=words.map((w,k)=>k>endW||k<sw?1:Math.min(1,(errs[k]+0.3*ins[k])/Math.max(w.length,1)));
+  return {r,hr:seg.map(s=>s.join('')),n:endW+1,last:endW,sw};
 }
 /* statut de chaque mot : ok (vert), bad (rouge, erreur sûre : entouré de mots justes), unk (gris foncé, mal entendu), todo (pas encore récité) */
 function qlClass(Al,E){
@@ -3261,7 +3265,16 @@ function qlIndex(){ if(qlIx) return qlIx; const E=tExpected(); let ref=''; const
   const G=6, m=new Map(); for(let i=0;i+G<=ref.length;i++){ const g=ref.substr(i,G); const a=m.get(g); if(a){ if(a.length<=40) a.push(i); } else m.set(g,[i]); }
   return qlIx={E,ref,own,st,G,m}; }
 /* renvoie {w: mot où commence (ou finit) le passage, off: position dans les sons entendus} ou null */
-function qlLocate(hyp,atEnd){ if(!atEnd){ const h=qlCol(hyp); for(const k of [0,30,60,100,150]){ if(k&&k+40>h.length) break; const r=qlLocate1(h,false,k); if(r) return r; } return null; } return qlLocate1(qlCol(hyp),true,0); }
+/* « a'oudhou billahi mina ch-chaytani r-rajim » au début : on l'enlève avant de chercher le passage (sinon on tombe sur An-Nahl 98) */
+let qlIstP=null;
+function qlStripIst(h){
+  if(!qlIstP){ const E=qlIndex().E, k=E.findIndex(e=>e.a===sFirst[15]+97&&!e.b); const ws=E.filter((e,i)=>i>=k&&e.a===sFirst[15]+97); qlIstP=qlCol(ws.slice(-4).map(e=>e.ph).join('')); }
+  const P=qlIstP, m=P.length, n=Math.min(h.length,m*2+30); if(n<m*0.6) return h;
+  let prev=new Array(n+1).fill(0), cur=new Array(n+1);
+  for(let i=1;i<=m;i++){ cur[0]=i; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j-1]+(P[i-1]===h[j-1]?0:1),prev[j]+1,cur[j-1]+1); const t=prev; prev=cur; cur=t; }
+  let be=-1,bc=1e9; for(let j=1;j<=n;j++) if(prev[j]<bc){ bc=prev[j]; be=j; }
+  return bc<=m*0.3?h.slice(be):h; }
+function qlLocate(hyp,atEnd){ if(!atEnd){ const h=qlStripIst(qlCol(hyp)); for(const k of [0,30,60,100,150]){ if(k&&k+40>h.length) break; const r=qlLocate1(h,false,k); if(r) return r; } return null; } return qlLocate1(qlCol(hyp),true,0); }
 function qlLocate1(h,atEnd,skip){ const ix=qlIndex(), G=ix.G; if(h.length-skip<18) return null;
   const L=Math.min(h.length-skip,90), h0=atEnd?h.length-L:skip, seg=h.substr(h0,L), votes=new Map(), first=new Map();
   for(let o=0;o+G<=seg.length;o++){ const a=ix.m.get(seg.substr(o,G)); if(!a||a.length>40) continue; const wt=1/Math.sqrt(a.length);
@@ -3269,7 +3282,8 @@ function qlLocate1(h,atEnd,skip){ const ix=qlIndex(), G=ix.G; if(h.length-skip<1
   let bb=null,bv=0; for(const [b,v] of votes){ const t=v+0.6*((votes.get(b-1)||0)+(votes.get(b+1)||0)); if(t>bv){ bv=t; bb=b; } }
   if(bb==null||bv<4) return null;
   const o=first.get(bb)||0, c=Math.max(0,Math.min(ix.ref.length-1,bb*6+(atEnd?seg.length:o)));
-  return {w:ix.own[Math.min(ix.own.length-1,c)],off:h0+o,score:bv}; }
+  const c0=Math.max(0,Math.min(ix.ref.length-1,c-(atEnd?seg.length:o)-h0-40));
+  return {w:ix.own[Math.min(ix.own.length-1,c)],off:h0+o,score:bv,w0:ix.own[c0]}; }
 let qlR=null, qlF=new Float32Array(0), qlFn=0;
 /* enregistrement -> son 16 kHz */
 async function tPcm(blob){
@@ -3457,8 +3471,8 @@ function tFreeLiveTick(){
     await qlFeed(tFreePcm(st),false); st.lastN=N; st.fail=0;
     const hyp=qlHyp(qlR);
     if(st.d==null){ const L=qlLocate(hyp,false);
-      if(L){ if(st.cand&&Math.abs(L.w-st.cand.w)<=60){ const c=st.cand.w<=L.w?st.cand:L, a=qlIndex().E[c.w].a; st.d=c.w; st.off=c.off; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
-    else { const E=tExpected(), Al=qlAlign(E,qlCol(hyp).slice(Math.max(0,st.off-4))), cl=qlClass(Al,E); let f=-1,l=-1; cl.forEach((x,i)=>{ if(x==='ok'&&f<0) f=i; if(x!=='todo') l=i; });
+      if(L){ if(L.score>=8||(st.cand&&Math.abs(L.w-st.cand.w)<=60)){ const c=(st.cand&&st.cand.w0<=L.w0&&L.score<8)?st.cand:L, a=qlIndex().E[c.w0].a; st.d=c.w0; st.off=0; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
+    else { const E=tExpected(), Al=qlAlign(E,qlCol(hyp),true), cl=qlClass(Al,E); let f=-1,l=-1; cl.forEach((x,i)=>{ if(i<Al.sw) return; if(x==='ok'&&f<0) f=i; if(x!=='todo') l=i; });
       if(f>=0){ const seq=[]; for(let i=0;i<=l;i++) seq[i]=i<f?undefined:{ok:cl[i]==='ok',st:cl[i]}; tLiveSeq=seq; tLiveDraw(); } }
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
   }catch(e){ if(++st.fail>=2) tFreeLiveGiveUp(); } st.busy=false; })();
@@ -3489,9 +3503,9 @@ function tFreeAbort(){ clearInterval(tFTimer); if(tFR) tFreeCapStop(); if(tMR&&t
 /* à partir des sons entendus : retrouve le passage, colore les mots (TS.words), complète les versets coupés */
 function tFreeFrom(hyp){
   const L=qlLocate(hyp,false); if(!L) return false;
-  const E=qlIndex().E; let d=L.w;
-  const hs=qlCol(hyp).slice(Math.max(0,L.off-4)), Es=E.slice(d,d+Math.ceil(hs.length/2)+300), Al=qlAlign(Es,hs), cl=qlClass(Al,Es);
-  let f=-1,l=-1; cl.forEach((x,i)=>{ if(x!=='todo'){ if(f<0) f=i; l=i; } }); if(f<0) return false;
+  const E=qlIndex().E, d=L.w0;
+  const hs=qlCol(hyp), Es=E.slice(d,d+Math.ceil(hs.length/2)+300), Al=qlAlign(Es,hs,true), cl=qlClass(Al,Es);
+  let f=-1,l=-1; cl.forEach((x,i)=>{ if(x!=='todo'&&i>=Al.sw){ if(f<0) f=i; l=i; } }); if(f<0) return false;
   let lo=d+f, hi=d+l; while(lo>0&&!E[lo-1].b&&E[lo-1].a===E[lo].a) lo--; while(hi<E.length-1&&!E[hi+1].b&&E[hi+1].a===E[hi].a) hi++;
   TS.words=[]; TS.fres={ok:0,er:0,a:0,b:0};
   for(let x=lo;x<=hi;x++){ const e=E[x]; if(e.b) continue; const i=x-d, y=(i>=f&&i<=l)?cl[i]:'todo'; TS.words.push({w:e.w,v:e.v,a:e.a,pg:pageOfAyah(e.a),st:y}); }
