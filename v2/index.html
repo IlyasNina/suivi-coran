@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 16h54'; /* test */
+const BUILD_TAG=' · test 17h06'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2992,8 +2992,8 @@ function tNorm(w){
 function tFold(w){ const f=w.replace(/[اويءى]/g,'').replace(/[رل]/g,'ل').replace(/[قك]/g,'ك').replace(/[تط]/g,'ت').replace(/[دذضظز]/g,'د').replace(/[سصثش]/g,'س').replace(/[حخهعغ]/g,'ح'); return f||w; }
 function tExpected(upTo){
   const out=[]; for(let i=TS.id+1;i<=(upTo||TS.end);i++){ const s=surOfAyah(i), n=i-sFirst[s-1]+1;
-    if(TS.free&&!TS.fl&&n===1&&s!==1&&s!==9){ let c=0; const pb=qlPh&&qlPh[0]; QDATA[0][0].split(/\s+/).forEach(w=>{ const nw=tNorm(w); if(nw){ out.push({w,n:nw,v:0,b:1,a:i,ph:(pb&&pb[c])||''}); c++; } }); }
-    { let c=0; const pw=qlPh&&qlPh[i-1]; T_AYAH[i-1].split(/\s+/).forEach(w=>{ const nw=tNorm(w); if(nw) out.push({w,n:nw,v:0,a:i,ph:(pw&&pw[c])||''}); if(nw) c++; }); }
+    if(TS.free&&!TS.fl&&n===1&&s!==1&&s!==9){ let c=0; const bw=QDATA[0][0].split(/\s+/).filter(w=>tNorm(w)), pb=qlPh?qlPhWords(1,bw):null; bw.forEach(w=>{ out.push({w,n:tNorm(w),v:0,b:1,a:i,ph:(pb&&pb[c])||''}); c++; }); }
+    { let c=0; const aw=T_AYAH[i-1].split(/\s+/).filter(w=>tNorm(w)), pw=qlPh?qlPhWords(i,aw):null; aw.forEach(w=>{ out.push({w,n:tNorm(w),v:0,a:i,ph:(pw&&pw[c])||''}); c++; }); }
     if(out.length) out[out.length-1].v=n; }
   return out;
 }
@@ -3081,6 +3081,28 @@ const QL_SH={"cached_key_0":[256,1,128,1],"cached_nonlin_attn_0":[1,1,256,144,1]
 const QL_TOK=["ؙ","ء","ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ـ","ف","ق","ك","ل","م","ن","ه","و","ي","َ","ُ","ِ","ٲ","ڇ","ں","ۜ","ۥ","ۦ","۪","۾","ءَ","ءُ","ءِ","اا","بَ","بُ","بِ","بڇ","تت","تَ","تُ","تِ","ثَ","ثُ","ثِ","جَ","جُ","جِ","جڇ","حح","حَ","حُ","حِ","خَ","خُ","خِ","دَ","دُ","دِ","دڇ","ذَ","ذُ","ذِ","رر","رَ","رُ","رِ","ر۪","زَ","زُ","زِ","سس","سَ","سُ","سِ","شَ","شُ","شِ","صَ","صُ","صِ","ضَ","ضُ","ضِ","طَ","طُ","طِ","طڇ","ظَ","ظُ","ظِ","عَ","عُ","عِ","غَ","غُ","غِ","ــ","فف","فَ","فُ","فِ","قَ","قُ","قِ","قڇ","كك","كَ","كُ","كِ","لل","لَ","لُ","لِ","لۜ","مَ","مُ","مِ","نؙ","نَ","نُ","نِ","نۜ","هَ","هُ","هِ","وو","وَ","وُ","وِ","يي","يَ","يُ","يِ","ۥۥ","ۦۦ","ااۜ","ببَ","ببُ","ببِ","ببڇ","تتَ","تتُ","تتِ","ثثَ","ثثُ","ثثِ","ججَ","ججُ","ججِ","ججڇ","ححَ","ححِ","خخَ","خخِ","ددَ","ددُ","ددِ","ددڇ","ذذَ","ذذُ","ذذِ","ررَ","ررُ","ررِ","ززَ","ززُ","ززِ","سسَ","سسُ","سسِ","ششَ","ششُ","ششِ","صصَ","صصُ","صصِ","ضضَ","ضضُ","ضضِ","ططَ","ططُ","ططِ","ظظَ","ظظُ","ظظِ","ععَ","ععُ","ععِ","ففَ","ففُ","ففِ","ققَ","ققُ","ققِ","ققڇ","ككَ","ككُ","ككِ","للَ","للُ","للِ","ممم","ننن","ههَ","ههُ","ههِ","ووو","ووَ","ووُ","ووِ","ييي","ييَ","ييُ","ييِ","ںںں","۾۾۾","اااا","وووَ","وووُ","وووِ","يييَ","يييُ","ۥۥۥۥ","ۦۦۦۦ","ااااا","ممممَ","ممممُ","ممممِ","ننننَ","ننننُ","ننننِ","ييييي","ۥۥۥۥۥ","ۦۦۦۦۦ","اااااا","ۥۥۥۥۥۥ","ۦۦۦۦۦۦ"];
 const QL_BASE='ql/';
 let qlSess=null, qlLoading=null, qlPh=null;
+/* les sons de chaque verset sont rangés par « mots prononcés », qui ne tombent pas toujours sur les mots écrits
+   (ex. « وسطا لتكونوا » prononcés d'un trait) : on recoupe les sons du verset mot écrit par mot écrit, en suivant les lettres */
+const qlPhW=new Map();
+function qlSkO(w){ return w.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/ٱ/g,'').replace(/[أإؤئآ]/g,'ء').replace(/ى/g,'ا').replace(/ة/g,'ت'); }
+function qlSkP(c){ if(/[َُِڇٓ]/.test(c)) return ''; return c==='ۥ'?'و':c==='ۦ'?'ي':c==='ں'?'ن':c==='۾'?'م':c; }
+function qlPhWords(i,ws){
+  const k=i+'|'+ws.length; if(qlPhW.has(k)) return qlPhW.get(k);
+  const pw=(qlPh&&qlPh[i-1])||[], S=pw.join(''); let res=null;
+  if(S&&ws.length>1){
+    const O=[], Ow=[]; ws.forEach((w,wi)=>{ for(const c of qlSkO(w)){ if(O.length&&O[O.length-1]===c&&Ow[Ow.length-1]===wi) continue; O.push(c); Ow.push(wi); } });
+    const P=[], Pi=[]; for(let j=0;j<S.length;j++){ const c=qlSkP(S[j]); if(!c) continue; if(P.length>1&&P[P.length-1]===c&&P[P.length-2]===c) continue; P.push(c); Pi.push(j); }
+    const m=O.length, n=P.length;
+    if(m&&n){ const D=new Array((m+1)*(n+1)); for(let a=0;a<=m;a++) D[a*(n+1)]=a; for(let b=0;b<=n;b++) D[b]=b;
+      for(let a=1;a<=m;a++) for(let b=1;b<=n;b++){ const x=a*(n+1)+b; D[x]=Math.min(D[x-n-2]+(O[a-1]===P[b-1]?0:1),D[x-n-1]+1,D[x-1]+1); }
+      const own=new Array(n).fill(-1); let a=m,b=n; while(a>0&&b>0){ const x=a*(n+1)+b; if(D[x]===D[x-n-2]+(O[a-1]===P[b-1]?0:1)){ own[b-1]=Ow[a-1]; a--; b--; } else if(D[x]===D[x-n-1]+1) a--; else { own[b-1]=Ow[Math.max(0,a-1)]; b--; } }
+      for(let b2=1;b2<n;b2++) if(own[b2]<own[b2-1]) own[b2]=own[b2-1];
+      const cut=new Array(ws.length).fill(-1); for(let b2=0;b2<n;b2++){ const w=own[b2]; if(w>=0&&cut[w]<0) cut[w]=Pi[b2]; }
+      cut[0]=0; for(let w=1;w<ws.length;w++) if(cut[w]<0) cut[w]=cut[w-1]; for(let w=1;w<ws.length;w++) if(cut[w]<cut[w-1]) cut[w]=cut[w-1];
+      res=ws.map((_,w)=>S.slice(cut[w],w+1<ws.length?cut[w+1]:S.length)); } }
+  if(!res) res=ws.map((_,c)=>pw[c]||'');
+  qlPhW.set(k,res); return res; }
+
 const qlMel=f=>1127*Math.log(1+f/700);
 const qlBanks=(()=>{ const lo=qlMel(20), hi=qlMel(8000), d=(hi-lo)/81, w=16000/512, B=[];
   for(let b=0;b<80;b++){ const l=lo+b*d, c=lo+(b+1)*d, r=lo+(b+2)*d, row=new Float32Array(256); for(let i=0;i<256;i++){ const m=qlMel(w*i); if(l<m&&m<r) row[i]=m<=c?(m-l)/(c-l):(r-m)/(r-c); } B.push(row); } return B; })();
