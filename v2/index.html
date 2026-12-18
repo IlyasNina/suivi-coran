@@ -2254,7 +2254,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 22h08'; /* test */
+const BUILD_TAG=' · test 22h13'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2960,7 +2960,7 @@ function fragHTML(){
 const TS={menu:true,hist:[],step:'setup',kind:'sur',sur:2,juz:1,hz:1,hp:'h',hm:'r',free:false,fsz:'h',fh:2,fhalf:3,pf:'',pt:'',id:0,end:0,showS:false,mic:'idle',msg:'',words:null,extras:[],heard:'',nq:0,good:0,bad:0};
 const TRANGE={}; 
 function tSurRange(s){ const a=sFirst[s-1]; return [a,a+QDATA[s-1].length-1]; }
-function tHizbRange(){
+function tHizbRange(){ TS.hp='h'; TS.hm='r';
   const h=TS.hz, r0=(h-1)*4+1+(TS.hp==='2'?2:0), r1=TS.hp==='1'?(h-1)*4+3:h*4+1;
   return [QRUB[r0], (TS.hp!=='1'&&h>=60)?6236:QRUB[r1]-1];
 }
@@ -3836,8 +3836,7 @@ function testHTML(){
     const cur=TS.kind==='juz'?juzF(TS.juz):TS.kind==='hizb'?hizF(TS.hz):surF(TS.sur);
     const sel=TS.kind==='juz'?opt('tjuz',30,juzF,TS.juz):TS.kind==='hizb'?opt('thz',60,hizF,TS.hz):opt('tsur',114,surF,TS.sur);
     const rowc=(act,k,l,on)=>`<button class="tsr" data-act="${act}" data-k="${k}" aria-pressed="${on}"><span>${l}</span>${on?'<b class="tck">✓</b>':''}</button>`;
-    const hz=TS.kind==='hizb'?`<p class="tsec">Partie du hizb</p><div class="tgrp">${[['h','Hizb entier'],['1','1ère moitié'],['2','2ème moitié']].map(x=>rowc('thp',x[0],x[1],TS.hp===x[0])).join('')}</div>
-    <p class="tsec">Où commencer</p><div class="tgrp">${[['s','Début du hizb'],['r','Au hasard']].map(x=>rowc('thm',x[0],x[1],TS.hm===x[0])).join('')}</div>`:'';
+    const hz='';
     return `<div class="tst"><div class="thd"><button class="back" data-act="tmenu" aria-label="Retour"></button><h1>Test</h1></div>
     <p class="tsec">Je t'interroge sur</p><div class="tseg">${chip('sur','Sourate')}${chip('juz','Juzz')}${chip('hizb','Hizb')}</div>
     <div class="tgrp tpick"><div class="tsr"><span>${lab}</span><span class="tval">${esc(cur)}</span><svg class="tchv" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="#B9B29C" stroke-width="2" stroke-linecap="round"/></svg>${sel}</div></div>
