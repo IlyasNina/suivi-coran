@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 08h28'; /* test */
+const BUILD_TAG=' · test 08h51'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3446,7 +3446,7 @@ function tFreeCapStart(stream,ac,mx){ const FM=mx||T_FMAX;
     const k0=Math.max(0,Math.floor(pos)-H); st.carry=z.slice(k0); st.pos=pos-k0; };
   src.connect(proc); proc.connect(ac.destination); return st;
 }
-function tFreeCapStop(){ const st=tFR; if(!st) return; st.gone=true; clearInterval(st.t); clearTimeout(st.cap); try{ st.proc.disconnect(); st.src.disconnect(); }catch(e){} try{ st.ac.close(); }catch(e){} try{ st.wl&&st.wl.release(); }catch(e){} }
+function tFreeCapStop(){ const st=tFR; if(!st) return; st.gone=true; clearInterval(st.t); clearTimeout(st.cap); try{ st.proc&&st.proc.disconnect(); st.src&&st.src.disconnect(); }catch(e){} try{ st.ac&&st.ac.close(); }catch(e){} try{ st.wl&&st.wl.release(); }catch(e){} }
 /* le modèle perd parfois les derniers mots quand l'enregistrement s'arrête net : on ajoute 1 s de léger bruit de fond à la fin */
 function tPadTail(f){ const W=1600; let mn=1e9; for(let i=0;i+W<=f.length;i+=W){ let e=0; for(let k=0;k<W;k++) e+=f[i+k]*f[i+k]; if(e<mn) mn=e; } const a=Math.min(0.01,Math.sqrt(mn/W||0)*1.2)||0.0005, P=16000, S=9600, o=new Float32Array(S+f.length+P); o.set(f,S); for(let i=0;i<S;i++) o[i]=(Math.random()*2-1)*a; for(let i=0;i<P;i++) o[S+f.length+i]=(Math.random()*2-1)*a; return o; }
 /* la basmala au début de la récitation ne sert pas à retrouver le passage (elle est la même partout) : on la met de côté pour chercher */
@@ -3466,9 +3466,9 @@ function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el|
 function tFreeLiveGiveUp(){ const st=tFR; if(st){ clearInterval(st.t); st.dead=true; } tFreeDraw(); }
 function tFreePcm(st){ if(!st.f32) st.f32=new Float32Array(st.buf.length), st.fn=0; for(let i=st.fn;i<st.n;i++) st.f32[i]=st.buf[i]/32768; st.fn=st.n; return st.f32.subarray(0,st.n); }
 function tFreeLiveTick(){
-  const st=tFR; if(!st||st.busy||st.dead||TS.mic!=='rec') return; const N=st.n; if(N-st.lastN<16000*0.9) return; st.busy=true; const t0=Date.now();
+  const st=tFR; if(!st||st.busy||st.dead||TS.mic!=='rec'||!tMR||!tChunks.length||tChunks.length===st.lastC) return; st.busy=true; const t0=Date.now();
   (async()=>{ try{
-    await qlFeed(tFreePcm(st),false); st.lastN=N; st.fail=0;
+    st.lastC=tChunks.length; const pcm=await tPcm(new Blob(tChunks.slice(),{type:tMR.mimeType})); await qlFeed(pcm,false); st.fail=0;
     const hyp=qlHyp(qlR);
     if(st.d==null){ const L=qlLocate(hyp,false);
       if(L){ if(L.score>=8||(st.cand&&Math.abs(L.w-st.cand.w)<=60)){ const c=(st.cand&&st.cand.w0<=L.w0&&L.score<8)?st.cand:L, a=qlIndex().E[c.w0].a; st.d=c.w0; st.off=0; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
@@ -3490,7 +3490,8 @@ async function tFreeToggle(){
   tRecFree(); tChunks=[]; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(1000); }catch(e){ tMR=null; }
   if(!qlWas){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg='Le modèle est prêt. Touche le bouton pour commencer.'; render(); return; }
   qlR=qlNew(); qlF=new Float32Array(0); qlFn=0;
-  tFR=tFreeCapStart(tStream,ac); tFR.E=qlIndex().E;
+  try{ ac.close(); }catch(_){}
+  tFR={buf:null,n:0,lastC:0,busy:false,slow:0,fail:0,t:null,cap:null,wl:null,gone:false,E:qlIndex().E};
   try{ if(navigator.wakeLock) tFR.wl=await navigator.wakeLock.request('screen'); }catch(e){}
   TS.mic='rec'; TS.msg=''; render(); tFreeTimerStart(); tFreeDraw(); tFR.t=setInterval(tFreeLiveTick,1000);
   tFR.cap=setTimeout(tFreeStop,25*60*1000-5000);
@@ -3513,8 +3514,9 @@ function tFreeFrom(hyp){
 async function tFreeFinish(){
   const st=tFR; if(!st) return; TS.fl=false; clearInterval(st.t); while(st.busy) await new Promise(r=>setTimeout(r,60)); tFreeCapStop(); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
   try{
-    if(tChunks.length){ try{ tRecUrl=URL.createObjectURL(new Blob(tChunks,{type:(tMR&&tMR.mimeType)||'audio/mp4'})); }catch(e){ tRecUrl=''; } }
-    if(!qlR) qlR=qlNew(); await qlFeed(tFreePcm(st),true);
+    if(!tChunks.length) throw new Error('enregistrement vide');
+    const recBlob=new Blob(tChunks,{type:(tMR&&tMR.mimeType)||'audio/mp4'}); try{ tRecUrl=URL.createObjectURL(recBlob); }catch(e){ tRecUrl=''; }
+    const pcm=await tPcm(recBlob); if(!qlR) qlR=qlNew(); await qlFeed(pcm,true);
     const hyp=qlHyp(qlR), ok=tFreeFrom(hyp);
     if(!ok){ TS.fheard=''; TS.msg='Je n’ai pas reconnu quel passage tu récites. Récite un peu plus longtemps, ou plus près du téléphone.'; TS.step='ask'; tFR=null; TS.mic='idle'; render(); return; }
     TS.heard=hyp||' '; TS.start=true; TS.id=0; TS.step='result'; TS.msg='';
