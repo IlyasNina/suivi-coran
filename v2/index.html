@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 17h23'; /* test */
+const BUILD_TAG=' · test 17h37'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3571,13 +3571,13 @@ function tFreeSegs(H,depth){
     /* fin du passage reconnu : dernier groupe d'au moins 3 mots justes ; ce qui suit est-il ailleurs (saut ou reprise) ? */
     let g=-1,rn=0; for(let i=S.f;i<=S.l;i++){ if(S.cl[i]==='ok'){ if(++rn>=3) g=i; } else rn=0; }
     let used=S.Al.hj0; for(let i=S.Al.sw;i<=g;i++) used+=(S.Al.hr[i]||'').length;
-    const rest=g>=0?S.hs.slice(used):'', L2=(g>=0&&S.l-g>=4&&rest.length>=25)?qlLocate(rest,false):null;
+    const rest=g>=0?S.hs.slice(used):'', L2=(g>=0&&S.l>g&&rest.length>=25)?qlLocate(rest,false):null;
     let N=null; if(L2&&L2.w0>S.d+g-250&&L2.w0<S.d+g+600&&Math.abs(L2.w0+40-(S.d+g))>3){ N=run(Math.max(0,L2.w0),rest); if(N.f<0) N=null; }
     /* motashabih : la fin récitée est identique à ce qui précède l'autre endroit → ce n'est pas un saut, c'est la mauvaise suite */
     if(N&&qlMutEnd(S.d+g,N.d+N.f)) N=null;
     if(!N){ put(S,S.f,S.l);
       /* la suite entendue existe ailleurs dans le Coran (ou ne correspond pas) : la suite attendue est fausse → rouge */
-      if(L2&&g>=0) for(let i=g+1;i<=S.l;i++) if(S.cl[i]!=='ok'&&(S.Al.hr[i]||'').length>0) ST.set(S.d+i,'bad');
+      if(L2&&g>=0){ const Es=E, a=E[S.d+g].a; let x=S.d+g+1; for(;x<E.length&&(E[x].b||E[x].a===a);x++) if(!E[x].b&&ST.get(x)!=='ok') ST.set(x,'bad'); for(let i=x-S.d;i<=S.l;i++) if(S.cl[i]!=='ok'&&(S.Al.hr[i]||'').length>0) ST.set(S.d+i,'bad'); hi=Math.max(hi,x-1); }
       break; }
     /* on recalcule ce passage avec exactement ses sons (ceux d'avant le passage suivant) */
     const cut=used+N.Al.hj0, P=run(S.d,S.hs.slice(0,cut));
