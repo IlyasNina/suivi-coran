@@ -277,6 +277,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .tprange::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:linear-gradient(#fff,#E4E4E8);border:.5px solid #9A9AA0}
 .tprange::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:.5px solid #9A9AA0}
 body:has(.tlfull),html:has(.tlfull){background:#fff}.tlfull .tfpill{background:#f2f2f0}.tlive{margin-top:12px}.tlfull .tlcard{padding:0;border:0;background:#fff;box-shadow:none;margin:0}.tlfull .tlive{margin:0}.tlmut{font-style:normal;font-size:.8rem;color:#8A6412;margin-top:2px}.tjump{margin:10px 4px 12px;padding:10px 14px;border-radius:14px;background:#FBF3DC;color:#6B4E12;font-size:.92rem;line-height:1.4}.trep{position:relative}
+.trs .tfstage{background:transparent;border:0;height:calc(100vh - 150px)}
 .tmn{display:flex;flex-direction:column;gap:14px;margin-top:18px}.tmc{display:flex;gap:16px;align-items:center;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px 20px;box-shadow:0 6px 18px rgba(120,100,60,.10);color:#14211D;font:inherit;cursor:pointer}.tmc b{font-size:1.15rem;line-height:1.25}.tmi{flex:none;width:64px;height:64px;border-radius:50%;background:linear-gradient(#3F8A74,#2F6B5A);color:#fff;display:flex;align-items:center;justify-content:center}.tmi span{display:block;width:30px;height:30px}
 
 body:has(.trs),html:has(.trs){background:#fff}body:has(.trs) .nav{display:none!important}
@@ -2252,7 +2253,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 21h58'; /* test */
+const BUILD_TAG=' · test 22h03'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3676,9 +3677,10 @@ function tMicBar(){
 }
 function tFreeAskHTML(backBtn){
   /* page de récitation directe : fond blanc, pas de texte flouté ; le micro est en bas comme pendant la récitation */
-  const m=TS.mic, sub=m==='idle'?'Touche le micro pour commencer':m==='loading'?'Préparation du modèle…':'Analyse de ta récitation…';
-  return `<div class="tst tlfull trs"><div class="trh">${backBtn}<div class="tlhd trtop"><b>Récitation libre</b><span>${esc(sub)}</span></div></div>
-  ${(m==='idle'&&TS.msg)?`<p class="tmsg">${esc(TS.msg)}</p>${TS.fheard?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.fheard)}</p>`:''}`:''}${tMicBar()}</div>`;
+  const m=TS.mic, sub=m==='idle'?'':m==='loading'?'Préparation du modèle…':'Analyse de ta récitation…';
+  return `<div class="tst tlfull trs"><div class="trh">${backBtn}<div class="tlhd trtop"><b>Récitation libre</b>${sub?`<span>${esc(sub)}</span>`:''}</div></div>
+  ${(m==='idle'&&TS.msg)?`<p class="tmsg">${esc(TS.msg)}</p>${TS.fheard?`<p class="tfheard" lang="ar" dir="rtl">${esc(TS.fheard)}</p>`:''}`:''}
+  <div class="tfstage"><div class="tfcenter"><button class="tfmic xl" data-act="trec"${m==='loading'||m==='busy'?' disabled':''} aria-label="Réciter">${m==='loading'||m==='busy'?'<span class="tfspin"></span>':T_MIC}</button>${m==='loading'?'<span class="tfpill">Préparation…</span>':m==='busy'?`<span class="tfpill">${esc(TS.msg||'Analyse…')}</span>`:''}</div></div></div>`;
 }
 let tFTimer=null;
 function tFreeTimerStart(){ const t0=Date.now(); clearInterval(tFTimer); tFTimer=setInterval(()=>{ const e=document.querySelector('#tftime b'); if(!e) return; const sec=Math.floor((Date.now()-t0)/1000); e.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); },500); }
