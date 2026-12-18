@@ -1,0 +1,18 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ql4 – essai TajweedFormer V4 (test)</title>
+<script src="https://web.quranlab.ai/4/loader.js" crossorigin="anonymous"></script>
+<body style="font:14px system-ui;padding:12px"><h3>Essai TajweedFormer V4 (outil de test, v2)</h3>
+<button id="b1">1. Charger le modèle</button> <button id="b2">2. Clip d'exemple</button> <label>3. Audio : <input id="f" type="file" accept="audio/*" multiple></label>
+<pre id="o" style="white-space:pre-wrap;word-break:break-all"></pre>
+<script>
+const KEY='qlk_v1_kwtd2qo22ogv_S3rOfLpPPMY-YL4B9fXiFZ'; let client=null, model=null; const o=document.getElementById('o'); window.QL4={out:[]};
+const log=(...a)=>{ const s=a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '); o.textContent+=s+'\n'; };
+async function init(){ if(model) return; const t0=performance.now(); client=await QuranLab.TajweedClient.create({key:KEY}); model=await client.model(); window.QL4.model=model; log('modèle prêt en',Math.round(performance.now()-t0),'ms'); try{ log('tokens:',model.tokens); }catch(e){} try{ log('clips:',model.sampleClips); }catch(e){} }
+function summ(last,n,ms){ const d=last&&last.decoded; return {chunks:n,ms:Math.round(ms),text:d&&d.text,settled:d&&d.settled,tokens:d&&d.tokens&&d.tokens.map(t=>[t.name,t.firstMs,+t.confidence.toFixed(3)]),heads:last&&last.heads&&Object.keys(last.heads.get?{}:last.heads)}; }
+async function runClip(c){ await init(); const t0=performance.now(); const s=await model.listen({from:c}); let last,n=0; for await(const ch of s.chunks){ last=ch; n++; } const r=summ(last,n,performance.now()-t0); window.QL4.out.push(r); return r; }
+async function runPcm(x,opts){ await init(); const t0=performance.now(); const s=model.session(opts||{}); let last,n=0; const th=[]; const done=(async()=>{ for await(const ch of s.chunks){ last=ch; n++; th.push([ch.endMs,Math.round(performance.now()-t0),ch.decoded.tokens.length]); } })(); const step=8000; for(let i=0;i<x.length;i+=step){ s.push(x.subarray(i,i+step)); await new Promise(r=>setTimeout(r,0)); } await s.finish(); await done; const r=summ(last,n,performance.now()-t0); r.timeline=th; window.QL4.out.push(r); return r; }
+async function decode(file){ const buf=await file.arrayBuffer(); const ac=new (window.AudioContext||window.webkitAudioContext)(); const a=await ac.decodeAudioData(buf); const n=Math.ceil(a.duration*16000); const oc=new OfflineAudioContext(1,n,16000); const src=oc.createBufferSource(); src.buffer=a; src.connect(oc.destination); src.start(); const r=await oc.startRendering(); return r.getChannelData(0); }
+window.QL4.init=init; window.QL4.runClip=runClip; window.QL4.runPcm=runPcm; window.QL4.decode=decode;
+document.getElementById('b1').onclick=()=>init().catch(e=>log('ERREUR',e&&(e.code||'')+' '+(e&&e.message)));
+document.getElementById('b2').onclick=async()=>{ try{ await init(); const r=await runClip(model.sampleClips[0]); log(r); }catch(e){ log('ERREUR',e&&(e.code||'')+' '+(e&&e.message)); } };
+document.getElementById('f').onchange=async ev=>{ try{ for(const f of ev.target.files){ const x=await decode(f); const r=await runPcm(x); r.file=f.name; log(f.name,r); } }catch(e){ log('ERREUR',e&&(e.code||'')+' '+(e&&e.message)); } };
+</script></body></html>
