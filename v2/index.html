@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 16h32'; /* test */
+const BUILD_TAG=' · test 16h44'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3112,7 +3112,7 @@ function qlAlign(E,hyp,fr){
   hyp=qlCol(hyp); const words=E.map(e=>qlCol(e.ph)); const n=hyp.length; let ref='', own=[];
   const lim=Math.min(1e9, Math.ceil(n*1.6)+400);
   for(let k=0;k<words.length&&ref.length<lim;k++){ ref+=words[k]; for(let c=0;c<words[k].length;c++) own.push(k); }
-  const m=ref.length, K=words.length, errs=new Array(K).fill(0), ins=new Array(K).fill(0), hr=new Array(K).fill(''), B=350, W=2*B+1;
+  const m=ref.length, K=words.length, errs=new Array(K).fill(0), ins=new Array(K).fill(0), sb=new Array(K).fill(0), hr=new Array(K).fill(''), B=350, W=2*B+1;
   if(!n||!m) return {r:new Array(K).fill(1),hr,n:0,last:-1};
   const INF=60000, G=fr?2:1; let prev=new Int32Array(W).fill(INF), cur=new Int32Array(W); const BT=new Uint8Array((n+1)*W);
   for(let k=0;k<W;k++){ const i=k-B; if(i>=0&&i<=m){ prev[k]=fr?0:i; BT[k]=1; } }
@@ -3131,12 +3131,12 @@ function qlAlign(E,hyp,fr){
   let s0=0, hj0=0;
   while(i>0||j>0){ let mv; if(fr&&j===0){ s0=i; break; } if(j===0) mv=1; else if(i===0) mv=fr?3:2; else { const k=i-(j-B); mv=(k>=0&&k<W)?BT[j*W+k]:0; }
     if(mv===3){ s0=i; hj0=j; break; }
-    if(mv===0){ const w=own[i-1]; if(ref[i-1]!==hyp[j-1]) errs[w]++; seg[w].unshift(hyp[j-1]); i--; j--; }
+    if(mv===0){ const w=own[i-1]; if(ref[i-1]!==hyp[j-1]){ errs[w]++; sb[w]++; } seg[w].unshift(hyp[j-1]); i--; j--; }
     else if(mv===1){ errs[own[i-1]]++; i--; } else { const w=i>0?own[i-1]:(own.length?own[0]:0); if(i>0) ins[w]++; seg[w].unshift(hyp[j-1]); j--; } }
   /* un son en trop compte moins qu'un son faux ou manquant */
   const sw=fr&&s0>0?own[s0-1]+(own[s0]!==own[s0-1]?1:0):0;
   const r=words.map((w,k)=>k>endW||k<sw?1:Math.min(1,(errs[k]+0.3*ins[k])/Math.max(w.length,1)));
-  return {r,hr:seg.map(s=>s.join('')),n:endW+1,last:endW,sw,hj0};
+  return {r,hr:seg.map(s=>s.join('')),n:endW+1,last:endW,sw,hj0,sb,ins};
 }
 /* statut de chaque mot : ok (vert), bad (rouge, erreur sûre : entouré de mots justes), unk (gris foncé, mal entendu), todo (pas encore récité) */
 function qlClass(Al,E){
@@ -3149,7 +3149,9 @@ function qlClass(Al,E){
     const len=j-i, inner=i>f&&j<=last&&f>=0&&ok(i-1)&&ok(j);
     /* mots sautés : rien entendu à leur place, alors que les mots d'avant et d'après sont justes (quelle que soit la longueur) */
     let tot=0,heard=0; for(let k=i;k<j;k++){ tot+=Math.max(1,qlCol(E[k].ph).length); heard+=(Al.hr[k]||'').length; } const skipped=len>=3&&heard<=0.3*tot;
-    if(inner&&(skipped||(len===1&&r[i]>0.5)||(len>=2&&len<=6))) for(let k=i;k<j;k++) st[k]='bad';
+    /* un seul mot dont l'appli a seulement perdu des sons (rien de faux entendu) : mal entendu → gris, pas rouge */
+    const lostOnly=len===1&&Al.sb&&Al.sb[i]===0&&Al.ins[i]===0&&(Al.hr[i]||'').length>0;
+    if(inner&&!lostOnly&&(skipped||(len===1&&r[i]>0.5)||(len>=2&&len<=6))) for(let k=i;k<j;k++) st[k]='bad';
     i=j; }
   return st;
 }
@@ -3287,6 +3289,18 @@ function qlLocate1(h,atEnd,skip){ const ix=qlIndex(), G=ix.G; if(h.length-skip<1
   return {w:ix.own[Math.min(ix.own.length-1,c)],off:h0+o,score:bv,w0:ix.own[c0]}; }
 let qlR=null, qlF=new Float32Array(0), qlFn=0;
 /* enregistrement -> son 16 kHz */
+/* réécoute : l'enregistrement de Safari est très faible, on en refait une copie au bon volume */
+async function tLoud(blob){ try{
+  const ab=await blob.arrayBuffer(); if(!tLiveAc) tLiveAc=new (window.AudioContext||window.webkitAudioContext)(); const buf=await tLiveAc.decodeAudioData(ab);
+  const sr=24000, oc=new OfflineAudioContext(1,Math.ceil(buf.duration*sr),sr), src=oc.createBufferSource(); src.buffer=buf; src.connect(oc.destination); src.start();
+  const d=(await oc.startRendering()).getChannelData(0); let pk=0; for(let i=0;i<d.length;i++){ const v=d[i]<0?-d[i]:d[i]; if(v>pk) pk=v; } if(pk<0.0005) return;
+  const g=Math.min(60,0.9/pk); if(g<1.2) return; const n=d.length, w=new DataView(new ArrayBuffer(44+n*2)), S=(o,t)=>{ for(let k=0;k<t.length;k++) w.setUint8(o+k,t.charCodeAt(k)); };
+  S(0,'RIFF'); w.setUint32(4,36+n*2,true); S(8,'WAVE'); S(12,'fmt '); w.setUint32(16,16,true); w.setUint16(20,1,true); w.setUint16(22,1,true); w.setUint32(24,sr,true); w.setUint32(28,sr*2,true); w.setUint16(32,2,true); w.setUint16(34,16,true); S(36,'data'); w.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){ let v=d[i]*g; v=v>1?1:v<-1?-1:v; w.setInt16(44+i*2,v*32767,true); }
+  const old=tRecUrl; tRecUrl=URL.createObjectURL(new Blob([w],{type:'audio/wav'})); tOrigUrl=old;
+  const au=document.querySelector('.trep audio'); if(au){ const t=au.currentTime; au.src=tRecUrl; try{ au.currentTime=t; }catch(_){} }
+}catch(e){} }
+let tOrigUrl='';
 async function tPcm(blob){
   const ab=await blob.arrayBuffer(); if(!tLiveAc) tLiveAc=new (window.AudioContext||window.webkitAudioContext)();
   const buf=await tLiveAc.decodeAudioData(ab);
@@ -3349,12 +3363,12 @@ let tRecUrl='';
 
 /* ⚠️ OUTIL DE TEST (v2 seulement) — à RETIRER avant tout déploiement : partager l'enregistrement de la récitation */
 handlers.tshare=async function(){ if(!tRecUrl) return; try{
-  const b=await (await fetch(tRecUrl)).blob(), ty=b.type||'audio/mp4', ext=/webm/.test(ty)?'webm':/ogg/.test(ty)?'ogg':'m4a', d=new Date(), z=x=>String(x).padStart(2,'0');
+  const b=await (await fetch(tOrigUrl||tRecUrl)).blob(), ty=b.type||'audio/mp4', ext=/webm/.test(ty)?'webm':/ogg/.test(ty)?'ogg':'m4a', d=new Date(), z=x=>String(x).padStart(2,'0');
   const f=new File([b],'recitation-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+'.'+ext,{type:ty});
   if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; }
   const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
 }catch(e){ if(e&&e.name!=='AbortError') alert('Partage impossible : '+e.message); } };
-function tRecFree(){ if(tRecUrl){ try{ URL.revokeObjectURL(tRecUrl); }catch(e){} tRecUrl=''; } }
+function tRecFree(){ if(tRecUrl){ try{ URL.revokeObjectURL(tRecUrl); }catch(e){} tRecUrl=''; } if(tOrigUrl){ try{ URL.revokeObjectURL(tOrigUrl); }catch(e){} tOrigUrl=''; } }
 async function tToggleRec(){
   if(TS.mic==='rec'){ if(tMR&&tMR.state==='recording') tMR.stop(); return; }
   if(TS.mic==='loading'||TS.mic==='busy') return;
@@ -3370,7 +3384,7 @@ async function tToggleRec(){
   tMR.onstop=async()=>{
     clearTimeout(tTimer); clearInterval(tFTimer); tLiveStop(); try{ await tLiveP; }catch(e){} tStream.getTracks().forEach(t=>t.stop()); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
     try{
-      const recBlob=new Blob(tChunks,{type:tMR.mimeType}); try{ tRecUrl=URL.createObjectURL(recBlob); }catch(e){ tRecUrl=''; }
+      const recBlob=new Blob(tChunks,{type:tMR.mimeType}); try{ tRecUrl=URL.createObjectURL(recBlob); }catch(e){ tRecUrl=''; } tLoud(recBlob);
       const pcm=await tPcm(recBlob); if(!qlR) qlR=qlNew(); await qlFeed(pcm,true);
       const hyp=qlHyp(qlR); tPush(); TS.heard=hyp||' '; const E=tExpected(), Al=qlAlign(E,hyp), A={st:qlClass(Al,E),hr:Al.hr,ex:[]};
       let last=-1; A.st.forEach((x,i)=>{ if(x!=='todo') last=i; }); let keep=Math.min(E.length,Math.max(tExpected(TS.pend||TS.end).length,last+1)); while(keep<E.length&&keep>0&&!E[keep-1].v) keep++;
@@ -3514,15 +3528,15 @@ function tFreeStop(){ clearInterval(tFTimer);
 }
 function tFreeAbort(){ clearInterval(tFTimer); if(tFR) tFreeCapStop(); if(tMR&&tMR.state==='recording'){ tMR.onstop=null; try{ tMR.stop(); }catch(e){} } tStream&&tStream.getTracks().forEach(t=>t.stop()); if(TS.free) TS.mic='idle'; }
 /* à partir des sons entendus : retrouve le passage, colore les mots (TS.words), complète les versets coupés */
-function tFreeFrom(hyp){
-  const L=qlLocate(hyp,false); if(!L) return false;
-  const E=qlIndex().E, ST=new Map(); let d=L.w0, hs=qlCol(hyp), prevEnd=-1, lo=-1, hi=-1;
+/* passages reconnus dans la récitation : on suit les sauts vers l'avant, et on retrouve aussi ce qui a été récité avant un saut */
+function tFreeSegs(H,depth){
+  const L=qlLocate(H,false); if(!L) return null;
+  const E=qlIndex().E, ST=new Map(); let d=L.w0, hs=H, prevEnd=-1, lo=-1, hi=-1, pre=0, first=-1;
   for(let seg=0;seg<15;seg++){
     const Es=E.slice(d,d+Math.ceil(hs.length/2)+300), Al=qlAlign(Es,hs,true), cl=qlClass(Al,Es);
     let f=-1,l=-1; cl.forEach((x,i)=>{ if(x!=='todo'&&i>=Al.sw){ if(f<0) f=i; l=i; } }); if(f<0) break;
-    /* versets sautés entre le passage précédent et celui-ci : en rouge */
+    if(seg===0){ pre=Al.hj0; first=d+f; }
     if(prevEnd>=0) for(let x=prevEnd+1;x<d+f;x++) if(!E[x].b) ST.set(x,'bad');
-    /* fin du passage reconnu : dernier groupe d'au moins 3 mots justes */
     let g=-1,run=0; for(let i=f;i<=l;i++){ if(cl[i]==='ok'){ if(++run>=3) g=i; } else run=0; }
     let used=Al.hj0; for(let i=Al.sw;i<=g;i++) used+=(Al.hr[i]||'').length;
     const rest=g>=0?hs.slice(used):'', L2=(g>=0&&l-g>=4&&rest.length>=25)?qlLocate(rest,false):null;
@@ -3532,7 +3546,15 @@ function tFreeFrom(hyp){
     if(!jump) break;
     prevEnd=d+g; d=Math.max(L2.w0,d+g+1); hs=rest;
   }
-  if(lo<0) return false;
+  if(lo<0) return null;
+  /* des sons au début qui n'ont pas été placés : récitation avant un saut */
+  if(pre>=25&&depth<3){ const P=tFreeSegs(H.slice(0,pre),depth+1);
+    if(P&&P.hi<first&&first-P.hi<600){ P.ST.forEach((v,k)=>ST.set(k,v)); for(let x=P.hi+1;x<first;x++) if(!E[x].b&&!ST.has(x)) ST.set(x,'bad'); lo=Math.min(lo,P.lo); } }
+  return {ST,lo,hi};
+}
+function tFreeFrom(hyp){
+  const R=tFreeSegs(qlCol(hyp),0); if(!R) return false;
+  const E=qlIndex().E, ST=R.ST; let lo=R.lo, hi=R.hi;
   while(lo>0&&!E[lo-1].b&&E[lo-1].a===E[lo].a) lo--; while(hi<E.length-1&&!E[hi+1].b&&E[hi+1].a===E[hi].a) hi++;
   TS.words=[]; TS.fres={ok:0,er:0,a:0,b:0};
   for(let x=lo;x<=hi;x++){ const e=E[x]; if(e.b) continue; TS.words.push({w:e.w,v:e.v,a:e.a,pg:pageOfAyah(e.a),st:ST.get(x)||'todo'}); }
@@ -3541,7 +3563,7 @@ async function tFreeFinish(){
   const st=tFR; if(!st) return; TS.fl=false; clearInterval(st.t); while(st.busy) await new Promise(r=>setTimeout(r,60)); tFreeCapStop(); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
   try{
     if(!tChunks.length) throw new Error('enregistrement vide');
-    const recBlob=new Blob(tChunks,{type:(tMR&&tMR.mimeType)||'audio/mp4'}); try{ tRecUrl=URL.createObjectURL(recBlob); }catch(e){ tRecUrl=''; }
+    const recBlob=new Blob(tChunks,{type:(tMR&&tMR.mimeType)||'audio/mp4'}); try{ tRecUrl=URL.createObjectURL(recBlob); }catch(e){ tRecUrl=''; } tLoud(recBlob);
     const pcm=await tPcm(recBlob); if(!qlR) qlR=qlNew(); await qlFeed(pcm,true);
     const hyp=qlHyp(qlR), ok=tFreeFrom(hyp);
     if(!ok){ TS.fheard=''; TS.msg='Je n’ai pas reconnu quel passage tu récites. Récite un peu plus longtemps, ou plus près du téléphone.'; TS.step='ask'; tFR=null; TS.mic='idle'; render(); return; }
