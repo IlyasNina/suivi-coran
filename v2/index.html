@@ -2234,7 +2234,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 10h14'; /* test */
+const BUILD_TAG=' · test 16h19'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3290,7 +3290,11 @@ async function tPcm(blob){
   const ab=await blob.arrayBuffer(); if(!tLiveAc) tLiveAc=new (window.AudioContext||window.webkitAudioContext)();
   const buf=await tLiveAc.decodeAudioData(ab);
   const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000); const src=oc.createBufferSource(); src.buffer=buf; src.connect(oc.destination); src.start();
-  return (await oc.startRendering()).getChannelData(0);
+  const d=(await oc.startRendering()).getChannelData(0);
+  /* micro trop faible (ex. iPhone dans Safari) : on remonte le volume, avec un gain fixé dès le début de l'enregistrement */
+  if(!tGain){ let pk=0; for(let i=0;i<d.length;i++){ const v=d[i]<0?-d[i]:d[i]; if(v>pk) pk=v; } if(pk>0.003) tGain=Math.min(40,Math.max(1,0.5/pk)); }
+  if(tGain>1) for(let i=0;i<d.length;i++) d[i]*=tGain;
+  return d;
 }
 /* on ne calcule que les nouvelles images du son, et on fait avancer le modèle (il garde sa mémoire d'un morceau à l'autre) */
 async function qlFeed(pcm,fin){
@@ -3298,7 +3302,7 @@ async function qlFeed(pcm,fin){
   if(T>qlFn){ const G=new Float32Array(T*80); G.set(qlF); G.set(qlFbank(pcm,qlFn,T),qlFn*80); qlF=G; qlFn=T; }
   await qlStep(qlR,qlF,qlFn,fin);
 }
-let tMR=null, tStream=null, tChunks=[], tTimer=null;
+let tMR=null, tStream=null, tChunks=[], tTimer=null, tGain=0;
 
 /* ligne d'invitation à installer l'appli (accueil) */
 const INS_V='C';
@@ -3361,7 +3365,7 @@ async function tToggleRec(){
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message+'. Vérifie ta connexion.'; render(); return; }
   /* le modèle vient d'être chargé : on ne démarre pas l'enregistrement tout de suite (elle aurait pu commencer à réciter pendant l'attente) */
   if(!qlWas){ tStream.getTracks().forEach(t=>t.stop()); TS.mic='idle'; TS.msg='Le modèle est prêt. Touche « Réciter » pour commencer.'; render(); return; }
-  tRecFree(); tChunks=[]; tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); };
+  tRecFree(); tChunks=[]; tGain=0; tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); };
   tMR.onstop=async()=>{
     clearTimeout(tTimer); clearInterval(tFTimer); tLiveStop(); try{ await tLiveP; }catch(e){} tStream.getTracks().forEach(t=>t.stop()); TS.mic='busy'; TS.msg='Analyse de ta récitation…'; render();
     try{
@@ -3494,7 +3498,7 @@ async function tFreeToggle(){
   const qlWas=!!qlSess; TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (73 Mo, une seule fois)…'; render();
   try{ await qlLoad(); qlIndex(); }
   catch(e){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg=/memory/i.test(String(e&&e.message))?'Le chargement n’a pas abouti (mémoire du téléphone). Touche à nouveau « Réciter » ; sinon, ferme Safari puis rouvre l’appli.':'Le modèle n’a pas pu être chargé : '+e.message; render(); return; }
-  tRecFree(); tChunks=[]; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(500); }catch(e){ tMR=null; }
+  tRecFree(); tChunks=[]; tGain=0; try{ tMR=new MediaRecorder(tStream); tMR.ondataavailable=e=>{ if(e.data&&e.data.size) tChunks.push(e.data); }; tMR.start(500); }catch(e){ tMR=null; }
   if(!qlWas){ tStream.getTracks().forEach(t=>t.stop()); try{ ac.close(); }catch(_){} TS.mic='idle'; TS.msg='Le modèle est prêt. Touche le bouton pour commencer.'; render(); return; }
   qlR=qlNew(); qlF=new Float32Array(0); qlFn=0;
   try{ ac.close(); }catch(_){}
