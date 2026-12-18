@@ -2237,7 +2237,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 19h14'; /* test */
+const BUILD_TAG=' · test 19h22'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3616,7 +3616,7 @@ function tFreeSegs(H,depth){
     if(N&&qlMutEnd(S.d+g,N.d+N.f)) N=null;
     if(!N){ put(S,S.f,S.l);
       /* la suite entendue existe ailleurs dans le Coran (ou ne correspond pas) : la suite attendue est fausse → rouge */
-      if(L2&&g>=0){ const a=E[S.d+g].a; let x=S.d+g+1; for(;x<E.length&&(E[x].b||E[x].a===a);x++) if(!E[x].b&&ST.get(x)!=='ok') ST.set(x,'bad'); for(let i=x-S.d;i<=S.l&&S.d+i<x+20;i++) if(S.cl[i]!=='ok'&&(S.Al.hr[i]||'').length>0) ST.set(S.d+i,'bad'); hi=Math.max(hi,x-1);
+      if(L2&&g>=0){ const a=E[S.d+g].a; let x=S.d+g+1; for(;x<E.length&&(E[x].b||E[x].a===a);x++) if(!E[x].b&&ST.get(x)!=='ok') ST.set(x,'bad'); for(let i=x-S.d;i<=S.l;i++){ const k=S.d+i; if(ST.get(k)!=='ok') ST.delete(k); } hi=Math.max(hi,x-1);
         /* comme Ratel : on suit la récitation là où elle est partie (moutashabih ou autre endroit) */
         const F=run(Math.max(0,L2.w0),rest);
         if(F.f>=0&&seg<14){ for(let y=S.d+g+1;y<x;y++){} jumps.push({from:E[S.d+g].a,to:E[F.d+F.f].a}); for(const k of [...ST.keys()]) if(k>x+20&&k>=F.d+F.f-5&&k<=F.d+F.l) ST.delete(k); prevEnd=-1; S=F; continue; } }
