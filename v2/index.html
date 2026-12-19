@@ -4587,8 +4587,6 @@ function qLayoutInto(box,p,tag,cf,extra,scr){
   if(mx>0){ const sc=1.15; if(sc>1.01){ f2=f*sc; const lh2=Math.min(lh,f2*2.2); box.style.fontSize=f2+'px'; box.style.lineHeight=lh2+'px'; box.querySelectorAll('.qline,.qban,.qbism').forEach(e=>{ e.style.height=lh2+'px'; }); } }
   if(p===1){ let mw=0; box.querySelectorAll('.qline').forEach(ln=>{ let t=0; for(const k of ln.children) t+=k.getBoundingClientRect().width; if(t>mw) mw=t; }); if(mw>0){ const sc=Math.min(1.9,W*0.92/mw); if(sc>1.05){ f2*=sc; const lh3=Math.min(availH/10,f2*2.3); box.style.fontSize=f2+'px'; box.style.lineHeight=lh3+'px'; box.querySelectorAll('.qline,.qban,.qbism').forEach(e=>{ e.style.height=lh3+'px'; }); const pd=box.firstElementChild; if(pd&&!pd.className) pd.style.height=Math.max(0,(availH-L.length*lh3)/3)+'px'; } } }
   qFit(box,W,f2);
-  /* basmala étirée sur la ligne, comme dans le mushaf */
-  try{ box.querySelectorAll('.qbism .qg').forEach(g=>{ g.style.display='inline-block'; g.style.transform=''; const c=g.parentElement.getBoundingClientRect().width, w=g.getBoundingClientRect().width; if(c>0&&w>0){ const sc=Math.min(2.4,c*0.9/w); if(sc>1.05){ g.style.transformOrigin='center'; g.style.transform='scaleX('+sc.toFixed(3)+')'; } } }); }catch(e){}
   /* contrôle final : si la dernière ligne dépasse encore sur la barre du bas, on refait un peu plus petit */
   if(scr&&!extra){ try{ const last=box.lastElementChild; if(last){ const ov=last.getBoundingClientRect().bottom+(window.scrollY||0)-(navTop-6-(qMu&&qMuJump?60:0)); if(ov>2) return qLayoutInto(box,p,tag,cf,ov+2,true); } }catch(e){} }
 }
