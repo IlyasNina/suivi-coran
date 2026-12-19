@@ -2257,7 +2257,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 17h01'; /* test */
+const BUILD_TAG=' · test 17h19'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3454,7 +3454,7 @@ function tRecFree(){ if(tRecUrl){ try{ URL.revokeObjectURL(tRecUrl); }catch(e){}
 async function tToggleRec(){
   if(TS.mic==='rec'){ if(tMR&&tMR.state==='recording') tMR.stop(); return; }
   if(TS.mic==='loading'||TS.mic==='busy') return;
-  try{ tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}); }
+  try{ tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
   catch(e){ TS.msg='Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.'; render(); return; }
   TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (55 Mo, une seule fois)…'; render();
   const qlWas=!!qlSess;
@@ -3595,7 +3595,7 @@ async function tFreeToggle(){
   if(TS.mic==='rec'){ tFreeStop(); return; }
   if(TS.mic==='loading'||TS.mic==='busy') return;
   const AC=window.AudioContext||window.webkitAudioContext; let ac=null; try{ ac=new AC(); if(ac.resume) ac.resume(); }catch(e){}
-  try{ tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}); }
+  try{ tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
   catch(e){ try{ ac&&ac.close(); }catch(_){} TS.msg='Le micro est bloqué. Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et autorise le micro.'; render(); return; }
   if(!ac){ tStream.getTracks().forEach(t=>t.stop()); TS.msg='Ce navigateur ne permet pas l’enregistrement continu.'; render(); return; }
   const qlWas=!!qlSess; TS.mic='loading'; TS.msg='Préparation du modèle de reconnaissance (55 Mo, une seule fois)…'; render();
