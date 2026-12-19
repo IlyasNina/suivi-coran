@@ -281,9 +281,9 @@ body:has(.tlfull),html:has(.tlfull){background:#fff}.tlfull .tfpill{background:#
 .tmn{display:flex;flex-direction:column;gap:14px;margin-top:18px}.tmc{display:flex;gap:16px;align-items:center;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px 20px;box-shadow:0 6px 18px rgba(120,100,60,.10);color:#14211D;font:inherit;cursor:pointer}.tmc b{font-size:1.15rem;line-height:1.25}.tmi{flex:none;width:64px;height:64px;border-radius:50%;background:linear-gradient(#3F8A74,#2F6B5A);color:#fff;display:flex;align-items:center;justify-content:center}.tmi span{display:block;width:30px;height:30px}
 
 body:has(.trs),html:has(.trs){background:#fff}body:has(.trs) .nav{display:none!important}
-.trs{padding:0 0 96px;background:#fff}.trh{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:20;background:#fff;padding:6px 0 4px}.trtop{position:static!important;margin:0!important;padding:4px 6px!important;background:#fff!important;flex:1}
+.trs{padding:0 0 150px;background:#fff}.trh{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:20;background:#fff;padding:6px 0 4px}.trtop{position:static!important;margin:0!important;padding:4px 6px!important;background:#fff!important;flex:1}
 .trpg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px}.trpg::-webkit-scrollbar{display:none}.trsl{flex:0 0 100%;min-width:0;scroll-snap-align:center;box-sizing:border-box;padding:0 8px}
-.trpg .qpage{touch-action:pan-x pan-y}.tmcard .trpg{overflow-y:hidden}.trs .trpg,.trs .trpg .trsl,.trs .trpg .qpage{touch-action:pan-x}.trs .trpg{overflow-y:hidden}html:has(.trs),body:has(.trs){overflow:hidden;overscroll-behavior:none}.trdots{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.trdots i{display:block;width:7px;height:7px;border-radius:4px;background:#cfccc6}.trdots i.on{width:20px;background:#14211D}
+.trpg .qpage{touch-action:pan-x pan-y}.tmcard .trpg{overflow-y:hidden}.trpg{overflow-y:hidden}.trdots{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.trdots i{display:block;width:7px;height:7px;border-radius:4px;background:#cfccc6}.trdots i.on{width:20px;background:#14211D}
 .trov{display:none;position:fixed;inset:0;background:rgba(20,33,29,.28);z-index:35}.tropen .trov{display:block}
 .trdr{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.14);padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;max-height:68vh;box-sizing:border-box}
 .trhd{cursor:pointer;touch-action:pan-x}.trgr{display:block;width:40px;height:4px;border-radius:2px;background:#cfccc6;margin:0 auto 10px}
@@ -2257,7 +2257,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 11h31'; /* test */
+const BUILD_TAG=' · test 11h39'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3285,7 +3285,7 @@ function tLiveCf(){
     const ord=i-first(a), nm=QEND[a-1]-first(a), k=nm===o[1]?ord:Math.floor(ord*o[1]/Math.max(nm,1));
     return k<o[1]?'qlv qle'+(o[0]+k):'qlv'; };
 }
-function tLiveBand(b){ b.querySelectorAll('.tgv').forEach(e=>e.remove()); const sp=[...b.querySelectorAll('.qg')]; if(!sp.length) return; const br=b.getBoundingClientRect(), L={};
+function tLiveBand(b){ b.querySelectorAll('.tgv').forEach(e=>e.remove()); const sp=[...b.querySelectorAll('.qline .qg')]; if(!sp.length) return; const br=b.getBoundingClientRect(), L={};
   sp.forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width) return; const k=Math.round((r.top+r.bottom)/2/8); const o=L[k]||(L[k]={l:1e9,t:1e9,r:-1e9,b:-1e9}); o.l=Math.min(o.l,r.left); o.t=Math.min(o.t,r.top); o.r=Math.max(o.r,r.right); o.b=Math.max(o.b,r.bottom); });
   Object.values(L).forEach(o=>{ const d=document.createElement('div'); d.className='tgv'; const f=window.TGVF||0.6, h=(o.b-o.t+2)*f; d.style.cssText='left:'+(o.l-br.left-4)+'px;top:'+((o.t+o.b)/2-br.top-h/2)+'px;width:'+(o.r-o.l+8)+'px;height:'+h+'px'; b.appendChild(d); }); }
 function tLiveHead(p){ const hd=document.querySelector('.tlhd'); if(!hd||!p) return; const E=tExpected(), x=E[Math.max(0,tLiveSeq.length-1)]; let a=x&&x.a; if(!a||pageOfAyah(a)!==p) a=QPAGE[p]; const k=surOfAyah(a)+'|'+p+'|'+(tFR&&tFR.jumps||0); if(hd.dataset.k===k) return; hd.dataset.k=k; hd.innerHTML='<b>'+esc(SUR[surOfAyah(a)-1].fr)+'</b><span>Page '+p+' · Juzz '+juzOfAyah(a)+' · Hizb '+hizbOfAyah(a)+'</span>'+(TS.free&&tFR&&tFR.jumps?'<em class="tlmut">Tu as changé d’endroit (moutashabih ?)</em>':''); }
@@ -3812,7 +3812,7 @@ function tMushaf(){
     if(!TS.start&&a===TS.id) return 'qg'; const arr=byA[a]; if(!arr) return (!manual&&TS.id&&a>TS.id&&surOfAyah(a)===surOfAyah(TS.id)&&pageOfAyah(a)===pageOfAyah(TS.id))?'qs-todo':'qo'; if(manual) return '';
     const ord=i-first(a), nm=QEND[a-1]-first(a), tw=T_AYAH[a-1].split(/\s+/).filter(w=>tNorm(w)).length, st=arr[nm===tw?ord:Math.floor(ord*tw/Math.max(nm,1))];
     return st?'qs-'+st:'qo'; };
-  const given=b=>{ b.querySelectorAll('.tgv').forEach(e=>e.remove()); const sp=[...b.querySelectorAll('.qg')]; if(!sp.length) return; const br=b.getBoundingClientRect(), L={};
+  const given=b=>{ b.querySelectorAll('.tgv').forEach(e=>e.remove()); const sp=[...b.querySelectorAll('.qline .qg')]; if(!sp.length) return; const br=b.getBoundingClientRect(), L={};
     sp.forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width) return; const k=Math.round((r.top+r.bottom)/2/8); const o=L[k]||(L[k]={l:1e9,t:1e9,r:-1e9,b:-1e9}); o.l=Math.min(o.l,r.left); o.t=Math.min(o.t,r.top); o.r=Math.max(o.r,r.right); o.b=Math.max(o.b,r.bottom); });
     Object.values(L).forEach(o=>{ const d=document.createElement('div'); d.className='tgv'; const f=window.TGVF||0.6, h=(o.b-o.t+2)*f; d.style.cssText='left:'+(o.l-br.left-4)+'px;top:'+((o.t+o.b)/2-br.top-h/2)+'px;width:'+(o.r-o.l+8)+'px;height:'+h+'px'; b.appendChild(d); }); };
   const draw=()=>boxes.forEach(b=>{ qLayoutInto(b,+b.dataset.p,false,cf); given(b); });
