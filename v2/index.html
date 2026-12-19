@@ -684,6 +684,7 @@ html.kbd .nav,html.kbd .ctlbar{visibility:hidden}
 body.qwhite{padding-block:0 84px}
 .qban{display:flex;align-items:center;justify-content:center;border:.09em solid var(--accent);border-radius:.3em;color:var(--accent);background:#fff;margin:0;white-space:nowrap}
 .qbism{display:flex;align-items:center;justify-content:center;color:#111;white-space:nowrap}
+.qbism .qbk{font-size:1.3em;display:flex;direction:rtl;width:94%;margin:0 auto;align-items:center;justify-content:space-between}.qbk i{font-style:normal;flex:none}.qbk u{flex:1 1 0;min-width:0;height:2.4px;background:#111;text-decoration:none;transform:translateY(7px);margin:0 -3px}.qbk u.qbt{flex:.3 1 0}
 .qmeas{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-family:var(--f-ar);font-size:100px;direction:rtl}
 .qmeas span{display:inline-block}
 .qhead{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;color:#767676}.qhead b{font-size:.75rem;font-weight:400;white-space:nowrap}.qhead span{max-width:100%;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2247,7 +2248,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.18.0';
-const BUILD_TAG=' · test 20h32'; /* test */
+const BUILD_TAG=' · test 20h35'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -4578,7 +4579,7 @@ function qLayoutInto(box,p,tag,cf,extra,scr){
   let html=pad?'<div style="height:'+pad+'px"></div>':'';
   L.forEach(l=>{
     if(l.k==='s') html+=`<div class="qban" data-n="${l.n}" data-v="${QDATA[l.n-1].length}" style="height:${lh}px"><span class="qbt">${QSV[l.n]?`<svg class="qsv" viewBox="${QSV[l.n][0]}" aria-label="سورة ${SUR[l.n-1].ar}"><path d="${QSV[l.n][1]}"/></svg>`:`سُورَةُ ${SUR[l.n-1].ar}`}</span></div>`;
-    else if(l.k==='b') html+=cf?`<div class="qbism" style="height:${lh}px"><span class="qg" style="font-family:p1">${QG[0]}${QG[1]}${QG[2]}${QG[3]}</span></div>`:`<div class="qbism" style="height:${lh}px">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`;
+    else if(l.k==='b') html+=cf?`<div class="qbism" style="height:${lh}px"><span class="qg qbk" style="font-family:p1"><i>${QG[0]}</i><u></u><i>${QG[1]}</i><i>${QG[2]}</i><i>${QG[3]}</i><u class="qbt"></u></span></div>`:`<div class="qbism" style="height:${lh}px">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`;
     else html+=`<div class="qline ${l.c?'c':'j'}" style="height:${lh}px">${l.ids.map(i=>'<span'+((QMK.has(i)||cf)?' class="'+(QMK.has(i)?'qmk':'')+(cf?' '+cf(i):'')+'"':'')+(tag?' data-g="'+QAY(i)+'"':'')+'>'+wordHTML(i,p)+'</span>').join('')}</div>`;
   });
   box.innerHTML=html; qGap=0; box.style.setProperty('--qg','0em');
