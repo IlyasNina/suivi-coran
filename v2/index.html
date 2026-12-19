@@ -2257,7 +2257,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 11h02'; /* test */
+const BUILD_TAG=' · test 11h31'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3732,7 +3732,7 @@ function tFreeResultHTML(backBtn,verse){
   ${ps.length>1?`<div class="trdots" id="trdots" dir="rtl">${ps.map((p,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}
   <div class="trov" data-act="trtog"></div>
   <div class="trdr" id="trdr"><div class="trhd" data-act="trtog"><span class="trgr"></span><div class="trrow"><b>${E.n?'Erreurs':'Aucune erreur'}</b><i class="trbg${E.n?'':' z'}">${E.n||'✓'}</i><span class="trfl"></span>${tRecUrl?`<span class="trlb">Réécouter</span><button class="trpl" data-act="trplay" aria-label="Réécouter ma récitation">${T_PLAYI}</button>`:''}</div></div>
-  <div class="trbd">${E.n?E.h:'<p class="tnote">Bravo !</p>'}${leg}${tRepHTML()}${verse?'<div class="trow trv"><button class="btn rb primary" data-act="tgood">Validé</button><button class="btn rb" data-act="tbad">À revoir</button></div>':''}</div></div></div>`;
+  <div class="trbd">${E.n?E.h:'<p class="tnote">Bravo !</p>'}${leg}${tRepHTML()}</div></div></div>`;
 }
 function tCount(){ const w=TS.words||[]; const ok=w.filter(x=>x.st==='ok').length; return {ok,n:w.length}; }
 /* audio du verset posé : Ali Al-Hudhayfi, vitesse fixe 1,5×, jamais lancé tout seul */
