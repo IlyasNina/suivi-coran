@@ -283,7 +283,7 @@ body:has(.tlfull),html:has(.tlfull){background:#fff}.tlfull .tfpill{background:#
 body:has(.trs),html:has(.trs){background:#fff}body:has(.trs) .nav{display:none!important}
 .trs{padding:0 0 96px;background:#fff}.trh{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:20;background:#fff;padding:6px 0 4px}.trtop{position:static!important;margin:0!important;padding:4px 6px!important;background:#fff!important;flex:1}
 .trpg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px}.trpg::-webkit-scrollbar{display:none}.trsl{flex:0 0 100%;min-width:0;scroll-snap-align:center;box-sizing:border-box;padding:0 8px}
-.trpg .qpage{touch-action:pan-x pan-y}.trs .trpg,.trs .trpg .trsl,.trs .trpg .qpage{touch-action:pan-x}.trs .trpg{overflow-y:hidden}html:has(.trs),body:has(.trs){overflow:hidden;overscroll-behavior:none}.trdots{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.trdots i{display:block;width:7px;height:7px;border-radius:4px;background:#cfccc6}.trdots i.on{width:20px;background:#14211D}
+.trpg .qpage{touch-action:pan-x pan-y}.tmcard .trpg{overflow-y:hidden}.trs .trpg,.trs .trpg .trsl,.trs .trpg .qpage{touch-action:pan-x}.trs .trpg{overflow-y:hidden}html:has(.trs),body:has(.trs){overflow:hidden;overscroll-behavior:none}.trdots{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.trdots i{display:block;width:7px;height:7px;border-radius:4px;background:#cfccc6}.trdots i.on{width:20px;background:#14211D}
 .trov{display:none;position:fixed;inset:0;background:rgba(20,33,29,.28);z-index:35}.tropen .trov{display:block}
 .trdr{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.14);padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;max-height:68vh;box-sizing:border-box}
 .trhd{cursor:pointer;touch-action:pan-x}.trgr{display:block;width:40px;height:4px;border-radius:2px;background:#cfccc6;margin:0 auto 10px}
@@ -2257,7 +2257,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.17.3';
-const BUILD_TAG=' · test 10h50'; /* test */
+const BUILD_TAG=' · test 11h01'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3790,9 +3790,9 @@ function tMPages(){
   const a0=W[0].a, a1=W[W.length-1].a, p0=pageOfAyah(a0), p1=pageOfAyah(a1); let h='';
   /* pages réellement récitées (avec un saut de moutashabih, on n'affiche pas toutes les pages entre les deux) */
   const ps=[]; W.forEach(w=>{ const p=w.pg||pageOfAyah(w.a); if(ps.indexOf(p)<0) ps.push(p); }); if(!TS.fjumps||!TS.fjumps.length){ ps.length=0; for(let p=p0;p<=p1;p++) ps.push(p); }
-  h+='<button class="tmpn tmpl" id="tplab" data-act="qread" data-p="'+ps[0]+'">Page '+ps[0]+'<span aria-hidden="true"> ↗</span></button>';
   h+='<div class="trpg" id="trpg" dir="rtl">'+ps.map(p=>'<div class="trsl"><div class="qpage tmpg" data-p="'+p+'" lang="ar" dir="rtl"></div></div>').join('')+'</div>';
   if(ps.length>1) h+='<div class="trdots" id="trdots" dir="rtl">'+ps.map((p,i)=>'<i'+(i?'':' class="on"')+'></i>').join('')+'</div>';
+  h+='<button class="tmpn tmpl" id="tplab" data-act="qread" data-p="'+ps[0]+'">Page '+ps[0]+'<span aria-hidden="true"> ↗</span></button>';
   return h;
 }
 const tPalDone=new Set();
