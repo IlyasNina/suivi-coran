@@ -335,7 +335,7 @@ body:has(.trs),html:has(.trs){background:#fff}body:has(.trs) .nav{display:none!i
 .clschip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .clschip.plus{padding:8px 16px}
 .hlist{display:grid;gap:14px}.hnone{text-align:center;margin:10px 0}
-.teachrow{margin:34px auto 30px;display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;max-width:100%}.teachrow span{font-size:.82rem;font-weight:600;color:var(--muted);opacity:.8}.teachrow .swt{transform:scale(.75);margin:-4px -6px -4px 0}
+.teachrow{margin:67px auto 30px;display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;max-width:100%}.teachrow span{font-size:.82rem;font-weight:600;color:var(--muted);opacity:.8}.teachrow .swt{transform:scale(.75);margin:-4px -6px -4px 0}
 .vsheet .vsbox~.vsfin{width:140px;align-self:center}
 .vsheet .vsbox input#vsin{font-size:1.7rem!important}
 .vsheet .vs{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
@@ -2249,7 +2249,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.18.0';
-const BUILD_TAG=' · test 21h09'; /* test */
+const BUILD_TAG=' · test 11h20'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -4562,6 +4562,7 @@ function muHelpHTML(){
   ${st('+',MU_T('Pour changer de page, utilise le menu en haut ou <b>glisse</b> à gauche ou à droite.','لتغيير الصفحة استخدم القائمة في الأعلى أو <b>اسحب</b> يمينًا أو يسارًا.'))}
   <button class="btn primary tfull" data-act="muhelpx">${MU_T('J’ai compris','فهمت')}</button></div>`;
 }
+function muSelLabel(S,n){ return S.t==='s'?n+'. '+(LANG==='ar'?SUR[n-1].ar:SUR[n-1].fr):(()=>{ const j=JUZ.find(z=>z.num===n); return (LANG==='ar'?'جزء ':'Juzz ')+n+(j?' · '+(LANG==='ar'?j.ar:j.fr.replace(/^Juzz /,'')):''); })(); }
 function muSetHTML(){
   const S=qMuSet, list=MU_SECS.filter(x=>x.t===S.t);
   if(!list.some(x=>x.k===S.sec)) S.sec=list[0].k; const oth=muOther(S.sec); if(S.mode==='with'&&!oth) S.mode='in';
@@ -4573,7 +4574,7 @@ function muSetHTML(){
   const row=(on,m,txt)=>`<button class="murow${on?' on':''}" data-act="mumode" data-m="${m}" aria-pressed="${on}"><span>${txt}</span><i aria-hidden="true"></i></button>`;
   return `<div class="tst"><div class="thd tstart"><button class="back" data-act="qmenu" aria-label="${MU_T('Retour','رجوع')}"></button><h1>Moutashabihat</h1></div>
   <div class="tcard"><p class="tl">${MU_T('Je cherche les moutashabihat dans…','أبحث عن المتشابهات في…')}</p><div class="tseg">${chip('s',MU_T('Sourate','سورة'))}${chip('j',MU_T('Juzz','جزء'))}</div>
-  <div class="tselw"><span class="tic">${T_BOOK}</span><select id="musel" class="tsel" aria-label="${MU_T('Choisir','اختر')}">${opts}</select>${T_CHEV}</div>
+  <div class="tgrp tpick" style="margin-top:14px"><div class="tsr"><span>${S.t==='s'?MU_T('Sourate','سورة'):MU_T('Juzz','جزء')}</span><span class="tval">${esc(muSelLabel(S,cur))}</span><svg class="tchv" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="#B9B29C" stroke-width="2" stroke-linecap="round"/></svg><select id="musel" class="tsl" aria-label="${MU_T('Choisir','اختر')}">${opts}</select></div></div>
   <p class="tl musep">${MU_T('Je veux voir les moutashabihat…','أريد رؤية المتشابهات…')}</p>
   ${row(S.mode==='in','in',LANG==='ar'?'في '+esc(muName(S.sec))+' فقط':'Dans '+esc(muName(S.sec))+' seulement')}
   ${oth?row(S.mode==='with','with',MU_T('Entre '+muName(S.sec)+' et '+muName(oth),'بين '+muName(S.sec)+' و'+muName(oth))):''}
