@@ -335,7 +335,7 @@ body:has(.trs),html:has(.trs){background:#fff}body:has(.trs) .nav{display:none!i
 .clschip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .clschip.plus{padding:8px 16px}
 .hlist{display:grid;gap:14px}.hnone{text-align:center;margin:10px 0}
-.teachrow{margin:67px auto 30px;display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;max-width:100%}.teachrow span{font-size:.82rem;font-weight:600;color:var(--muted);opacity:.8}.teachrow .swt{transform:scale(.75);margin:-4px -6px -4px 0}
+.teachrow{margin:34px auto 0;display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;max-width:100%}.teachrow span{font-size:.82rem;font-weight:600;color:var(--muted);opacity:.8}.teachrow .swt{transform:scale(.75);margin:-4px -6px -4px 0}
 .vsheet .vsbox~.vsfin{width:140px;align-self:center}
 .vsheet .vsbox input#vsin{font-size:1.7rem!important}
 .vsheet .vs{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
@@ -2249,7 +2249,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.18.0';
-const BUILD_TAG=' · test 11h20'; /* test */
+const BUILD_TAG=' · test 11h23'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
