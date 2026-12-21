@@ -565,8 +565,9 @@ body.lgray{background:#F2F2F0}body.lgray{padding-bottom:calc(78px + env(safe-are
 .ltg[aria-checked="true"]{background:var(--accent)}.ltg[aria-checked="true"] span{left:21px}
 .blk{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}.blk .rh{margin:0 0 4px}.blk .rrow:last-child{border-bottom:0}.blk .shint{margin:2px 0 6px}.blk .lvrow,.blk .acc{background:var(--bg)}.blk .acc>.ab .lvrow,.blk .acc>.ab .lvall{background:#fff}.blk .acc.ex{background:rgba(120,120,110,.12)}.blk .lvrow.ex{background:rgba(120,120,110,.12)!important}.blk .rsec{margin:0}
 .blk .rh{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:var(--ink)}.rrow.rday{align-items:baseline}.rrow.rday .lnk{flex-shrink:0;font-size:1rem}.savebar{margin:16px 0 8px}
-.savebar{position:sticky;bottom:calc(var(--navh,98px) + 6px);z-index:25;background:var(--bg);padding:8px 0 6px;margin:12px 0 0}
-.savebar .shint{margin:0 0 6px;text-align:center}
+.savebar{position:sticky;bottom:calc(var(--navh,98px) - 1px);z-index:25;background:var(--bg);padding:10px 0 10px;margin:12px 0 0;box-shadow:0 -10px 14px -6px var(--bg),0 1px 0 var(--bg)}
+.savebar .shint{margin:0 0 8px;text-align:center}
+.savebar:not(.lv .savebar)::after{content:'';position:absolute;left:0;right:0;top:100%;height:40px;background:var(--bg)}
 .rpill.ro{background:#e4e9e6!important;box-shadow:none!important;cursor:default}.rpill.ro .field{color:#6b7873}.rpill.ro .rchev{display:none}.savebar .btn{width:100%}
 .rsec{margin-top:16px}.rh{font-size:1.12rem;font-weight:700;margin:0 0 6px}.rrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rrow[hidden]{display:none}.rrow .rl{font-weight:600;line-height:1.3;display:block}.rrow .rl small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:2px}.rrow .dot{margin-right:4px;vertical-align:-1px}.rrow .rin{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:1.25rem;font-weight:700;line-height:1}.rrow .ctl output{min-width:64px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.rrow .ctl output small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}.rday{margin:8px 0 12px}.lnk{border:0;background:none;padding:0;color:var(--accent,#2f6b57);font:inherit;font-weight:600;text-decoration:underline}.rsec .row2{margin:6px 0 4px}
 .setcard h4{font-size:1rem}
@@ -2241,7 +2242,7 @@ function loopHTML(){
   const oth2=others.filter(learned);
   if(oth2.length) h+=lvAcc('Lothers','Autres sourates',oth2.length+' sourates',fragNote(oth2)+oth2.map(surLvRow).join(''));
   h+='</section>';
-  h+=`<div class="savebar">${lbDirty()?'<p class="shint warn">Modifications non enregistrées</p>':''}<button class="btn primary" data-act="setloop">Enregistrer</button>${flash&&tab==='loop'?`<p class="flash">${esc(flash)}</p>`:''}</div>`;
+  h+=`<div class="savebar">${flash&&tab==='loop'?`<p class="flash shint">${esc(flash)}</p>`:(lbDirty()?'<p class="shint warn">Modifications non enregistrées</p>':'')}<button class="btn primary" data-act="setloop">Enregistrer</button></div>`;
   if(lbAsk) h+=`<div class="hwpop" role="dialog" aria-modal="true"><div class="box"><p>Tu as modifié les réglages de ta boucle : ton programme de révision va être modifié.</p><div class="row2"><button class="btn" data-act="lbno">Annuler</button><button class="btn primary" data-act="lbyes">Enregistrer</button></div></div></div>`;
   return h;
 }
@@ -2311,7 +2312,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.3';
-const BUILD_TAG=' · test 18h49'; /* test */
+const BUILD_TAG=' · test 18h52'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
