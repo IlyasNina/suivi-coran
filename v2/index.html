@@ -508,7 +508,7 @@ html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i
 .tl-body{padding-bottom:22px;min-width:0}
 .tl-sec:last-child .tl-body{padding-bottom:4px}
 .tl-body h4{font-family:var(--f-title);font-size:1.2rem;font-weight:700;margin:0}
-.tl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px}
 .tl-head span{font-size:.85rem;color:var(--muted)}
 .tl-body .rl b{display:inline;font-size:1rem;text-transform:none;letter-spacing:0;color:var(--ink)}
 .tl-v h4{color:var(--v-ink)}
@@ -2265,7 +2265,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.0';
-const BUILD_TAG=' · test 13h39'; /* test */
+const BUILD_TAG=' · test 13h45'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -5601,7 +5601,7 @@ const G=[
 ['Aujourd’hui, c’est le jour','اليوم هو اليوم'],['Pour recommencer ta boucle, choisis le jour 1.','لإعادة بدء دورتك، اختر اليوم 1.'],['de ma boucle','من دورتي'],
 ['Une page jadida reste bleue pendant :','تبقى الصفحة الجديدة زرقاء لمدة:'],['Une page fragile revient…','تعود الصفحة الضعيفة…'],['Une page jadida reste bleue :','تبقى الصفحة الجديدة زرقاء:'],['Une sourate/page jadida reste bleue :','تبقى السورة/الصفحة الجديدة زرقاء:'],['Une sourate/page fragile revient (en plus du qadim) :','تعود السورة/الصفحة الضعيفة (زيادةً على القديم):'],['Une page fragile revient :','تعود الصفحة الضعيفة:'],['Une page fragile revient (en plus du qadim) :','تعود الصفحة الضعيفة (زيادةً على القديم):'],
 ['C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Fragile » de cette sourate, plus bas dans « Affiner sourate par sourate ».','هذا هو التكرار الأساسي لكل صفحاتك الضعيفة. ولكي تُراجَع سورة بعينها (مثل البقرة) أكثر، استعمل سطر «الصفحات الضعيفة» لتلك السورة، في الأسفل ضمن «الضبط سورة بسورة».'],
-['Affiner sourate par sourate','الضبط سورة بسورة'],['En cours · tous les jours','قيد الحفظ · كل يوم'],['Les sourates avec un carré orange sont fragiles dans ton suivi : elles reviennent selon leur réglage ci-dessous, et en plus selon la fréquence de tes pages fragiles (réglée dans les réglages principaux).','السور ذات المربع البرتقالي ضعيفة في متابعتك: تعود حسب إعدادها أدناه، وبالإضافة إلى ذلك حسب تكرار صفحاتك الضعيفة (المحدَّد في الإعدادات الأساسية).'],['Règle la fréquence de chaque sourate si besoin.','اضبط تكرار كل سورة عند الحاجة.'],
+['Affiner sourate par sourate','الضبط سورة بسورة'],['En cours · tous les jours','قيد الحفظ · كل يوم'],['Personnalisé','مخصّص'],['Les sourates avec un carré orange sont fragiles dans ton suivi : elles reviennent selon leur réglage ci-dessous, et en plus selon la fréquence de tes pages fragiles (réglée dans les réglages principaux).','السور ذات المربع البرتقالي ضعيفة في متابعتك: تعود حسب إعدادها أدناه، وبالإضافة إلى ذلك حسب تكرار صفحاتك الضعيفة (المحدَّد في الإعدادات الأساسية).'],['Règle la fréquence de chaque sourate si besoin.','اضبط تكرار كل سورة عند الحاجة.'],
 ['Tout le juzz d’un coup','الجزء كله دفعة واحدة'],['Réglage par défaut pour tout le juzz :','الإعداد الافتراضي للجزء كله:'],
 ['Enregistre ici la durée de la boucle et le jour. Les autres réglages s’enregistrent tout seuls.','احفظ هنا مدة الدورة واليوم. أما بقية الإعدادات فتُحفظ تلقائيًا.'],
 ['Choisis un nombre de jours entre 3 et 40.','اختر عددًا من الأيام بين 3 و40.'],['La boucle dure au moins 3 jours.','تستمر الدورة 3 أيام على الأقل.'],
