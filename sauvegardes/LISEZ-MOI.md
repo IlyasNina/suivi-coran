@@ -33,4 +33,4 @@
 - maquettes-14-12/ et scripts-14-12/ : maquettes, scripts de simulation et résultats du 14/12/2026.
 - 1.17.3 (version finale) : sauvegardée le 19/12/2026 avant le déploiement de la 1.18.0 (nouveau Test, basmala du Mushaf de Médine).
 
-- 1.18.0 (version finale) : sauvegardée le 20/12/2026 avant le déploiement de la 1.19.0 (Moutashabihat sur tout le Coran).
+- 1.18.0 (version finale) : sauvegardée le 20/12/2026 avant le déploiement de la 1.19.0 (Moutashabihat sur tout le Coran).- 1.19.0 (avant correctif « Personnalisé » du 21/12/2026) : sauvegardée avant le correctif de la ligne du raccourci par juzz (même version).
