@@ -121,7 +121,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .acc>.ab .lvrow{background:var(--bg)}
 .frrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line)}.frl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}.frrow .fq{margin:0}
 .lvlist>.lvrow .nm{font-size:1.1rem}.lvlist>.lvrow .nm span{font-size:1.5rem}.lvlist>.lvrow .nm span.fn{font-size:inherit}.lvrow .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.95rem}
-.arw{display:inline-block;margin:0 .4em;vertical-align:middle;line-height:0}.arw svg{display:block;overflow:visible}
+.arw{display:inline-block;margin:0 .4em;vertical-align:calc(.335em - 2.75px);line-height:0}.arw svg{display:block;overflow:visible}
 .lvrow .nm b{display:flex;align-items:center;gap:8px}.lvrow .nm span{color:var(--ink,#1B2A25);font-family:var(--f-ar);font-size:1.3rem}.lvrow .nm span.fn{color:inherit;font-family:inherit;font-size:inherit}
 .fq{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fq .ctl{display:flex;align-items:center;gap:6px}
@@ -2267,7 +2267,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.3';
-const BUILD_TAG=' · test 14h37'; /* test */
+const BUILD_TAG=' · test 14h41'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
