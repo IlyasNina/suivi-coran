@@ -567,9 +567,10 @@ body.lgray{background:#F2F2F0}body.lgray{padding-bottom:calc(78px + env(safe-are
 .blk .rh{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:var(--ink)}.rrow.rday{align-items:baseline}.rrow.rday .lnk{flex-shrink:0;font-size:1rem}.savebar{margin:16px 0 8px}
 .savebar{position:sticky;bottom:calc(var(--navh,98px) - 1px);z-index:25;background:var(--bg);padding:10px 0 10px;margin:12px 0 0;box-shadow:0 -10px 14px -6px var(--bg),0 1px 0 var(--bg)}
 .savebar .shint{margin:0 0 8px;text-align:center}
+#cname{background:#fff}
 .pcard.add{border:1px dashed var(--dash);height:52px;padding:0 16px;border-radius:20px;justify-content:center;gap:0}
-.pcard.add .nm{font-size:1.1rem;gap:10px;color:var(--accent);justify-content:center}
-.pcard.add .pi{width:34px;height:34px;flex:none;color:var(--accent)}
+.pcard.add .nm{font-size:.98rem;gap:10px;color:var(--accent);justify-content:center}
+.pcard.add .pi{width:30px;height:30px;flex:none;color:var(--accent)}
 .addov{position:fixed;inset:0;z-index:100;background:rgba(20,30,26,.45);display:flex}
 .addsheet{position:absolute;left:0;right:0;bottom:0;background:#fffdf8;border-radius:26px 26px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.18)}
 .addgrab{width:42px;height:5px;border-radius:3px;background:#d9d3c4;margin:0 auto 16px}
@@ -2322,7 +2323,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.3';
-const BUILD_TAG=' · test 20h32'; /* test */
+const BUILD_TAG=' · test 20h34'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
