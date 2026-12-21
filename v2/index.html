@@ -109,6 +109,7 @@ h1,h2,h3,p{margin:0}
 .lvdef b{color:var(--ink)}
 .subbox{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .subbox h5{margin:0;font-size:.95rem}
+.fnote{display:flex;gap:10px;align-items:flex-start;background:#FDF0E3;border:1.5px solid #F1CFA8;border-radius:16px;padding:12px 14px;margin:0 0 12px;color:#5A3A1A}.fnote p{font-size:.92rem;line-height:1.4;margin:0}.fnote .dot{flex:none;margin-top:4px}
 .loopload{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.9rem;color:var(--ink)!important}
 .loopload.heavy{border:1.5px solid var(--o-bg)}
 select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
@@ -2102,17 +2103,18 @@ function lvSel(act,attrs,cur,ptx){
   const N=state.profiles[pk].loop.n, ex=cur==='x', i=LADDER.indexOf(cur), pt=ptx||freqParts(cur||'n',N);
   return `<div class="fq"><span class="ctl"><button data-act="${act}" ${attrs} data-d="-1" aria-label="Moins souvent"${ex||i===0?' disabled':''}>−</button><output>${pt[0]}${pt[1]?`<small>${pt[1]}</small>`:''}</output><button data-act="${act}" ${attrs} data-d="1" aria-label="Plus souvent"${ex||i===LADDER.length-1?' disabled':''}>+</button></span><button class="exb" data-act="${act}" ${attrs} data-l="x" aria-pressed="${ex}">${ex?'Remettre':'Retirer'}</button></div>`;
 }
+function fragNote(ns){ const P=state.profiles[pk]; if(!ns.some(n=>modeOf(n)==='whole'&&itemsFor(pk).some(it=>it.sn===n&&P.marks[it.id]==='o'))) return '';
+  return `<div class="fnote"><i class="dot st-o"></i><p>Les sourates avec un carré orange sont fragiles dans ton suivi : elles reviennent selon leur réglage ci-dessous, et en plus selon la fréquence de tes pages fragiles (réglée dans les réglages principaux).</p></div>`; }
 function surLvRow(n){
   const s=SUR[n-1], P=state.profiles[pk], cur=levelOf(P,n), N=P.loop.n;
-  const hasFr=cur!=='x'&&itemsFor(pk).some(it=>it.sn===n&&P.marks[it.id]==='o');
+  const hasFr=cur!=='x'&&modeOf(n)!=='whole'&&itemsFor(pk).some(it=>it.sn===n&&P.marks[it.id]==='o');
   const nm=`<div class="nm"><b><span class="fn">${esc(s.fr)}</span></b><span lang="ar">${s.ar}</span></div>`; let nm2=nm;
   /* Petite sourate (apprise en entier) marquée fragile : une seule ligne, c'est la fréquence des fragiles. */
   if(modeOf(n)==='whole'){
     const ex=cur==='x', fragWhole=itemsFor(pk).some(it=>it.sn===n&&P.marks[it.id]==='o');
     if(fragWhole){
       nm2=`<div class="nm"><b><i class="dot st-o" title="Fragile"></i><span class="fn">${esc(s.fr)}</span></b><span lang="ar">${s.ar}</span></div>`;
-      const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=foEff(P), d=fragD(P,n);
-      return `<div class="lvrow${ex?' ex':''}">${nm2}<div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${ex||fo+d<=1?' disabled':''}>−</button><output>${ex?'Exclu':cc+'×<small>par '+('boucle')+'</small>'}</output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${ex||fo+d>=7?' disabled':''}>+</button></span><button class="exb" data-act="level" data-n="${n}" data-l="x" aria-pressed="${ex}">${ex?'Remettre':'Retirer'}</button></div></div>`;
+      return `<div class="lvrow${ex?' ex':''}">${nm2}${lvSel('level',`data-n="${n}"`,cur)}</div>`;
     }
   }
   let fr='';
@@ -2176,11 +2178,11 @@ function loopHTML(){
   <section class="blk"><h3 class="rh">Affiner sourate par sourate</h3>
     <p class="shint">Règle la fréquence de chaque sourate si besoin.</p>`;
   const top=[1].concat(pageSur.filter(n=>n!==1));
-  h+=`<div class="lvlist">${top.map(surLvRow).join('')}</div>`;
-  if(others.length) h+=lvAcc('Lothers','Autres sourates',others.length+' sourates',others.map(surLvRow).join(''));
+  h+=fragNote(top)+`<div class="lvlist">${top.map(surLvRow).join('')}</div>`;
+  if(others.length) h+=lvAcc('Lothers','Autres sourates',others.length+' sourates',fragNote(others)+others.map(surLvRow).join(''));
   full.forEach(j=>{
     const ns=juzRange(j), lv=ns.map(n=>levelOf(P,n)), uni=lv.every(x=>x===lv[0])?lv[0]:'';
-    const body=`<div class="lvall${uni==='x'?' ex':''}"><div class="nm">Réglage par défaut pour tout le juzz :</div>${lvSel('leveljuz',`data-j="${j.id}"`,uni,uni===''?['Personnalisé','']:null)}</div>`+ns.map(surLvRow).join('');
+    const body=fragNote(ns)+`<div class="lvall${uni==='x'?' ex':''}"><div class="nm">Réglage par défaut pour tout le juzz :</div>${lvSel('leveljuz',`data-j="${j.id}"`,uni,uni===''?['Personnalisé','']:null)}</div>`+ns.map(surLvRow).join('');
     h+=lvAcc('L'+j.id,esc(j.fr),ns.length+' sourates',body,uni==='x');
   });
   h+='</section>';
@@ -2253,7 +2255,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.0';
-const BUILD_TAG=' · test 10h22'; /* test */
+const BUILD_TAG=' · test 12h11'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -5589,7 +5591,7 @@ const G=[
 ['Aujourd’hui, c’est le jour','اليوم هو اليوم'],['Pour recommencer ta boucle, choisis le jour 1.','لإعادة بدء دورتك، اختر اليوم 1.'],['de ma boucle','من دورتي'],
 ['Une page jadida reste bleue pendant :','تبقى الصفحة الجديدة زرقاء لمدة:'],['Une page fragile revient…','تعود الصفحة الضعيفة…'],['Une page jadida reste bleue :','تبقى الصفحة الجديدة زرقاء:'],['Une page fragile revient :','تعود الصفحة الضعيفة:'],['Une page fragile revient (en plus du qadim) :','تعود الصفحة الضعيفة (زيادةً على القديم):'],
 ['C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Pages fragiles » de cette sourate, plus bas dans « Affiner sourate par sourate ».','هذا هو التكرار الأساسي لكل صفحاتك الضعيفة. ولكي تُراجَع سورة بعينها (مثل البقرة) أكثر، استعمل سطر «الصفحات الضعيفة» لتلك السورة، في الأسفل ضمن «الضبط سورة بسورة».'],
-['Affiner sourate par sourate','الضبط سورة بسورة'],['Règle la fréquence de chaque sourate si besoin.','اضبط تكرار كل سورة عند الحاجة.'],
+['Affiner sourate par sourate','الضبط سورة بسورة'],['Les sourates avec un carré orange sont fragiles dans ton suivi : elles reviennent selon leur réglage ci-dessous, et en plus selon la fréquence de tes pages fragiles (réglée dans les réglages principaux).','السور ذات المربع البرتقالي ضعيفة في متابعتك: تعود حسب إعدادها أدناه، وبالإضافة إلى ذلك حسب تكرار صفحاتك الضعيفة (المحدَّد في الإعدادات الأساسية).'],['Règle la fréquence de chaque sourate si besoin.','اضبط تكرار كل سورة عند الحاجة.'],
 ['Tout le juzz d’un coup','الجزء كله دفعة واحدة'],['Réglage par défaut pour tout le juzz :','الإعداد الافتراضي للجزء كله:'],
 ['Enregistre ici la durée de la boucle et le jour. Les autres réglages s’enregistrent tout seuls.','احفظ هنا مدة الدورة واليوم. أما بقية الإعدادات فتُحفظ تلقائيًا.'],
 ['Choisis un nombre de jours entre 3 et 40.','اختر عددًا من الأيام بين 3 و40.'],['La boucle dure au moins 3 jours.','تستمر الدورة 3 أيام على الأقل.'],
