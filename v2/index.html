@@ -1984,7 +1984,7 @@ function planHTML(){
     const d=plan[selDay], dn=doneOf(pk,selDay);
     const sc=daySecs(pk,d), oranges=sc.oranges, blues=sc.blues, secs=[];
     if(d.block.length) secs.push(['tl-v',SYCHK,'b','Révision qadima','',d.hz?hizbLines(d.hz):bulletLines(d.block),dn.b]);
-    if(oranges.length) secs.push(['tl-o',SYCHK,'r','Passages fragiles','',`<ul class="bl">${oranges.map(it=>{ const x=(dn.x||[]).indexOf(it.id)>=0; return `<li><button type="button" class="fp${x?' x':''}" data-act="fstrike" data-id="${esc(it.id)}" aria-pressed="${x}">${esc(itemLabel(it))}</button></li>`; }).join('')}</ul>`,dn.r]);
+    if(oranges.length) secs.push(['tl-o',SYCHK,'r','Fragile','',`<ul class="bl">${oranges.map(it=>{ const x=(dn.x||[]).indexOf(it.id)>=0; return `<li><button type="button" class="fp${x?' x':''}" data-act="fstrike" data-id="${esc(it.id)}" aria-pressed="${x}">${esc(itemLabel(it))}</button></li>`; }).join('')}</ul>`,dn.r]);
     if(blues.length) secs.push(['tl-b',SYCHK,'p','Révision jadida','',`<ul class="bl">${blues.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.p]);
     /* Le vendredi : lecture de la sourate Al Kahf (un cercle de plus, pour tout le monde) */
     if(selDay===4) secs.push(['tl-k',SYCHK,'k','Lecture sourate Al Kahf','Facultatif','',dn.k]); /* facultatif : ne bloque pas la validation de la journée */
@@ -2123,7 +2123,7 @@ function surLvRow(n){
   }
   let fr='';
   if(hasFr){ const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=foEff(P), d=fragD(P,n);
-    fr=`<div class="frrow"><span class="frl"><i class="dot st-o"></i>Passages fragiles</span><div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${fo+d<=1?' disabled':''}>−</button><output>${cc}×<small>par ${'boucle'}</small></output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${fo+d>=7?' disabled':''}>+</button></span></div></div>`; }
+    fr=`<div class="frrow"><span class="frl"><i class="dot st-o"></i>Fragile</span><div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${fo+d<=1?' disabled':''}>−</button><output>${cc}×<small>par ${'boucle'}</small></output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${fo+d>=7?' disabled':''}>+</button></span></div></div>`; }
   return `<div class="lvrow${cur==='x'?' ex':''}">${nm}${lvSel('level',`data-n="${n}"`,cur)}${fr}</div>`;
 }
 function lvAcc(key,title,sub,body,ex){
@@ -2145,7 +2145,7 @@ function freqColorsHTML(){
   const s=state.settings;
   const st2=(key,val,unit)=>`<div class="stepper"><span class="ctl"><button data-act="freq" data-k="${key}" data-delta="-1" aria-label="Moins">−</button><output>${val}<small>${unit}</small></output><button data-act="freq" data-k="${key}" data-delta="1" aria-label="Plus">+</button></span></div>`;
   return `<section class="card setcard"><h4>Pages à revoir plus souvent</h4>
-      <div class="fb"><div class="h"><i class="dot st-o"></i>Fragile<span class="infow"><button type="button" class="infob" data-act="info" data-t="frh" aria-expanded="false" aria-label="Plus d’information"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none"/></svg></button><div class="pop" id="frh" role="tooltip" hidden>C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, va dans « Ma boucle », « Fréquence de chaque sourate », et utilise la ligne « Passages fragiles » de cette sourate : le réglage de la sourate elle-même ne change pas.</div></span></div><p>Combien de fois par semaine une page fragile revient-elle ?</p>${st2('fo',s.fo,'fois / semaine')}</div>
+      <div class="fb"><div class="h"><i class="dot st-o"></i>Fragile<span class="infow"><button type="button" class="infob" data-act="info" data-t="frh" aria-expanded="false" aria-label="Plus d’information"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none"/></svg></button><div class="pop" id="frh" role="tooltip" hidden>C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, va dans « Ma boucle », « Fréquence de chaque sourate », et utilise la ligne « Fragile » de cette sourate : le réglage de la sourate elle-même ne change pas.</div></span></div><p>Combien de fois par semaine une page fragile revient-elle ?</p>${st2('fo',s.fo,'fois / semaine')}</div>
       <div class="fb"><div class="h"><i class="dot st-b"></i>Révision jadida</div><p>Revue chaque jour.<br>Au bout de combien de temps passe-t-elle en révision qadima (vert) ?</p>${st2('fd',s.fd,'jours')}</div>
     </section>`;
 }
@@ -2265,7 +2265,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.0';
-const BUILD_TAG=' · test 13h37'; /* test */
+const BUILD_TAG=' · test 13h39'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2353,7 +2353,7 @@ const NEWS=[
  {v:'1.12 à 1.16.17',d:'12/2026',items:[
   ['🧑‍🏫','Mode enseignant','si tu enseignes le Quran, مراجعتنا peut t’aider à suivre tes élèves. Une vidéo explicative t’attend dans Aide.','وضع المعلّم','إذا كنت تدرّس القرآن، يساعدك «مراجعتنا» على متابعة طلابك. ينتظرك فيديو شرح في «مساعدة».'],
   ['🎙️','Test','choix par hizb, et le résultat s’affiche sur les pages du mushaf.','الاختبار','الاختيار بالحزب، والنتيجة تظهر على صفحات المصحف.'],
-  ['✏️','Passages fragiles du jour','on peut les barrer au toucher.','الصفحات الضعيفة لليوم','يمكنك شطبها باللمس.'],
+  ['✏️','Fragile du jour','on peut les barrer au toucher.','الصفحات الضعيفة لليوم','يمكنك شطبها باللمس.'],
   ['🎬','Vidéos','désormais en HD.','الفيديوهات','أصبحت الآن بجودة عالية HD.']]},
  {v:'1.1 à 1.11',d:'11/2026',items:[
   ['🌍','','L’appli existe en arabe.','','التطبيق متوفر باللغة العربية.'],
@@ -5541,7 +5541,7 @@ const G=[
 ['Semaine du {}','أسبوع {}'],['Jours de la semaine','أيام الأسبوع'],['Aujourd’hui','اليوم'],
 ['Aucune page ni sourate n’est encore colorée.','لم تُلوَّن أي صفحة أو سورة بعد.'],
 ['Marque ce qui est appris pour que le plan se construise.','علّم ما حفظته ليُبنى البرنامج.'],['Aller au suivi','الذهاب إلى المتابعة'],
-['Révision qadima','مراجعة قديمة'],['Lecture sourate Al Kahf','قراءة سورة الكهف'],['Facultatif','اختياري'],['Révision jadida','مراجعة جديدة'],['Passages fragiles','المقاطع الضعيفة'],
+['Révision qadima','مراجعة قديمة'],['Lecture sourate Al Kahf','قراءة سورة الكهف'],['Facultatif','اختياري'],['Révision jadida','مراجعة جديدة'],['Fragile','ضعيف'],
 ['Mouraja’a terminée','تمّت المراجعة'],['J’ai terminé ma mouraja’a','أنهيت مراجعتي'],
 ['Touche chaque rond quand la partie est faite : le bouton s’allume tout seul.','المس كل دائرة عند إنهاء الجزء: يضيء الزر وحده.'],
 ['Revue chaque jour.','تُراجَع كل يوم.'],
@@ -5592,7 +5592,7 @@ const G=[
 [', plus tes pages fragiles.',' ، إضافةً إلى صفحاتك الضعيفة.'],
 ['C’est beaucoup : tu peux allonger la boucle ou espacer certaines sourates.','هذا كثير: يمكنك إطالة الدورة أو مباعدة بعض السور.'],
 ['Pages à revoir plus souvent','صفحات تُراجَع أكثر'],
-['C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, va dans « Ma boucle », « Fréquence de chaque sourate », et utilise la ligne « Passages fragiles » de cette sourate : le réglage de la sourate elle-même ne change pas.','هذا هو التكرار الأساسي لكل صفحاتك الضعيفة. ولكي تُراجَع سورة بعينها (مثل البقرة) أكثر، اذهب إلى «دورتي» ثم «تكرار كل سورة» واستعمل سطر «الصفحات الضعيفة» لتلك السورة: فإعداد السورة نفسها لا يتغير.'],
+['C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, va dans « Ma boucle », « Fréquence de chaque sourate », et utilise la ligne « Fragile » de cette sourate : le réglage de la sourate elle-même ne change pas.','هذا هو التكرار الأساسي لكل صفحاتك الضعيفة. ولكي تُراجَع سورة بعينها (مثل البقرة) أكثر، اذهب إلى «دورتي» ثم «تكرار كل سورة» واستعمل سطر «الصفحات الضعيفة» لتلك السورة: فإعداد السورة نفسها لا يتغير.'],
 ['Plus d’information','مزيد من المعلومات'],
 ['Combien de fois par semaine une page fragile revient-elle ?','كم مرة في الأسبوع تعود الصفحة الضعيفة؟'],['fois / semaine','مرات / أسبوع'],['jours','أيام'],['jour','يوم'],
 ['Au bout de combien de temps passe-t-elle en révision qadima (vert) ?','بعد كم من الوقت تنتقل إلى المراجعة القديمة (الأخضر)؟'],
@@ -5600,7 +5600,7 @@ const G=[
 ['Aujourd’hui, c’est le jour {} de ta boucle de {} jours.','اليوم هو اليوم {} من دورتك البالغة {} أيام.'],['Aujourd’hui, c’est le jour {} de ta boucle.','اليوم هو اليوم {} من دورتك.'],['Changer','تغيير'],
 ['Aujourd’hui, c’est le jour','اليوم هو اليوم'],['Pour recommencer ta boucle, choisis le jour 1.','لإعادة بدء دورتك، اختر اليوم 1.'],['de ma boucle','من دورتي'],
 ['Une page jadida reste bleue pendant :','تبقى الصفحة الجديدة زرقاء لمدة:'],['Une page fragile revient…','تعود الصفحة الضعيفة…'],['Une page jadida reste bleue :','تبقى الصفحة الجديدة زرقاء:'],['Une sourate/page jadida reste bleue :','تبقى السورة/الصفحة الجديدة زرقاء:'],['Une sourate/page fragile revient (en plus du qadim) :','تعود السورة/الصفحة الضعيفة (زيادةً على القديم):'],['Une page fragile revient :','تعود الصفحة الضعيفة:'],['Une page fragile revient (en plus du qadim) :','تعود الصفحة الضعيفة (زيادةً على القديم):'],
-['C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Passages fragiles » de cette sourate, plus bas dans « Affiner sourate par sourate ».','هذا هو التكرار الأساسي لكل صفحاتك الضعيفة. ولكي تُراجَع سورة بعينها (مثل البقرة) أكثر، استعمل سطر «الصفحات الضعيفة» لتلك السورة، في الأسفل ضمن «الضبط سورة بسورة».'],
+['C’est la fréquence de base de toutes tes pages fragiles. Pour qu’une sourate en particulier (par exemple Al Baqara) ait plus de passages, utilise la ligne « Fragile » de cette sourate, plus bas dans « Affiner sourate par sourate ».','هذا هو التكرار الأساسي لكل صفحاتك الضعيفة. ولكي تُراجَع سورة بعينها (مثل البقرة) أكثر، استعمل سطر «الصفحات الضعيفة» لتلك السورة، في الأسفل ضمن «الضبط سورة بسورة».'],
 ['Affiner sourate par sourate','الضبط سورة بسورة'],['En cours · tous les jours','قيد الحفظ · كل يوم'],['Les sourates avec un carré orange sont fragiles dans ton suivi : elles reviennent selon leur réglage ci-dessous, et en plus selon la fréquence de tes pages fragiles (réglée dans les réglages principaux).','السور ذات المربع البرتقالي ضعيفة في متابعتك: تعود حسب إعدادها أدناه، وبالإضافة إلى ذلك حسب تكرار صفحاتك الضعيفة (المحدَّد في الإعدادات الأساسية).'],['Règle la fréquence de chaque sourate si besoin.','اضبط تكرار كل سورة عند الحاجة.'],
 ['Tout le juzz d’un coup','الجزء كله دفعة واحدة'],['Réglage par défaut pour tout le juzz :','الإعداد الافتراضي للجزء كله:'],
 ['Enregistre ici la durée de la boucle et le jour. Les autres réglages s’enregistrent tout seuls.','احفظ هنا مدة الدورة واليوم. أما بقية الإعدادات فتُحفظ تلقائيًا.'],
