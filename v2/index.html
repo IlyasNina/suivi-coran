@@ -566,7 +566,8 @@ body.lgray{background:#F2F2F0}body.lgray{padding-bottom:calc(78px + env(safe-are
 .blk{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}.blk .rh{margin:0 0 4px}.blk .rrow:last-child{border-bottom:0}.blk .shint{margin:2px 0 6px}.blk .lvrow,.blk .acc{background:var(--bg)}.blk .acc>.ab .lvrow,.blk .acc>.ab .lvall{background:#fff}.blk .acc.ex{background:rgba(120,120,110,.12)}.blk .lvrow.ex{background:rgba(120,120,110,.12)!important}.blk .rsec{margin:0}
 .blk .rh{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:var(--ink)}.rrow.rday{align-items:baseline}.rrow.rday .lnk{flex-shrink:0;font-size:1rem}.savebar{margin:16px 0 8px}
 .savebar{position:sticky;bottom:calc(var(--navh,98px) + 6px);z-index:25;background:var(--bg);padding:8px 0 6px;margin:12px 0 0}
-.savebar .shint{margin:0 0 6px;text-align:center}.savebar .btn{width:100%}
+.savebar .shint{margin:0 0 6px;text-align:center}
+.rpill.ro{background:#e4e9e6!important;box-shadow:none!important;cursor:default}.rpill.ro .field{color:#6b7873}.rpill.ro .rchev{display:none}.savebar .btn{width:100%}
 .rsec{margin-top:16px}.rh{font-size:1.12rem;font-weight:700;margin:0 0 6px}.rrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rrow[hidden]{display:none}.rrow .rl{font-weight:600;line-height:1.3;display:block}.rrow .rl small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:2px}.rrow .dot{margin-right:4px;vertical-align:-1px}.rrow .rin{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:1.25rem;font-weight:700;line-height:1}.rrow .ctl output{min-width:64px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.rrow .ctl output small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}.rday{margin:8px 0 12px}.lnk{border:0;background:none;padding:0;color:var(--accent,#2f6b57);font:inherit;font-weight:600;text-decoration:underline}.rsec .row2{margin:6px 0 4px}
 .setcard h4{font-size:1rem}
 .setcard p{color:var(--muted);font-size:.9rem}
@@ -1138,7 +1139,7 @@ function sanitize(o){
         if(z.loop.mode==='h') lp.mode='h'; if(z.loop.hs==='q') lp.hs='q'; if([0.5,1,1.5,2,2.5,3].indexOf(+z.loop.q)>=0) lp.q=+z.loop.q;
         const mk={}; if(z.marks&&typeof z.marks==='object') Object.keys(z.marks).forEach(k=>{ if(valid.has(k)&&['v','o','b','e'].indexOf(z.marks[k])>=0) mk[k]=z.marks[k]; });
         const lv={}; if(z.levels&&typeof z.levels==='object') Object.keys(z.levels).forEach(k=>{ if(/^\d{1,3}$/.test(k)&&/^(?:[ke]\d{1,2}|x)$/.test(String(z.levels[k]))) lv[k]=z.levels[k]; });
-        const fg={}; if(z.fragLv&&typeof z.fragLv==='object') Object.keys(z.fragLv).forEach(k=>{ const n=Math.round(+z.fragLv[k]); if(/^\d{1,3}$/.test(k)&&n>=-6&&n<=6&&n) fg[k]=n; });
+        const fg={}; if(z.fragLv&&typeof z.fragLv==='object') Object.keys(z.fragLv).forEach(k=>{ const n=Math.round(+z.fragLv[k]*100)/100; if(/^\d{1,3}$/.test(k)&&n>=-7&&n<=7&&n) fg[k]=n; });
         const ex=Array.isArray(z.extra)?z.extra.map(x=>Math.round(+x)).filter(n=>n>=1&&n<=114):[];
         F[key]={loop:lp,marks:mk,levels:lv,fragLv:Object.keys(fg).length?fg:null,extra:ex,fo:clamp(Math.round(+z.fo*100)/100||3,1,7),foT:z.foT?1:0};
       });
@@ -1176,7 +1177,7 @@ function sanitize(o){
     if(p.levels&&typeof p.levels==='object'){
       for(const k of Object.keys(p.levels)){ const n=Math.round(+k); let l=p.levels[k]; if(l==='p') l='k2'; else if(l==='r') l='e'+clamp(s.settings.res,2,6); if(n>=1&&n<=114&&typeof l==='string'&&/^(x|e[2-6]|k[2-7])$/.test(l)) q.levels[n]=l; }
     }
-    q.fragLv={}; if(p.fragLv&&typeof p.fragLv==='object'){ for(const k of Object.keys(p.fragLv)){ const n=Math.round(+k), d=Math.round(+p.fragLv[k]); if(n>=1&&n<=114&&d&&d>=-6&&d<=6) q.fragLv[n]=d; } }
+    q.fragLv={}; if(p.fragLv&&typeof p.fragLv==='object'){ for(const k of Object.keys(p.fragLv)){ const n=Math.round(+k), d=Math.round(+p.fragLv[k]*100)/100; if(n>=1&&n<=114&&d&&d>=-7&&d<=7) q.fragLv[n]=d; } }
     if(p.done&&typeof p.done==='object'){
       for(const wk of Object.keys(p.done)){
         if(!/^\d{4}-\d{2}-\d{2}$/.test(wk)||!p.done[wk]||typeof p.done[wk]!=='object') continue;
@@ -1722,7 +1723,6 @@ function pagesTxt(p){ const v=Math.round(p); return p<1?'moins d’une page':'en
 function loopBox(pk,N){
   const P=state.profiles[pk];
   if(hizbOn(P)){ const st=hzStats(pk);
-    if(P.loop.hs==='q') return `<b>Ta boucle dure ${N} jours</b>`;
     const hx=st.hizb/N, ex=Math.abs(hx*4-Math.round(hx*4))<0.06; return `<span class="eq">${ex?'=':'≈'}</span> <b>${hzFrac(hx)} hizb par jour</b>`; }
   let w=0; itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]||P.marks[it.id]==='e') return; w+=itemW(it)*levelMul(levelOf(P,it.sn)); });
   if(!w) return '';
@@ -2165,7 +2165,7 @@ function surLvRow(n){
   }
   let fr='';
   if(hasFr){ const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=foEff(P), d=fragD(P,n);
-    fr=`<div class="frrow"><span class="frl"><i class="dot st-o"></i>Pages fragiles</span><div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${fo+d<=1?' disabled':''}>−</button><output>${cc}×<small>par ${'boucle'}</small></output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${fo+d>=7?' disabled':''}>+</button></span></div></div>`; }
+    fr=`<div class="frrow"><span class="frl"><i class="dot st-o"></i>Pages fragiles</span><div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${cc<=1?' disabled':''}>−</button><output>${cc}×<small>par ${'boucle'}</small></output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${cc>=N?' disabled':''}>+</button></span></div></div>`; }
   return `<div class="lvrow${cur==='x'?' ex':''}">${nm}${lvSel('level',`data-n="${n}"`,cur)}${fr}</div>`;
 }
 function lvAcc(key,title,sub,body,ex){
@@ -2206,10 +2206,12 @@ function loopHTML(){
   const dv=Math.round(+lbDur), NN=(lbDur!=null&&dv>=3&&dv<=maxN)?dv:N, selJ=lbDay!=null?Math.min(+lbDay||1,NN):posNow;
   const durRow=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle</label>
       <label class="rin rpill" for="lpn"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${(lbDur!=null&&lbDur!=='')?esc(String(lbDur)):N}"><span class="sun">jours</span><svg class="rchev" viewBox="0 0 12 18" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg></label></div>`;
+  const durRowQ=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle</label>
+      <label class="rin rpill ro" for="lpn"><input id="lpn" class="field sbox" type="number" inputmode="none" readonly tabindex="-1" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span></label></div>`;
   let modeHTML=seg('Je révise par…','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
   if(!hst.ok) modeHTML+='<p class="shint">Hizb : disponible à partir de 3 hizb appris.</p>';
   if(hon) modeHTML+=seg('Je révise en fonction de…','hzset',[['n','La durée',!byQ],['q','La quantité par jour',byQ]]);
-  if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+(C.some(c=>!c.ok)?'<p class="shint">Quantités grisées : indisponibles, car la boucle doit durer entre 3 et 40 jours.</p>':'')+'<div class="lgrp">'+`<div class="hzbox">${loopBox(pk,N)}</div>`; }
+  if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+(C.some(c=>!c.ok)?'<p class="shint">Quantités grisées : indisponibles, car la boucle doit durer entre 3 et 40 jours.</p>':'')+'<div class="lgrp">'+durRowQ+'<p class="shint">Durée calculée d’après ta quantité par jour.</p>'+`<div class="hzbox">${loopBox(pk,N)}</div>`; }
   else { const bx=loopBox(pk,N); modeHTML+='<div class="lgrp">'+durRow+(bx?`<div class="hzbox" id="hzlive">${bx}</div>`:''); }
   let h=`<section class="blk">
     <h3 class="rh">Réglages principaux</h3>
@@ -2309,7 +2311,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.3';
-const BUILD_TAG=' · test 18h41'; /* test */
+const BUILD_TAG=' · test 18h49'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2810,9 +2812,10 @@ const handlers={
     save(); render();
   },
   fraglv(el){
-    const P=state.profiles[pk], n=+el.dataset.n, fo=foEff(P); flash=''; P.fragLv=P.fragLv||{};
-    const d=clamp((P.fragLv[n]||0)+(+el.dataset.d),1-fo,7-fo);
-    if(d===0) delete P.fragLv[n]; else P.fragLv[n]=d;
+    const P=state.profiles[pk], n=+el.dataset.n, fo=foEff(P), N=P.loop.n; flash=''; P.fragLv=P.fragLv||{};
+    const cc=Math.max(1,Math.round(fragCount(P,n)*N/7)), nd=clamp(cc+(+el.dataset.d),1,N);
+    const d=clamp(Math.round((nd*7/N-fo)*100)/100,1-fo,7-fo);
+    if(Math.abs(d)<0.005) delete P.fragLv[n]; else P.fragLv[n]=d;
     save(); render();
   },
   leveljuz(el){
