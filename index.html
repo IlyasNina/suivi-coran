@@ -121,6 +121,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .acc>.ab .lvrow{background:var(--bg)}
 .frrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line)}.frl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}.frrow .fq{margin:0}
 .lvlist>.lvrow .nm{font-size:1.1rem}.lvlist>.lvrow .nm span{font-size:1.5rem}.lvlist>.lvrow .nm span.fn{font-size:inherit}.lvrow .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.95rem}
+.arw{display:inline-block;margin:0 .4em;vertical-align:middle;line-height:0}.arw svg{display:block;overflow:visible}
 .lvrow .nm b{display:flex;align-items:center;gap:8px}.lvrow .nm span{color:var(--ink,#1B2A25);font-family:var(--f-ar);font-size:1.3rem}.lvrow .nm span.fn{color:inherit;font-family:inherit;font-size:inherit}
 .fq{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fq .ctl{display:flex;align-items:center;gap:6px}
@@ -2265,7 +2266,7 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.19.2';
+const APP_VERSION='1.19.3';
 const BUILD_TAG=''; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
@@ -2341,7 +2342,7 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
- {v:'1.19.2',d:'12/2026',items:[
+ {v:'1.19.3',d:'12/2026',items:[
   ['🛠️','Correctifs','correctifs mineurs apportés dans toute l’application.','إصلاحات','إصلاحات طفيفة في التطبيق كله.'],
   ['🔎','Moutashabihat','maintenant sur tout le Coran ! Choisis n’importe quelle sourate ou n’importe quel juzz, et vois les passages qui se ressemblent dans la sourate seulement, entre deux sourates ou avec tout le Coran.','المتشابهات','أصبحت الآن في القرآن كله! اختر أي سورة أو أي جزء، وشاهد المقاطع المتشابهة داخل السورة فقط، أو بين سورتين، أو مع القرآن كله.'],
   ['🎙️','Test','nouvelle interface se rapprochant de Tarteel et nouveau modèle de reconnaissance vocale pour suivre ta récitation. En fin de récitation, l’appli te liste tes erreurs.','الاختبار','واجهة جديدة قريبة من Tarteel ونموذج جديد للتعرّف على الصوت لمتابعة تلاوتك. وفي نهاية التلاوة، يعرض لك التطبيق قائمة بأخطائك.']]},
@@ -5739,6 +5740,28 @@ window.__trRoot(document.body);
 window.__trTr=trFull;
 })();
 
+/* flèche « → » : remplacée par un trait long et fin, à petite pointe (dessinée, identique sur tous les téléphones) */
+(function(){
+  const SVG='<svg width="12" height="5.5" viewBox="0 0 12 5.5"><path d="M.6 2.75H11.4M9.15 .5L11.4 2.75L9.15 5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const bad=/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|TITLE|svg|SVG)$/;
+  function fix(n){
+    const p=n.parentNode; if(!p||p.nodeType!==1||bad.test(p.nodeName)) return;
+    const v=n.nodeValue; if(!v||v.indexOf(' → ')<0) return;
+    const fr=document.createDocumentFragment();
+    v.split(' → ').forEach((x,i)=>{ if(i){ const a=document.createElement('span'); a.className='arw'; a.setAttribute('aria-hidden','true'); a.innerHTML=SVG; fr.appendChild(a); } if(x) fr.appendChild(document.createTextNode(x)); });
+    p.replaceChild(fr,n);
+  }
+  function walk(r){
+    if(r.nodeType===3){ fix(r); return; }
+    if(r.nodeType!==1||bad.test(r.nodeName)) return;
+    const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,null), l=[]; let n; while((n=w.nextNode())) if(n.nodeValue.indexOf(' → ')>-1) l.push(n);
+    l.forEach(fix);
+  }
+  let busy=false;
+  const mo=new MutationObserver(ms=>{ if(busy) return; busy=true; try{ ms.forEach(m=>{ if(m.type==='characterData') fix(m.target); else m.addedNodes.forEach(walk); }); }finally{ busy=false; mo.takeRecords(); } });
+  mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  walk(document.body);
+})();
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 render();
 initRemote(); initLecture();

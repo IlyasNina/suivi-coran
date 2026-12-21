@@ -39,3 +39,6 @@
 
 
 - 1.19.1 (version finale) : sauvegardée le 21/12/2026 avant le déploiement de la 1.19.2 (flèches → à la place de « à », listes de sourates raccourcies, p. minuscule).
+
+
+- 1.19.2 (version finale) : sauvegardée le 21/12/2026 avant le déploiement de la 1.19.3 (flèche fine à trait court).
