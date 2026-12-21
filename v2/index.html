@@ -2267,7 +2267,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.2';
-const BUILD_TAG=' · test 14h33'; /* test */
+const BUILD_TAG=' · test 14h37'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -5748,7 +5748,7 @@ window.__trTr=trFull;
 
 /* flèche « → » : remplacée par un trait long et fin, à petite pointe (dessinée, identique sur tous les téléphones) */
 (function(){
-  const SVG='<svg width="15" height="6" viewBox="0 0 15 6"><path d="M.6 3H14.4M12 .7L14.4 3L12 5.3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const SVG='<svg width="18" height="5.5" viewBox="0 0 18 5.5"><path d="M.6 2.75H17.4M15.15 .5L17.4 2.75L15.15 5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const bad=/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|TITLE|svg|SVG)$/;
   function fix(n){
     const p=n.parentNode; if(!p||p.nodeType!==1||bad.test(p.nodeName)) return;
