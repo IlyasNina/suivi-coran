@@ -1101,7 +1101,7 @@ function sanitize(o){
   const s=defaults();
   if(!o||typeof o!=='object') return s;
   if(o.settings&&typeof o.settings==='object'){
-    s.settings.fo=clamp(Math.round(+o.settings.fo)||2,1,6);
+    s.settings.fo=clamp(Math.round(+o.settings.fo*100)/100||2,1,7);
     s.settings.fb=clamp(Math.round(+(o.settings.fb!=null?o.settings.fb:o.settings.fn))||4,1,6);
     s.settings.fd=clamp(Math.round(+o.settings.fd)||7,3,21);
     s.settings.res=clamp(Math.round(+o.settings.res)||3,2,6);
@@ -1140,7 +1140,7 @@ function sanitize(o){
         const lv={}; if(z.levels&&typeof z.levels==='object') Object.keys(z.levels).forEach(k=>{ if(/^\d{1,3}$/.test(k)&&/^(?:[ke]\d{1,2}|x)$/.test(String(z.levels[k]))) lv[k]=z.levels[k]; });
         const fg={}; if(z.fragLv&&typeof z.fragLv==='object') Object.keys(z.fragLv).forEach(k=>{ const n=Math.round(+z.fragLv[k]); if(/^\d{1,3}$/.test(k)&&n>=-6&&n<=6&&n) fg[k]=n; });
         const ex=Array.isArray(z.extra)?z.extra.map(x=>Math.round(+x)).filter(n=>n>=1&&n<=114):[];
-        F[key]={loop:lp,marks:mk,levels:lv,fragLv:Object.keys(fg).length?fg:null,extra:ex,fo:clamp(Math.round(+z.fo)||3,1,6),foT:z.foT?1:0};
+        F[key]={loop:lp,marks:mk,levels:lv,fragLv:Object.keys(fg).length?fg:null,extra:ex,fo:clamp(Math.round(+z.fo*100)/100||3,1,7),foT:z.foT?1:0};
       });
       if(Object.keys(F).length) q.fz=F;
     }
@@ -2220,7 +2220,7 @@ function loopHTML(){
       <span class="rin"><select id="ljd" class="field sbox">${Array.from({length:NN},(_,i)=>`<option value="${i+1}"${i+1===selJ?' selected':''}>${i+1}</option>`).join('')}</select><span class="sun">de ma boucle</span></span></div>
     </div>
     <div class="rrow rjad"><span class="rl"><i class="dot st-b"></i> Une sourate/page jadida reste bleue :</span>${st2('fd',s.fd,'jours')}</div>
-    <div class="rrow rfrg"><span class="rl"><i class="dot st-o"></i> Une sourate/page fragile revient (en plus du qadim) :</span>${st2('fo',(N===7?foEff(P):Math.max(1,Math.round(foEff(P)*N/7)))+'×','par boucle')}</div>
+    <div class="rrow rfrg"><span class="rl"><i class="dot st-o"></i> Une sourate/page fragile revient (en plus du qadim) :</span>${st2('fo',Math.max(1,Math.round(foEff(P)*N/7))+'×','par boucle')}</div>
   </section>
   <section class="blk"><h3 class="rh">Affiner sourate par sourate</h3>
     <p class="shint">Règle la fréquence de chaque sourate si besoin.</p>`;
@@ -2309,7 +2309,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.3';
-const BUILD_TAG=' · test 18h55'; /* test */
+const BUILD_TAG=' · test 18h41'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2859,7 +2859,12 @@ const handlers={
   fstrike(el){ strikeFrag(el.dataset.id); render(); },
   freq(el){
     const k=el.dataset.k, d=+el.dataset.delta;
-    if(k==='fo'){ if(screen==='profile'&&state.profiles[pk]) state.settings.fo=foEff(state.profiles[pk]); state.settings.foT=1; }
+    if(k==='fo'&&screen==='profile'&&state.profiles[pk]){
+      /* on avance de 1 fois par boucle à la fois (1, 2, 3…), quelle que soit la durée de la boucle */
+      const P=state.profiles[pk], N=P.loop.n, cur=Math.max(1,Math.round(foEff(P)*N/7)), mx=Math.max(1,Math.round(6*N/7)), nd=clamp(cur+d,1,mx);
+      state.settings.fo=Math.round(nd*7/N*100)/100; state.settings.foT=1; save(); backupText=''; render(); return;
+    }
+    if(k==='fo'){ state.settings.foT=1; }
     state.settings[k]=k==='fd'?clamp(state.settings[k]+d,3,21):k==='res'?clamp(state.settings[k]+d,2,6):clamp(state.settings[k]+d,1,6); save(); backupText=''; render();
   },
   copy(){
