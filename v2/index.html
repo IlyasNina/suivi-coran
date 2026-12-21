@@ -2322,7 +2322,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.3';
-const BUILD_TAG=' · test 20h30'; /* test */
+const BUILD_TAG=' · test 20h32'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2574,7 +2574,6 @@ function showCreator(kind){
       ${avTabs(kind==='child'?'child':'adult',creatingCat)}<div class="avpick" role="group" aria-label="Avatar"></div>
       <input id="cphfile" type="file" accept="image/*" hidden>
       <p class="note">Tu pourras le changer dans les Réglages.</p>
-      <p class="note">Le profil démarre avec Al Fatiha et le Juzz Amma. Tu ajoutes ensuite les autres sourates quand tu veux.</p>
       <p class="flash" id="cerr" role="alert"></p>
       <button class="btn primary" data-act="create">Créer le profil</button>
     </div></div>`;
@@ -5590,7 +5589,7 @@ const G=[
 ['Choisis un avatar','اختر صورة'],['Avatar','الصورة'],['Tu pourras le changer dans les Réglages.','يمكنك تغييرها من الإعدادات.'],
 ['Mon profil','ملفي'],['Femmes','نساء'],['Hommes','رجال'],['Filles','بنات'],['Garçons','أولاد'],['Objets','أشكال'],['Photo','صورة'],['Ajouter une photo','إضافة صورة'],['Supprimer cette photo','حذف هذه الصورة'],['Changer l’avatar ou le prénom','تغيير الصورة أو الاسم'],['Fermer','إغلاق'],
 ['Profil enregistré.','تم حفظ الملف.'],['Cette image n’a pas pu être ajoutée.','تعذّرت إضافة هذه الصورة.'],
-['Le profil démarre avec Al Fatiha et le Juzz Amma. Tu ajoutes ensuite les autres sourates quand tu veux.','يبدأ الملف بسورة الفاتحة وجزء عمّ. ثم تضيف بقية السور متى شئت.'],
+
 ['Créer le profil','إنشاء الملف'],['Écris un prénom.','اكتب اسمًا.'],
 /* — barre du bas, menu Coran — */
 ['Suivi','المتابعة'],['Mouraja’a','المراجعة'],['Coran','القرآن'],['Test','اختبار'],
