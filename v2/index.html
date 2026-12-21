@@ -2104,7 +2104,7 @@ function lvSel(act,attrs,cur,ptx){
   return `<div class="fq"><span class="ctl"><button data-act="${act}" ${attrs} data-d="-1" aria-label="Moins souvent"${ex||i===0?' disabled':''}>−</button><output>${pt[0]}${pt[1]?`<small>${pt[1]}</small>`:''}</output><button data-act="${act}" ${attrs} data-d="1" aria-label="Plus souvent"${ex||i===LADDER.length-1?' disabled':''}>+</button></span><button class="exb" data-act="${act}" ${attrs} data-l="x" aria-pressed="${ex}">${ex?'Remettre':'Retirer'}</button></div>`;
 }
 function fragNote(ns){ const P=state.profiles[pk]; if(!ns.some(n=>modeOf(n)==='whole'&&itemsFor(pk).some(it=>it.sn===n&&P.marks[it.id]==='o'))) return '';
-  return `<div class="fnote"><i class="dot st-o"></i><p>Les sourates avec un carré orange sont fragiles dans ton suivi : elles reviennent selon leur réglage ci-dessous, et en plus selon la fréquence de tes pages fragiles (réglée dans les réglages principaux).</p></div>`; }
+  return `<div class="fnote"><i class="dot st-o"></i>${LANG==='ar'?'<p>السور ذات المربع البرتقالي ضعيفة في متابعتك: تعود حسب إعدادها أدناه، <b>وبالإضافة إلى ذلك حسب تكرار صفحاتك الضعيفة</b> (المحدَّد في الإعدادات الأساسية).</p>':'<p>Les sourates avec un carré orange sont fragiles dans ton suivi : elles reviennent selon leur réglage ci-dessous, <b>et en plus selon la fréquence de tes pages fragiles</b> (réglée dans les réglages principaux).</p>'}</div>`; }
 function surLvRow(n){
   const s=SUR[n-1], P=state.profiles[pk], cur=levelOf(P,n), N=P.loop.n;
   const hasFr=cur!=='x'&&modeOf(n)!=='whole'&&itemsFor(pk).some(it=>it.sn===n&&P.marks[it.id]==='o');
@@ -2264,8 +2264,8 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.19.0';
-const BUILD_TAG=' · test 13h51'; /* test */
+const APP_VERSION='1.19.1';
+const BUILD_TAG=' · test 13h54'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2340,6 +2340,8 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
+ {v:'1.19.1',d:'12/2026',items:[
+  ['🛠️','Correctifs','correctifs mineurs apportés dans toute l’application.','إصلاحات','إصلاحات طفيفة في التطبيق كله.']]},
  {v:'1.19.0',d:'12/2026',items:[
   ['🔎','Moutashabihat','maintenant sur tout le Coran ! Choisis n’importe quelle sourate ou n’importe quel juzz, et vois les passages qui se ressemblent dans la sourate seulement, entre deux sourates ou avec tout le Coran.','المتشابهات','أصبحت الآن في القرآن كله! اختر أي سورة أو أي جزء، وشاهد المقاطع المتشابهة داخل السورة فقط، أو بين سورتين، أو مع القرآن كله.'],
   ['🎙️','Test','nouvelle interface se rapprochant de Tarteel et nouveau modèle de reconnaissance vocale pour suivre ta récitation. En fin de récitation, l’appli te liste tes erreurs.','الاختبار','واجهة جديدة قريبة من Tarteel ونموذج جديد للتعرّف على الصوت لمتابعة تلاوتك. وفي نهاية التلاوة، يعرض لك التطبيق قائمة بأخطائك.']]},
