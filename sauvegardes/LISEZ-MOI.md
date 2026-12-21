@@ -45,3 +45,5 @@
 
 
 - 1.19.3 (avant correctif de centrage de la flèche du 21/12/2026) : sauvegardée avant le correctif (même version).
+
+- 1.19.3-final : copie exacte de la racine en 1.19.3 (version finale, après le correctif de centrage), sauvegardée le 21/12/2026 avant le déploiement de la 1.19.4 (ajout de profil en un seul bouton + menu Adulte/Enfant ; réglages de la boucle à enregistrer).

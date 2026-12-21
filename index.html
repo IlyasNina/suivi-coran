@@ -89,7 +89,7 @@
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(var(--navh,98px) + 12px)}
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(var(--navh,98px) - env(safe-area-inset-bottom,0px) + 8px)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -564,7 +564,23 @@ body.lgray{background:#F2F2F0}body.lgray{padding-bottom:calc(78px + env(safe-are
 .ltg span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
 .ltg[aria-checked="true"]{background:var(--accent)}.ltg[aria-checked="true"] span{left:21px}
 .blk{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}.blk .rh{margin:0 0 4px}.blk .rrow:last-child{border-bottom:0}.blk .shint{margin:2px 0 6px}.blk .lvrow,.blk .acc{background:var(--bg)}.blk .acc>.ab .lvrow,.blk .acc>.ab .lvall{background:#fff}.blk .acc.ex{background:rgba(120,120,110,.12)}.blk .lvrow.ex{background:rgba(120,120,110,.12)!important}.blk .rsec{margin:0}
-.blk .rh{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:var(--ink)}.rrow.rday{align-items:baseline}.rrow.rday .lnk{flex-shrink:0;font-size:1rem}.savebar{margin:16px 0 8px}.savebar .btn{width:100%}
+.blk .rh{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:var(--ink)}.rrow.rday{align-items:baseline}.rrow.rday .lnk{flex-shrink:0;font-size:1rem}.savebar{margin:16px 0 8px}
+.savebar{position:sticky;bottom:calc(var(--navh,98px) - 1px);z-index:25;background:var(--bg);padding:10px 0 10px;margin:12px 0 0;box-shadow:0 -10px 14px -6px var(--bg),0 1px 0 var(--bg)}
+.savebar .shint{margin:0 0 8px;text-align:center}
+.addwrap{position:relative;width:100%}
+.addwrap>.pcard.add{width:100%}
+.apov{position:fixed;inset:0;z-index:90;background:transparent}
+.apm{position:absolute;z-index:95;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:62%;border-radius:16px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 12px 32px -6px rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.06);overflow:hidden}
+.apm button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:none;border:0;font:inherit;font-size:1.06rem;font-weight:500;color:#1c1c1e;padding:0 18px;height:50px;letter-spacing:-.01em;text-align:left;cursor:pointer;position:relative}
+.apm button+button:before{content:'';position:absolute;left:18px;right:0;top:0;height:.5px;background:rgba(60,60,67,.22)}
+.apm button:active{background:rgba(60,60,67,.10)}
+.apm svg{color:#3c3c43;opacity:.9;flex:none}
+#cname{background:#fff}
+.pcard.add{border:1px dashed var(--dash);height:52px;padding:0 16px;border-radius:20px;justify-content:center;gap:0}
+.pcard.add .nm{font-size:.98rem;gap:10px;color:var(--accent);justify-content:center}
+.pcard.add .pi{width:30px;height:30px;flex:none;color:var(--accent)}
+.savebar:not(.lv .savebar)::after{content:'';position:absolute;left:0;right:0;top:100%;height:40px;background:var(--bg)}
+.rpill.ro{background:#e4e9e6!important;box-shadow:none!important;cursor:default}.rpill.ro .field{color:#6b7873}.rpill.ro .rchev{display:none}.savebar .btn{width:100%}
 .rsec{margin-top:16px}.rh{font-size:1.12rem;font-weight:700;margin:0 0 6px}.rrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rrow[hidden]{display:none}.rrow .rl{font-weight:600;line-height:1.3;display:block}.rrow .rl small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:2px}.rrow .dot{margin-right:4px;vertical-align:-1px}.rrow .rin{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:1.25rem;font-weight:700;line-height:1}.rrow .ctl output{min-width:64px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.rrow .ctl output small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}.rday{margin:8px 0 12px}.lnk{border:0;background:none;padding:0;color:var(--accent,#2f6b57);font:inherit;font-weight:600;text-decoration:underline}.rsec .row2{margin:6px 0 4px}
 .setcard h4{font-size:1rem}
 .setcard p{color:var(--muted);font-size:.9rem}
@@ -1099,7 +1115,7 @@ function sanitize(o){
   const s=defaults();
   if(!o||typeof o!=='object') return s;
   if(o.settings&&typeof o.settings==='object'){
-    s.settings.fo=clamp(Math.round(+o.settings.fo)||2,1,6);
+    s.settings.fo=clamp(Math.round(+o.settings.fo*100)/100||2,1,7);
     s.settings.fb=clamp(Math.round(+(o.settings.fb!=null?o.settings.fb:o.settings.fn))||4,1,6);
     s.settings.fd=clamp(Math.round(+o.settings.fd)||7,3,21);
     s.settings.res=clamp(Math.round(+o.settings.res)||3,2,6);
@@ -1128,6 +1144,20 @@ function sanitize(o){
     if(p.stu||q.cls) q.stu=1;
     if(typeof p.note==='string'&&p.note.trim()) q.note=p.note.slice(0,600);
     if(/^\d{4}-\d{2}-\d{2}$/.test(String(p.ls||''))) q.ls=p.ls;
+    if(p.fz&&typeof p.fz==='object'){
+      const F={};
+      Object.keys(p.fz).slice(0,7).forEach(key=>{
+        const z=p.fz[key]; if(!/^\d{4}-\d{2}-\d{2}\|[0-6]$/.test(key)||!z||typeof z!=='object'||!z.loop||typeof z.loop!=='object') return;
+        const lp={n:clamp(Math.round(+z.loop.n)||7,3,40),start:/^\d{4}-\d{2}-\d{2}$/.test(String(z.loop.start||''))?z.loop.start:LOOP_START};
+        if(z.loop.mode==='h') lp.mode='h'; if(z.loop.hs==='q') lp.hs='q'; if([0.5,1,1.5,2,2.5,3].indexOf(+z.loop.q)>=0) lp.q=+z.loop.q;
+        const mk={}; if(z.marks&&typeof z.marks==='object') Object.keys(z.marks).forEach(k=>{ if(valid.has(k)&&['v','o','b','e'].indexOf(z.marks[k])>=0) mk[k]=z.marks[k]; });
+        const lv={}; if(z.levels&&typeof z.levels==='object') Object.keys(z.levels).forEach(k=>{ if(/^\d{1,3}$/.test(k)&&/^(?:[ke]\d{1,2}|x)$/.test(String(z.levels[k]))) lv[k]=z.levels[k]; });
+        const fg={}; if(z.fragLv&&typeof z.fragLv==='object') Object.keys(z.fragLv).forEach(k=>{ const n=Math.round(+z.fragLv[k]*100)/100; if(/^\d{1,3}$/.test(k)&&n>=-7&&n<=7&&n) fg[k]=n; });
+        const ex=Array.isArray(z.extra)?z.extra.map(x=>Math.round(+x)).filter(n=>n>=1&&n<=114):[];
+        F[key]={loop:lp,marks:mk,levels:lv,fragLv:Object.keys(fg).length?fg:null,extra:ex,fo:clamp(Math.round(+z.fo*100)/100||3,1,7),foT:z.foT?1:0};
+      });
+      if(Object.keys(F).length) q.fz=F;
+    }
     if(p.tmo&&typeof p.tmo==='object'){ const t={}; Object.keys(p.tmo).forEach(k=>{ if(valid.has(k)&&(p.tmo[k]==='o'||p.tmo[k]==='b')) t[k]=p.tmo[k]; }); if(Object.keys(t).length) q.tmo=t; }
     if(p.pn&&typeof p.pn==='object'){ const t={}; Object.keys(p.pn).forEach(k=>{ if(valid.has(k)) t[k]=1; }); if(Object.keys(t).length) q.pn=t; }
     ['lv','vt','vq'].forEach(f=>{ if(p[f]&&typeof p[f]==='object'){ const t={}; Object.keys(p[f]).forEach(k=>{ const n=Math.floor(+p[f][k]); if(valid.has(k)&&n>=0&&n<=400) t[k]=n; }); if(Object.keys(t).length) q[f]=t; } });
@@ -1160,7 +1190,7 @@ function sanitize(o){
     if(p.levels&&typeof p.levels==='object'){
       for(const k of Object.keys(p.levels)){ const n=Math.round(+k); let l=p.levels[k]; if(l==='p') l='k2'; else if(l==='r') l='e'+clamp(s.settings.res,2,6); if(n>=1&&n<=114&&typeof l==='string'&&/^(x|e[2-6]|k[2-7])$/.test(l)) q.levels[n]=l; }
     }
-    q.fragLv={}; if(p.fragLv&&typeof p.fragLv==='object'){ for(const k of Object.keys(p.fragLv)){ const n=Math.round(+k), d=Math.round(+p.fragLv[k]); if(n>=1&&n<=114&&d&&d>=-6&&d<=6) q.fragLv[n]=d; } }
+    q.fragLv={}; if(p.fragLv&&typeof p.fragLv==='object'){ for(const k of Object.keys(p.fragLv)){ const n=Math.round(+k), d=Math.round(+p.fragLv[k]*100)/100; if(n>=1&&n<=114&&d&&d>=-7&&d<=7) q.fragLv[n]=d; } }
     if(p.done&&typeof p.done==='object'){
       for(const wk of Object.keys(p.done)){
         if(!/^\d{4}-\d{2}-\d{2}$/.test(wk)||!p.done[wk]||typeof p.done[wk]!=='object') continue;
@@ -1706,16 +1736,27 @@ function pagesTxt(p){ const v=Math.round(p); return p<1?'moins d’une page':'en
 function loopBox(pk,N){
   const P=state.profiles[pk];
   if(hizbOn(P)){ const st=hzStats(pk);
-    if(P.loop.hs==='q') return `<b>Ta boucle dure ${N} jours</b>`;
     const hx=st.hizb/N, ex=Math.abs(hx*4-Math.round(hx*4))<0.06; return `<span class="eq">${ex?'=':'≈'}</span> <b>${hzFrac(hx)} hizb par jour</b>`; }
   let w=0; itemsFor(pk).forEach(it=>{ if(!P.marks[it.id]||P.marks[it.id]==='e') return; w+=itemW(it)*levelMul(levelOf(P,it.sn)); });
   if(!w) return '';
   const pp=w/N, rr=Math.max(1,Math.round(pp)); if(pp<0.75) return '<b>Moins d’une page par jour</b>'; const ex=Math.abs(pp-rr)<0.06; return `<span class="eq">${ex?'=':'≈'}</span> <b>${rr} ${rr>1?'pages':'page'} par jour</b>`;
 }
 /* Les sept jours de la semaine qui commence à `monday`. */
+function fzDay(pk,monday,wd,z){
+  const live=state.profiles[pk], fo0=state.settings.fo, ft0=state.settings.foT;
+  const tmp=Object.assign({},live,{loop:z.loop,marks:z.marks,levels:z.levels,extra:z.extra});
+  if(z.fragLv) tmp.fragLv=z.fragLv; else delete tmp.fragLv;
+  state.profiles[pk]=tmp; state.settings.fo=z.fo; if(z.foT) state.settings.foT=1; else delete state.settings.foT;
+  try{
+    const N=tmp.loop.n, sn=startNum(tmp), dn=dayNum(addDays(monday,wd)), k=Math.floor((dn-sn)/N), c=buildCycle(pk,k), i=c.dates.indexOf(dn);
+    return i>=0?{hz:c.days[i].hz,block:c.days[i].block,reinf:c.days[i].reinf,prio:c.days[i].prio,idx:i,m:c.dates.length}:null;
+  } finally { state.profiles[pk]=live; state.settings.fo=fo0; if(ft0===undefined) delete state.settings.foT; else state.settings.foT=ft0; }
+}
 function weekPlan(pk,monday){
   const P=state.profiles[pk], N=P.loop.n, sn=startNum(P), cyc={}, out=[];
   for(let wd=0;wd<=6;wd++){
+    const z=P.fz&&P.fz[wkKey(monday)+'|'+wd];
+    if(z){ let f=null; try{ f=fzDay(pk,monday,wd,z); }catch(e){ f=null; } if(f){ out.push(f); continue; } }
     const dn=dayNum(addDays(monday,wd)), k=Math.floor((dn-sn)/N);
     const c=cyc[k]||(cyc[k]=buildCycle(pk,k)), i=c.dates.indexOf(dn);
     out.push(i>=0?{hz:c.days[i].hz,block:c.days[i].block,reinf:c.days[i].reinf,prio:c.days[i].prio,idx:i,m:c.dates.length}:{block:[],reinf:[],prio:[],idx:-1,m:0});
@@ -1796,6 +1837,18 @@ const Q_CDN=[r=>'https://cdn.jsdelivr.net/gh/'+r+'@main/',r=>'https://raw.github
 function qImgUrl(p,k){ const v=QVERS[qVer]; return Q_CDN[k||0](v[3]||'QuranHub/quran-pages-images')+v[1]+p+'.'+v[2]; }
 const qbackEl=document.getElementById('qback');
 let main='suivi', screen='home', pk='', tab='suivi', brush='v', selDay=todayWd();
+/* Ma boucle : les réglages ne sont gardés que si on touche « Enregistrer » */
+let addAsk=false, lbBase=null, lbAsk=false, lbPend=null, lbDur=null, lbDay=null;
+function lbSnap(){ const P=state.profiles[pk]; return JSON.stringify([P.loop,P.levels,P.fragLv||null,state.settings.fd,state.settings.fo,state.settings.foT||0]); }
+function lbStart(){ lbBase={pk:pk,s:lbSnap()}; lbAsk=false; lbPend=null; lbDur=null; lbDay=null; try{ localStorage.setItem('suivi-coran-lbase',JSON.stringify(lbBase)); }catch(e){} }
+function lbClear(){ lbBase=null; lbAsk=false; lbPend=null; lbDur=null; lbDay=null; try{ localStorage.removeItem('suivi-coran-lbase'); }catch(e){} }
+function lbRevert(){
+  if(!lbBase) return;
+  const P=state.profiles[lbBase.pk];
+  if(P){ try{ const o=JSON.parse(lbBase.s); if(JSON.stringify([P.loop,P.levels,P.fragLv||null,state.settings.fd,state.settings.fo,state.settings.foT||0])!==lbBase.s){ P.loop=o[0]; P.levels=o[1]; if(o[2]) P.fragLv=o[2]; else delete P.fragLv; state.settings.fd=o[3]; state.settings.fo=o[4]; if(o[5]) state.settings.foT=1; else delete state.settings.foT; save(); } }catch(e){} }
+  lbClear();
+}
+function lbDirty(){ if(!lbBase) return false; const P=state.profiles[pk]; return lbSnap()!==lbBase.s||(lbDur!=null&&lbDur!==''&&Math.round(+lbDur)!==P.loop.n)||lbDay!=null; }
 let history=[], flash='', backupText='', confirmReset=false, confirmDel=false, confirmRem=0, confirmJuz='', hq='', hcls='', hoff=false, creatingCls='', openAcc=new Set(['juz30']), openRange=0, rng={}, pickQ='';
 
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -1831,8 +1884,8 @@ function teacherTop(){
 function homeHTML(){
   const cards=cardsHTML();
   const none=!visIds().length;
-  const adds=state.order.length>=MAX_PROFILES?'':`<button class="pcard add" data-act="newadult"><span class="nm"><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>Ajouter un profil</span></button>
-      <button class="pcard add" data-act="newchild"><span class="nm"><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>Ajouter un profil enfant</span></button>`;
+  const addSheet=(addAsk&&!(state.order.length>=MAX_PROFILES))?`<div class="apov" data-act="addno"></div><div class="apm" role="menu" data-act="addkeep"><button role="menuitem" data-act="newadult"><span>Adulte</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.3-6.4 7.5-6.4s7.5 2.4 7.5 6.4"/></svg></button><button role="menuitem" data-act="newchild"><span>Enfant</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M6.5 20c0-3.4 2.4-5.4 5.5-5.4s5.5 2 5.5 5.4"/></svg></button></div>`:'';
+  const adds=state.order.length>=MAX_PROFILES?'':`<div class="addwrap"><button class="pcard add" data-act="addprof"><span class="nm"><svg class="pi" viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="13" r="7" fill="currentColor"/><path d="M3 34c0-8 6-13 14-13s14 5 14 13z" fill="currentColor"/><circle cx="31" cy="29" r="9" fill="var(--bg)"/><circle cx="31" cy="29" r="7" fill="#7cb342"/><path d="M31 25v8M27 29h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><span>Ajouter un profil</span></span></button>${addSheet}</div>`;
   return `<div class="home">
     <div class="homebar"><button class="helpbtn sm" data-act="help">${HELPIC}Aide</button>${state.teacher?`<button class="gear" data-act="gset" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>`:''}<div class="langsw" role="group" aria-label="Langue"><button data-act="lang" data-l="fr" aria-label="Français" aria-pressed="${LANG==='fr'}">FR</button><button data-act="lang" data-l="ar" aria-label="العربية" aria-pressed="${LANG==='ar'}" style="font-size:18px">ع</button></div></div>
     <div class="brand"><img class="brandlogo" src="${BRAND_ICON}" width="104" height="104" alt="Logo">${BRAND_NAME}${none?'<p class="lead">Crée un profil pour suivre ta mémorisation et ta révision, et celles de tes enfants.</p>':''}</div>
@@ -1950,7 +2003,7 @@ function perDay(P,N){
 function loopBanner(P){
   const N=P.loop.n, sn=startNum(P), dn=dayNum(new Date()), k=Math.floor((dn-sn)/N), pos=dn-(sn+k*N)+1;
   return `<button class="loopban" data-act="loop"><span class="lt"><b>Ma boucle de révision</b><span class="go">Modifier</span></span>
-    <span class="lm">${(hizbOn(P)&&P.loop.hs==='q')?hzQ(P.loop.q)+' hizb par jour':N+' jours'} · <b>jour ${pos} sur ${N}</b></span></button>`;
+    <span class="lm">${N} jours · <b>jour ${pos} sur ${N}</b></span></button>`;
 }
 function bulletLines(items){
   return runsOf(items).map(r=>{
@@ -2125,7 +2178,7 @@ function surLvRow(n){
   }
   let fr='';
   if(hasFr){ const c=fragCount(P,n), cc=Math.max(1,Math.round(c*N/7)), fo=foEff(P), d=fragD(P,n);
-    fr=`<div class="frrow"><span class="frl"><i class="dot st-o"></i>Pages fragiles</span><div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${fo+d<=1?' disabled':''}>−</button><output>${cc}×<small>par ${'boucle'}</small></output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${fo+d>=7?' disabled':''}>+</button></span></div></div>`; }
+    fr=`<div class="frrow"><span class="frl"><i class="dot st-o"></i>Pages fragiles</span><div class="fq"><span class="ctl"><button data-act="fraglv" data-n="${n}" data-d="-1" aria-label="Moins souvent"${cc<=1?' disabled':''}>−</button><output>${cc}×<small>par ${'boucle'}</small></output><button data-act="fraglv" data-n="${n}" data-d="1" aria-label="Plus souvent"${cc>=N?' disabled':''}>+</button></span></div></div>`; }
   return `<div class="lvrow${cur==='x'?' ex':''}">${nm}${lvSel('level',`data-n="${n}"`,cur)}${fr}</div>`;
 }
 function lvAcc(key,title,sub,body,ex){
@@ -2163,23 +2216,26 @@ function loopHTML(){
   const infoI=(id,txt)=>`<span class="infow"><button type="button" class="infob" data-act="info" data-t="${id}" aria-expanded="false" aria-label="Plus d’information"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none"/></svg></button><div class="pop" id="${id}" role="tooltip" hidden>${txt}</div></span>`;
   const hst=hzStats(pk), hon=hizbOn(P), byQ=hon&&P.loop.hs==='q', maxN=hon?hst.maxN:40;
   const seg=(lbl,act,opts)=>`<div class="seglbl">${lbl}</div><div class="seg rlf" role="group" aria-label="${lbl}">${opts.map(o=>`<button type="button" data-act="${act}" data-v="${o[0]}" aria-pressed="${o[2]?'true':'false'}"${o[3]?' disabled':''}>${o[1]}</button>`).join('')}</div>`;
+  const dv=Math.round(+lbDur), NN=(lbDur!=null&&dv>=3&&dv<=maxN)?dv:N, selJ=lbDay!=null?Math.min(+lbDay||1,NN):posNow;
   const durRow=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle</label>
-      <label class="rin rpill" for="lpn"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span><svg class="rchev" viewBox="0 0 12 18" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg></label></div>`;
+      <label class="rin rpill" for="lpn"><input id="lpn" class="field sbox" type="number" inputmode="numeric" min="3" max="${maxN}" value="${(lbDur!=null&&lbDur!=='')?esc(String(lbDur)):N}"><span class="sun">jours</span><svg class="rchev" viewBox="0 0 12 18" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg></label></div>`;
+  const durRowQ=`    <div class="rrow"><label class="rl" for="lpn">Durée de la boucle</label>
+      <label class="rin rpill ro" for="lpn"><input id="lpn" class="field sbox" type="number" inputmode="none" readonly tabindex="-1" min="3" max="${maxN}" value="${N}"><span class="sun">jours</span></label></div>`;
   let modeHTML=seg('Je révise par…','hzmode',[['p','Pages',!hon],['h','Hizb',hon,!hst.ok]]);
   if(!hst.ok) modeHTML+='<p class="shint">Hizb : disponible à partir de 3 hizb appris.</p>';
   if(hon) modeHTML+=seg('Je révise en fonction de…','hzset',[['n','La durée',!byQ],['q','La quantité par jour',byQ]]);
-  if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+(C.some(c=>!c.ok)?'<p class="shint">Quantités grisées : indisponibles, car la boucle doit durer entre 3 et 40 jours.</p>':'')+'<div class="lgrp">'+`<div class="hzbox">${loopBox(pk,N)}</div>`; }
+  if(byQ){ const C=hzChoices(pk); modeHTML+=seg('Chaque jour, en hizb','hzq',C.map(c=>[c.q,hzQ(c.q),c.q===P.loop.q&&c.ok,!c.ok]))+(C.some(c=>!c.ok)?'<p class="shint">Quantités grisées : indisponibles, car la boucle doit durer entre 3 et 40 jours.</p>':'')+'<div class="lgrp">'+durRowQ+'<p class="shint">Durée calculée d’après ta quantité par jour.</p>'+`<div class="hzbox">${loopBox(pk,N)}</div>`; }
   else { const bx=loopBox(pk,N); modeHTML+='<div class="lgrp">'+durRow+(bx?`<div class="hzbox" id="hzlive">${bx}</div>`:''); }
   let h=`<section class="blk">
     <h3 class="rh">Réglages principaux</h3>
     ${modeHTML}
     <p class="shint warn" id="lpne" hidden></p>
     <div class="rrow rday"><span class="rl">Aujourd’hui, c’est le jour ${posNow} de ta boucle.</span><button type="button" class="lnk" data-act="chday">Changer</button></div>
-    <div class="rrow" id="ljbox" hidden><label class="rl" for="ljd">Aujourd’hui, c’est le jour<small>Pour recommencer ta boucle, choisis le jour 1.</small></label>
-      <span class="rin"><select id="ljd" class="field sbox">${Array.from({length:N},(_,i)=>`<option value="${i+1}"${i+1===posNow?' selected':''}>${i+1}</option>`).join('')}</select><span class="sun">de ma boucle</span></span></div>
+    <div class="rrow" id="ljbox"${lbDay!=null?'':' hidden'}><label class="rl" for="ljd">Aujourd’hui, c’est le jour<small>Pour recommencer ta boucle, choisis le jour 1.</small></label>
+      <span class="rin"><select id="ljd" class="field sbox">${Array.from({length:NN},(_,i)=>`<option value="${i+1}"${i+1===selJ?' selected':''}>${i+1}</option>`).join('')}</select><span class="sun">de ma boucle</span></span></div>
     </div>
     <div class="rrow rjad"><span class="rl"><i class="dot st-b"></i> Une sourate/page jadida reste bleue :</span>${st2('fd',s.fd,'jours')}</div>
-    <div class="rrow rfrg"><span class="rl"><i class="dot st-o"></i> Une sourate/page fragile revient (en plus du qadim) :</span>${st2('fo',(N===7?foEff(P):Math.max(1,Math.round(foEff(P)*N/7)))+'×','par boucle')}</div>
+    <div class="rrow rfrg"><span class="rl"><i class="dot st-o"></i> Une sourate/page fragile revient (en plus du qadim) :</span>${st2('fo',Math.max(1,Math.round(foEff(P)*N/7))+'×','par boucle')}</div>
   </section>
   <section class="blk"><h3 class="rh">Affiner sourate par sourate</h3>
     <p class="shint">Règle la fréquence de chaque sourate si besoin.</p>`;
@@ -2198,7 +2254,8 @@ function loopHTML(){
   const oth2=others.filter(learned);
   if(oth2.length) h+=lvAcc('Lothers','Autres sourates',oth2.length+' sourates',fragNote(oth2)+oth2.map(surLvRow).join(''));
   h+='</section>';
-  h+=`<div class="savebar"><button class="btn primary" data-act="setloop">Enregistrer</button>${flash&&tab==='loop'?`<p class="flash">${esc(flash)}</p>`:''}</div>`;
+  h+=`<div class="savebar">${flash&&tab==='loop'?`<p class="flash shint">${esc(flash)}</p>`:(lbDirty()?'<p class="shint warn">Modifications non enregistrées</p>':'')}<button class="btn primary" data-act="setloop">Enregistrer</button></div>`;
+  if(lbAsk) h+=`<div class="hwpop" role="dialog" aria-modal="true"><div class="box"><p>Tu as modifié les réglages de ta boucle : ton programme de révision va être modifié.</p><div class="row2"><button class="btn" data-act="lbno">Annuler</button><button class="btn primary" data-act="lbyes">Enregistrer</button></div></div></div>`;
   return h;
 }
 function profileHTML(){
@@ -2217,6 +2274,10 @@ const SHARE_MSG={fr:`Je vous présente مراجعتنا, une appli web gratuite 
 ━━━━━━━━━━━━━━━
 🆕 *MAJ §V§ - LES NOUVEAUTÉS*
 ━━━━━━━━━━━━━━━
+
+🛠️ *Correctifs* : amélioration de l’interface : ajout d’un profil plus simple (un seul bouton, puis Adulte ou Enfant) et barre « Enregistrer » plus visible dans les réglages.
+
+🔁 *Mouraja’a* : les réglages de votre boucle ne s’appliquent qu’après « Enregistrer ». Si vous avez déjà coché quelque chose aujourd’hui, votre programme du jour ne change pas.
 
 🎙️ *Test* : nouvelle interface se rapprochant de Tarteel et nouveau modèle de reconnaissance vocale pour suivre votre récitation. En fin de récitation, l’appli vous liste vos erreurs.
 
@@ -2242,6 +2303,10 @@ Vous l’avez déjà ? Fermez complètement l’appli puis rouvrez-la (parfois p
 🆕 *تحديث §V§ — الجديد*
 ━━━━━━━━━━━━━━━
 
+🛠️ *إصلاحات*: تحسين الواجهة: إضافة ملف أبسط (زر واحد ثم بالغ أو طفل)، وشريط «حفظ» أوضح في الإعدادات.
+
+🔁 *المراجعة*: لا تُطبَّق إعدادات دورتكم إلا بعد الضغط على «حفظ». وإذا كنتم قد وضعتم علامة على شيء اليوم، فلا يتغيّر برنامج اليوم.
+
 🎙️ *الاختبار*: واجهة جديدة قريبة من Tarteel ونموذج جديد للتعرّف على الصوت لمتابعة تلاوتكم. وفي نهاية التلاوة، يعرض لكم التطبيق قائمة بأخطائكم.
 
 🔎 *المتشابهات*: أصبحت الآن في القرآن كله! اختاروا أي سورة أو أي جزء، وشاهدوا المقاطع المتشابهة داخل السورة فقط، أو بين سورتين، أو مع القرآن كله.
@@ -2266,8 +2331,8 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.19.3';
-const BUILD_TAG=''; /* test */
+const APP_VERSION='1.19.4';
+const BUILD_TAG='';
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2313,6 +2378,7 @@ function creditText(){ return '<p class="credit"><span class="cm">Application cr
 function creditHTML(){ return (main==='suivi'&&screen==='home')?'<p class="credit"><span class="cv">Version '+APP_VERSION+BUILD_TAG+'</span></p>':''; }
 
 function render(){
+  if(lbBase&&!(screen==='profile'&&tab==='loop'&&pk===lbBase.pk)) lbRevert();
   if(vsId&&(main!=='suivi'||tab!=='suivi'||screen!=='profile'||helpOpen)) vsHide();
   if(tAud&&(main!=='test'||TS.step!=='ask'||tAudFor!==TS.id)) tAudStop();
   if(main!=='test') document.body.classList.remove('tlon');
@@ -2342,6 +2408,9 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
+ {v:'1.19.4',d:'12/2026',items:[
+  ['🛠️','Correctifs','amélioration de l’interface : ajout d’un profil plus simple (un seul bouton, puis Adulte ou Enfant) et barre « Enregistrer » plus visible dans les réglages.','إصلاحات','تحسين الواجهة: إضافة ملف أبسط (زر واحد ثم بالغ أو طفل)، وشريط «حفظ» أوضح في الإعدادات.'],
+  ['🔁','Mouraja’a','les réglages de ta boucle ne s’appliquent qu’après « Enregistrer ». Si tu as déjà coché quelque chose aujourd’hui, ton programme du jour ne change pas.','المراجعة','لا تُطبَّق إعدادات دورتك إلا بعد الضغط على «حفظ». وإذا كنت قد وضعت علامة على شيء اليوم، فلا يتغيّر برنامج اليوم.']]},
  {v:'1.19.3',d:'12/2026',items:[
   ['🛠️','Correctifs','correctifs mineurs apportés dans toute l’application.','إصلاحات','إصلاحات طفيفة في التطبيق كله.'],
   ['🔎','Moutashabihat','maintenant sur tout le Coran ! Choisis n’importe quelle sourate ou n’importe quel juzz, et vois les passages qui se ressemblent dans la sourate seulement, entre deux sourates ou avec tout le Coran.','المتشابهات','أصبحت الآن في القرآن كله! اختر أي سورة أو أي جزء، وشاهد المقاطع المتشابهة داخل السورة فقط، أو بين سورتين، أو مع القرآن كله.'],
@@ -2518,7 +2587,6 @@ function showCreator(kind){
       ${avTabs(kind==='child'?'child':'adult',creatingCat)}<div class="avpick" role="group" aria-label="Avatar"></div>
       <input id="cphfile" type="file" accept="image/*" hidden>
       <p class="note">Tu pourras le changer dans les Réglages.</p>
-      <p class="note">Le profil démarre avec Al Fatiha et le Juzz Amma. Tu ajoutes ensuite les autres sourates quand tu veux.</p>
       <p class="flash" id="cerr" role="alert"></p>
       <button class="btn primary" data-act="create">Créer le profil</button>
     </div></div>`;
@@ -2592,6 +2660,14 @@ function dayRoll(){
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) dayRoll(); });
 window.addEventListener('pageshow',dayRoll); window.addEventListener('focus',dayRoll);
 setInterval(dayRoll,20000);
+/* Programme du jour : dès qu'on a coché quelque chose, il ne bouge plus (on garde les réglages d'alors). */
+function fzTake(P){ return {loop:JSON.parse(JSON.stringify(P.loop)),marks:Object.assign({},P.marks),levels:Object.assign({},P.levels),fragLv:P.fragLv?Object.assign({},P.fragLv):null,extra:P.extra.slice(),fo:state.settings.fo,foT:state.settings.foT?1:0}; }
+function fzSync(pk,wk,wd){
+  const P=state.profiles[pk], d=P.done[wk]&&P.done[wk][wd], key=wk+'|'+wd;
+  const any=!!d&&!!(d.b||d.r||d.p||d.k||(d.x&&d.x.length));
+  if(any){ P.fz=P.fz||{}; Object.keys(P.fz).forEach(k=>{ if(k.slice(0,10)!==wk) delete P.fz[k]; }); if(!P.fz[key]) P.fz[key]=fzTake(P); }
+  else if(P.fz){ delete P.fz[key]; if(!Object.keys(P.fz).length) delete P.fz; }
+}
 function toggleDone(sec){
   if(dayRoll()) return; /* premier appui après minuit : on affiche d'abord le bon jour, sans rien cocher */
   const wk=wkKey(mondayOf(new Date())), done=state.profiles[pk].done;
@@ -2599,7 +2675,7 @@ function toggleDone(sec){
   const d=done[wk][selDay]=done[wk][selDay]||{b:0,r:0,p:0};
   if(sec==='all'){ const v=(d.b&&d.r)?0:1; d.b=v; d.r=v; d.p=v; if(selDay===4) d.k=v; if(v) d.x=fragIds(); else delete d.x; }
   else { d[sec]=d[sec]?0:1; if(sec==='r'){ if(d.r) d.x=fragIds(); else delete d.x; } }
-  save();
+  fzSync(pk,wk,selDay); save();
 }
 function strikeFrag(id){
   if(dayRoll()) return;
@@ -2611,7 +2687,7 @@ function strikeFrag(id){
   const all=fragIds();
   d.r=(all.length&&all.every(k=>x.indexOf(k)>=0))?1:0;
   if(!x.length) delete d.x;
-  save();
+  fzSync(pk,wk,selDay); save();
 }
 function resetUI(){ flash=''; confirmReset=false; confirmDel=false; confirmJuz=''; confirmRem=0; openRange=0; backupText=''; }
 /* ---------- Mon profil : prénom + avatar ---------- */
@@ -2724,7 +2800,7 @@ const handlers={
   back(){ pickW=false; if(setOpen){ setOpen=false; render(); window.scrollTo(0,0); return; } if(helpOpen){ helpOpen=false; render(); window.scrollTo(0,0); return; } hidePicker(); hideCreator(); go(()=>{ if(tab==='reglages'&&screen==='profile'){ tab='suivi'; resetUI(); return; } if(tab==='loop'&&screen==='profile'){ tab='plan'; resetUI(); return; } screen='home'; history=[]; resetUI(); }); },
   tab(el){ go(()=>{ pickW=false; const t=el.dataset.tab; helpOpen=false; setOpen=false; resetUI(); if(t==='quran'){ qPop=!qPop; return; } qPop=false; if(t==='test'){ main='test'; if(TS.step==='setup') TS.menu=true; return; } if(t==='seance'){ main='seance'; tab='plan'; screen='home'; return; } if(t==='plan'){ main='plan'; tab='plan'; } else if(t==='reglages'){ main='suivi'; tab='reglages'; } else { main='suivi'; tab='suivi'; } }); },
   brush(el){ brush=el.dataset.st; render(); },
-  loop(){ go(()=>{ tab='loop'; resetUI(); }); },
+  loop(){ go(()=>{ tab='loop'; resetUI(); lbStart(); }); },
   info(el){ const p=document.getElementById(el.dataset.t); if(!p) return; p.hidden=!p.hidden; el.setAttribute('aria-expanded',String(!p.hidden)); },
   chday(){ const b=document.getElementById('ljbox'); if(b) b.hidden=!b.hidden; },
   hzmode(el){ const P=state.profiles[pk]; flash=''; if(el.dataset.v==='h') P.loop.mode='h'; else delete P.loop.mode; save(); render(); },
@@ -2734,12 +2810,20 @@ const handlers={
     const P=state.profiles[pk], inp=document.getElementById('lpn'), dsel=document.getElementById('ljd');
     const v=inp?Math.round(+inp.value):P.loop.n, mx=hizbOn(P)?hzStats(pk).maxN:40;
     if(!(v>=3&&v<=mx)){ flash='Choisis un nombre de jours entre 3 et '+mx+'.'; render(); return; }
-    const touched=!!(dsel&&dsel.dataset.touched), changed=v!==P.loop.n;
+    const touched=lbDay!=null, changed=v!==P.loop.n;
     const j=(changed&&!touched)?1:clamp(Math.round(+(dsel?dsel.value:1))||1,1,v);
+    lbPend={v:v,j:j};
+    if(!lbBase||(!lbDirty()&&!changed&&!touched)){ lbPend=null; flash='Rien n’a changé.'; render(); return; }
+    flash=''; lbAsk=true; render();
+  },
+  lbno(){ lbAsk=false; lbPend=null; render(); },
+  lbyes(){
+    const P=state.profiles[pk]; if(!lbPend){ lbAsk=false; render(); return; }
+    const v=lbPend.v, j=lbPend.j;
     P.loop.n=v; delete P.loop.cd;
     const t=new Date(), t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());
     P.loop.start=wkKey(addDays(t0,-(j-1)));
-    save();
+    save(); lbStart();
     flash='Enregistré : boucle de '+v+' jours. Aujourd’hui est le jour '+j+'.';
     render();
   },
@@ -2751,9 +2835,10 @@ const handlers={
     save(); render();
   },
   fraglv(el){
-    const P=state.profiles[pk], n=+el.dataset.n, fo=foEff(P); flash=''; P.fragLv=P.fragLv||{};
-    const d=clamp((P.fragLv[n]||0)+(+el.dataset.d),1-fo,7-fo);
-    if(d===0) delete P.fragLv[n]; else P.fragLv[n]=d;
+    const P=state.profiles[pk], n=+el.dataset.n, fo=foEff(P), N=P.loop.n; flash=''; P.fragLv=P.fragLv||{};
+    const cc=Math.max(1,Math.round(fragCount(P,n)*N/7)), nd=clamp(cc+(+el.dataset.d),1,N);
+    const d=clamp(Math.round((nd*7/N-fo)*100)/100,1-fo,7-fo);
+    if(Math.abs(d)<0.005) delete P.fragLv[n]; else P.fragLv[n]=d;
     save(); render();
   },
   leveljuz(el){
@@ -2800,7 +2885,12 @@ const handlers={
   fstrike(el){ strikeFrag(el.dataset.id); render(); },
   freq(el){
     const k=el.dataset.k, d=+el.dataset.delta;
-    if(k==='fo'){ if(screen==='profile'&&state.profiles[pk]) state.settings.fo=foEff(state.profiles[pk]); state.settings.foT=1; }
+    if(k==='fo'&&screen==='profile'&&state.profiles[pk]){
+      /* on avance de 1 fois par boucle à la fois (1, 2, 3…), quelle que soit la durée de la boucle */
+      const P=state.profiles[pk], N=P.loop.n, cur=Math.max(1,Math.round(foEff(P)*N/7)), mx=Math.max(1,Math.round(6*N/7)), nd=clamp(cur+d,1,mx);
+      state.settings.fo=Math.round(nd*7/N*100)/100; state.settings.foT=1; save(); backupText=''; render(); return;
+    }
+    if(k==='fo'){ state.settings.foT=1; }
     state.settings[k]=k==='fd'?clamp(state.settings[k]+d,3,21):k==='res'?clamp(state.settings[k]+d,2,6):clamp(state.settings[k]+d,1,6); save(); backupText=''; render();
   },
   copy(){
@@ -2852,8 +2942,11 @@ const handlers={
   },
   'reset-ask'(){ confirmReset=true; render(); },
   'reset-no'(){ confirmReset=false; render(); },
-  newadult(){ showCreator('adult'); },
-  newchild(){ showCreator('child'); },
+  addprof(){ addAsk=true; render(); },
+  addno(){ addAsk=false; render(); },
+  addkeep(){},
+  newadult(){ addAsk=false; render(); showCreator('adult'); },
+  newchild(){ addAsk=false; render(); showCreator('child'); },
   creatorclose(){ hideCreator(); },
   teacher(el){
     const on=!state.teacher; if(el) el.setAttribute('aria-checked',String(on));
@@ -3450,7 +3543,6 @@ let tRecUrl='';
   document.addEventListener('input',e=>{ const r=e.target; if(!r.classList||!r.classList.contains('tprange')) return; const a=pl(r).querySelector('.tpa'); if(isFinite(a.duration)&&a.duration>0){ a.currentTime=r.value/1000*a.duration; upd(a); } });
   handlers.tplay=function(el){ const a=pl(el).querySelector('.tpa'); if(a.paused){ const p=a.play(); if(p&&p.catch) p.catch(()=>{}); } else a.pause(); };
 })();
-
 
 /* pendant la récitation, l'écran ne doit pas se mettre en veille (sinon l'iPhone coupe le micro) */
 let tWL=null, tWLreq=false;
@@ -4308,9 +4400,9 @@ document.addEventListener('click',e=>{
   const h=handlers[el.dataset.act]; if(h) h(el);
 });
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.infob,.pop')) return; document.querySelectorAll('.pop:not([hidden])').forEach(p=>{ p.hidden=true; const b=document.querySelector('.infob[data-t="'+p.id+'"]'); if(b) b.setAttribute('aria-expanded','false'); }); });
-document.addEventListener('change',e=>{ if(e.target&&e.target.id==='ljd') e.target.dataset.touched='1'; });
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='ljd'){ e.target.dataset.touched='1'; lbDay=e.target.value; } });
 document.addEventListener('input',e=>{
-  if(e.target&&e.target.id==='lpn'){ const lv=document.getElementById('hzlive'), nv=Math.round(+e.target.value); if(lv&&nv>=3&&nv<=+e.target.max) lv.innerHTML=loopBox(pk,nv); }
+  if(e.target&&e.target.id==='lpn'){ lbDur=e.target.value; const lv=document.getElementById('hzlive'), nv=Math.round(+e.target.value); if(lv&&nv>=3&&nv<=+e.target.max) lv.innerHTML=loopBox(pk,nv); }
   if(e.target&&e.target.id==='lpn'){ const d=document.getElementById('ljd'), v=Math.round(+e.target.value), hh=document.getElementById('lpne'), mx=+e.target.max||40; if(hh){ const bad=e.target.value!==''&&!(v>=3&&v<=mx); hh.hidden=!bad; hh.textContent=bad?(v>mx?'La boucle ne peut pas dépasser '+mx+' jours.':'La boucle dure au moins 3 jours.'):''; } if(d&&v>=3&&v<=mx){ const cur=Math.min(+d.value||1,v); d.innerHTML=Array.from({length:v},(_,i)=>`<option value="${i+1}"${i+1===cur?' selected':''}>${i+1}</option>`).join(''); } }
   const id=e.target.id;
   if(id==='bk') backupText=e.target.value;
@@ -5497,13 +5589,13 @@ const G=[
 [FP+'Les fiches d’Al Imran sont repérées automatiquement (expressions de 6 mots et plus, entre versets d’Al Imran uniquement) ; le tajwid en couleur n’est pas disponible dans cette section.','نص القرآن (الرسم العثماني): The Noble Qur’an Encyclopedia، عبر حزمة quran-json (CC BY-SA 4.0)، وهو المصدر نفسه لسورة البقرة. الصفحات والأجزاء: quran-meta، مصحف المدينة (رواية حفص). بطاقات آل عمران مستخرَجة تلقائيًا (عبارات من 6 كلمات فأكثر، بين آيات آل عمران فقط)؛ والتجويد الملوّن غير متاح في هذا القسم.'],
 ['Texte coranique (rasm ‘uthmani) : The Noble Qur’an Encyclopedia, via le paquet quran-json (CC BY-SA 4.0), recoupé verset par verset avec le texte du projet Tanzil. Pages et juzz : quran-meta, mushaf de Médine (riwaya Hafs).','نص القرآن (الرسم العثماني): The Noble Qur’an Encyclopedia، عبر حزمة quran-json (CC BY-SA 4.0)، ومطابَق آيةً آية مع نص مشروع تنزيل. الصفحات والأجزاء: quran-meta، مصحف المدينة (رواية حفص).'],
 /* — écran d'accueil, profils — */
-['Enfant','طفل'],['Ajouter un profil','إضافة ملف'],['Ajouter un profil enfant','إضافة ملف طفل'],['Logo','الشعار'],
+['Enfant','طفل'],['Ajouter un profil','إضافة ملف'],['Qui veux-tu ajouter ?','من تريد إضافته؟'],['Adulte','بالغ'],['Ajouter un profil enfant','إضافة ملف طفل'],['Logo','الشعار'],
 ['Crée un profil pour suivre ta mémorisation et ta révision, et celles de tes enfants.','أنشئ ملفًا لمتابعة حفظك ومراجعتك، وحفظ أبنائك ومراجعتهم.'],
 ['Nouveau profil','ملف جديد'],['Nouveau profil enfant','ملف طفل جديد'],['Ton prénom','اسمك'],['Prénom de l’enfant','اسم الطفل'],['Prénom','الاسم'],
 ['Choisis un avatar','اختر صورة'],['Avatar','الصورة'],['Tu pourras le changer dans les Réglages.','يمكنك تغييرها من الإعدادات.'],
 ['Mon profil','ملفي'],['Femmes','نساء'],['Hommes','رجال'],['Filles','بنات'],['Garçons','أولاد'],['Objets','أشكال'],['Photo','صورة'],['Ajouter une photo','إضافة صورة'],['Supprimer cette photo','حذف هذه الصورة'],['Changer l’avatar ou le prénom','تغيير الصورة أو الاسم'],['Fermer','إغلاق'],
 ['Profil enregistré.','تم حفظ الملف.'],['Cette image n’a pas pu être ajoutée.','تعذّرت إضافة هذه الصورة.'],
-['Le profil démarre avec Al Fatiha et le Juzz Amma. Tu ajoutes ensuite les autres sourates quand tu veux.','يبدأ الملف بسورة الفاتحة وجزء عمّ. ثم تضيف بقية السور متى شئت.'],
+
 ['Créer le profil','إنشاء الملف'],['Écris un prénom.','اكتب اسمًا.'],
 /* — barre du bas, menu Coran — */
 ['Suivi','المتابعة'],['Mouraja’a','المراجعة'],['Coran','القرآن'],['Test','اختبار'],
@@ -5763,6 +5855,7 @@ window.__trTr=trFull;
   walk(document.body);
 })();
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+try{ const raw=localStorage.getItem('suivi-coran-lbase'); if(raw){ lbBase=JSON.parse(raw); lbRevert(); } }catch(e){ lbClear(); }
 render();
 initRemote(); initLecture();
 </script>
