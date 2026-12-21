@@ -567,6 +567,16 @@ body.lgray{background:#F2F2F0}body.lgray{padding-bottom:calc(78px + env(safe-are
 .blk .rh{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:var(--ink)}.rrow.rday{align-items:baseline}.rrow.rday .lnk{flex-shrink:0;font-size:1rem}.savebar{margin:16px 0 8px}
 .savebar{position:sticky;bottom:calc(var(--navh,98px) - 1px);z-index:25;background:var(--bg);padding:10px 0 10px;margin:12px 0 0;box-shadow:0 -10px 14px -6px var(--bg),0 1px 0 var(--bg)}
 .savebar .shint{margin:0 0 8px;text-align:center}
+.pcard.add{border:1.5px dashed var(--dash);height:52px;padding:0 16px;border-radius:20px;justify-content:center;gap:0}
+.pcard.add .nm{font-size:1.1rem;gap:10px;color:var(--accent);justify-content:center}
+.pcard.add .pi{width:34px;height:34px;flex:none;color:var(--accent)}
+.addov{position:fixed;inset:0;z-index:100;background:rgba(20,30,26,.45);display:flex}
+.addsheet{position:absolute;left:0;right:0;bottom:0;background:#fffdf8;border-radius:26px 26px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+.addgrab{width:42px;height:5px;border-radius:3px;background:#d9d3c4;margin:0 auto 16px}
+.addt{font-size:1.25rem;font-weight:700;text-align:center;margin:0 0 16px;color:#1c2a25}
+.addrow{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:2px solid #e6dfcc;border-radius:18px;padding:14px 16px;margin-bottom:10px;font:inherit;font-size:1.2rem;font-weight:700;color:#1c2a25;text-align:left;cursor:pointer}
+.addrow .aic{width:46px;height:46px;border-radius:50%;background:#e3f1ea;color:#0f6b57;display:grid;place-items:center;flex:none}
+.addrow .aic svg{width:30px;height:30px}.addrow .ch{margin-left:auto;color:#9aa6a0}
 .savebar:not(.lv .savebar)::after{content:'';position:absolute;left:0;right:0;top:100%;height:40px;background:var(--bg)}
 .rpill.ro{background:#e4e9e6!important;box-shadow:none!important;cursor:default}.rpill.ro .field{color:#6b7873}.rpill.ro .rchev{display:none}.savebar .btn{width:100%}
 .rsec{margin-top:16px}.rh{font-size:1.12rem;font-weight:700;margin:0 0 6px}.rrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rrow[hidden]{display:none}.rrow .rl{font-weight:600;line-height:1.3;display:block}.rrow .rl small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:2px}.rrow .dot{margin-right:4px;vertical-align:-1px}.rrow .rin{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl{display:flex;align-items:center;gap:8px;flex-shrink:0}.rrow .ctl button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:1.25rem;font-weight:700;line-height:1}.rrow .ctl output{min-width:64px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.rrow .ctl output small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}.rday{margin:8px 0 12px}.lnk{border:0;background:none;padding:0;color:var(--accent,#2f6b57);font:inherit;font-weight:600;text-decoration:underline}.rsec .row2{margin:6px 0 4px}
@@ -1826,7 +1836,7 @@ function qImgUrl(p,k){ const v=QVERS[qVer]; return Q_CDN[k||0](v[3]||'QuranHub/q
 const qbackEl=document.getElementById('qback');
 let main='suivi', screen='home', pk='', tab='suivi', brush='v', selDay=todayWd();
 /* Ma boucle : les réglages ne sont gardés que si on touche « Enregistrer » */
-let lbBase=null, lbAsk=false, lbPend=null, lbDur=null, lbDay=null;
+let addAsk=false, lbBase=null, lbAsk=false, lbPend=null, lbDur=null, lbDay=null;
 function lbSnap(){ const P=state.profiles[pk]; return JSON.stringify([P.loop,P.levels,P.fragLv||null,state.settings.fd,state.settings.fo,state.settings.foT||0]); }
 function lbStart(){ lbBase={pk:pk,s:lbSnap()}; lbAsk=false; lbPend=null; lbDur=null; lbDay=null; try{ localStorage.setItem('suivi-coran-lbase',JSON.stringify(lbBase)); }catch(e){} }
 function lbClear(){ lbBase=null; lbAsk=false; lbPend=null; lbDur=null; lbDay=null; try{ localStorage.removeItem('suivi-coran-lbase'); }catch(e){} }
@@ -1872,14 +1882,14 @@ function teacherTop(){
 function homeHTML(){
   const cards=cardsHTML();
   const none=!visIds().length;
-  const adds=state.order.length>=MAX_PROFILES?'':`<button class="pcard add" data-act="newadult"><span class="nm"><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>Ajouter un profil</span></button>
-      <button class="pcard add" data-act="newchild"><span class="nm"><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>Ajouter un profil enfant</span></button>`;
+  const adds=state.order.length>=MAX_PROFILES?'':`<button class="pcard add" data-act="addprof"><span class="nm"><svg class="pi" viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="13" r="7" fill="currentColor"/><path d="M3 34c0-8 6-13 14-13s14 5 14 13z" fill="currentColor"/><circle cx="31" cy="29" r="9" fill="var(--bg)"/><circle cx="31" cy="29" r="7" fill="#7cb342"/><path d="M31 25v8M27 29h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><span>Ajouter un profil</span></span></button>`;
+  const addSheet=(addAsk&&!(state.order.length>=MAX_PROFILES))?`<div class="addov" data-act="addno"><div class="addsheet" data-act="addkeep" role="dialog" aria-modal="true" aria-label="Qui veux-tu ajouter ?"><div class="addgrab"></div><p class="addt">Qui veux-tu ajouter ?</p><button class="addrow" data-act="newadult"><span class="aic"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="7.5" fill="currentColor"/><path d="M5 37c0-9 7-14 15-14s15 5 15 14z" fill="currentColor"/></svg></span><span>Adulte</span><svg class="ch" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="addrow" data-act="newchild"><span class="aic"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="19" r="6.5" fill="currentColor"/><path d="M8 38c0-8 5-12 12-12s12 4 12 12z" fill="currentColor"/></svg></span><span>Enfant</span><svg class="ch" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`:'';
   return `<div class="home">
     <div class="homebar"><button class="helpbtn sm" data-act="help">${HELPIC}Aide</button>${state.teacher?`<button class="gear" data-act="gset" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>`:''}<div class="langsw" role="group" aria-label="Langue"><button data-act="lang" data-l="fr" aria-label="Français" aria-pressed="${LANG==='fr'}">FR</button><button data-act="lang" data-l="ar" aria-label="العربية" aria-pressed="${LANG==='ar'}" style="font-size:18px">ع</button></div></div>
     <div class="brand"><img class="brandlogo" src="${BRAND_ICON}" width="104" height="104" alt="Logo">${BRAND_NAME}${none?'<p class="lead">Crée un profil pour suivre ta mémorisation et ta révision, et celles de tes enfants.</p>':''}</div>
     ${teacherTop()}<div class="profiles"><div id="hlist" class="hlist">${cards}</div>${adds}</div>
     <div class="teachrow"><span>Mode enseignant(e)</span><button class="swt" role="switch" aria-checked="${state.teacher?'true':'false'}" aria-label="Mode enseignant(e)" data-act="teacher"><i></i></button></div>
-    ${noticesHTML()}
+    ${noticesHTML()}${addSheet}
   </div>`;
 }
 
@@ -2312,7 +2322,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.3';
-const BUILD_TAG=' · test 18h52'; /* test */
+const BUILD_TAG=' · test 20h17'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2920,8 +2930,11 @@ const handlers={
   },
   'reset-ask'(){ confirmReset=true; render(); },
   'reset-no'(){ confirmReset=false; render(); },
-  newadult(){ showCreator('adult'); },
-  newchild(){ showCreator('child'); },
+  addprof(){ addAsk=true; render(); },
+  addno(){ addAsk=false; render(); },
+  addkeep(){},
+  newadult(){ addAsk=false; render(); showCreator('adult'); },
+  newchild(){ addAsk=false; render(); showCreator('child'); },
   creatorclose(){ hideCreator(); },
   teacher(el){
     const on=!state.teacher; if(el) el.setAttribute('aria-checked',String(on));
@@ -5571,7 +5584,7 @@ const G=[
 [FP+'Les fiches d’Al Imran sont repérées automatiquement (expressions de 6 mots et plus, entre versets d’Al Imran uniquement) ; le tajwid en couleur n’est pas disponible dans cette section.','نص القرآن (الرسم العثماني): The Noble Qur’an Encyclopedia، عبر حزمة quran-json (CC BY-SA 4.0)، وهو المصدر نفسه لسورة البقرة. الصفحات والأجزاء: quran-meta، مصحف المدينة (رواية حفص). بطاقات آل عمران مستخرَجة تلقائيًا (عبارات من 6 كلمات فأكثر، بين آيات آل عمران فقط)؛ والتجويد الملوّن غير متاح في هذا القسم.'],
 ['Texte coranique (rasm ‘uthmani) : The Noble Qur’an Encyclopedia, via le paquet quran-json (CC BY-SA 4.0), recoupé verset par verset avec le texte du projet Tanzil. Pages et juzz : quran-meta, mushaf de Médine (riwaya Hafs).','نص القرآن (الرسم العثماني): The Noble Qur’an Encyclopedia، عبر حزمة quran-json (CC BY-SA 4.0)، ومطابَق آيةً آية مع نص مشروع تنزيل. الصفحات والأجزاء: quran-meta، مصحف المدينة (رواية حفص).'],
 /* — écran d'accueil, profils — */
-['Enfant','طفل'],['Ajouter un profil','إضافة ملف'],['Ajouter un profil enfant','إضافة ملف طفل'],['Logo','الشعار'],
+['Enfant','طفل'],['Ajouter un profil','إضافة ملف'],['Qui veux-tu ajouter ?','من تريد إضافته؟'],['Adulte','بالغ'],['Ajouter un profil enfant','إضافة ملف طفل'],['Logo','الشعار'],
 ['Crée un profil pour suivre ta mémorisation et ta révision, et celles de tes enfants.','أنشئ ملفًا لمتابعة حفظك ومراجعتك، وحفظ أبنائك ومراجعتهم.'],
 ['Nouveau profil','ملف جديد'],['Nouveau profil enfant','ملف طفل جديد'],['Ton prénom','اسمك'],['Prénom de l’enfant','اسم الطفل'],['Prénom','الاسم'],
 ['Choisis un avatar','اختر صورة'],['Avatar','الصورة'],['Tu pourras le changer dans les Réglages.','يمكنك تغييرها من الإعدادات.'],
