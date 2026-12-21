@@ -42,3 +42,6 @@
 
 
 - 1.19.2 (version finale) : sauvegardée le 21/12/2026 avant le déploiement de la 1.19.3 (flèche fine à trait court).
+
+
+- 1.19.3 (avant correctif de centrage de la flèche du 21/12/2026) : sauvegardée avant le correctif (même version).
