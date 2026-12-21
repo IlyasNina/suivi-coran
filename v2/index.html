@@ -2041,7 +2041,7 @@ function planHTML(){
     const d=plan[selDay], dn=doneOf(pk,selDay);
     const sc=daySecs(pk,d), oranges=sc.oranges, blues=sc.blues, secs=[];
     if(d.block.length) secs.push(['tl-v',SYCHK,'b','Révision qadima','',d.hz?hizbLines(d.hz):bulletLines(d.block),dn.b]);
-    if(oranges.length) secs.push(['tl-o',SYCHK,'r','Fragile','',`<ul class="bl">${oranges.map(it=>{ const x=(dn.x||[]).indexOf(it.id)>=0; return `<li><button type="button" class="fp${x?' x':''}" data-act="fstrike" data-id="${esc(it.id)}" aria-pressed="${x}">${esc(itemLabel(it))}</button></li>`; }).join('')}</ul>`,dn.r]);
+    if(oranges.length) secs.push(['tl-o',SYCHK,'r','À consolider','',`<ul class="bl">${oranges.map(it=>{ const x=(dn.x||[]).indexOf(it.id)>=0; return `<li><button type="button" class="fp${x?' x':''}" data-act="fstrike" data-id="${esc(it.id)}" aria-pressed="${x}">${esc(itemLabel(it))}</button></li>`; }).join('')}</ul>`,dn.r]);
     if(blues.length) secs.push(['tl-b',SYCHK,'p','Révision jadida','',`<ul class="bl">${blues.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.p]);
     /* Le vendredi : lecture de la sourate Al Kahf (un cercle de plus, pour tout le monde) */
     if(selDay===4) secs.push(['tl-k',SYCHK,'k','Lecture sourate Al Kahf','Facultatif','',dn.k]); /* facultatif : ne bloque pas la validation de la journée */
@@ -2325,7 +2325,7 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.19.5';
+const APP_VERSION='1.19.6';
 const BUILD_TAG=' · test 22h03'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
@@ -2431,8 +2431,9 @@ let newsShow=false;
 try{
   const seenV=localStorage.getItem(NEWS_KEY);
   if(seenV!==APP_VERSION){
-    /* tout le monde voit la fenêtre (nouvelle personne : d'abord les nouveautés, puis le message de bienvenue) */
-    newsShow=true;
+    /* nouvelle personne : d'abord les nouveautés, puis le message de bienvenue. Les autres ne voient la fenêtre que si cette version a un texte de nouveautés (sinon, mise à jour silencieuse). */
+    if(!seenV || (NEWS[0]&&NEWS[0].v===APP_VERSION)) newsShow=true;
+    else localStorage.setItem(NEWS_KEY,APP_VERSION);
   }
 }catch(e){}
 function newsLine(it,rich){
@@ -5602,7 +5603,7 @@ const G=[
 ['Réciter, répéter, mémoriser','التلاوة والتكرار والحفظ'],['604 pages · 114 sourates','٦٠٤ صفحة · ١١٤ سورة'],
 ['{} · page {}','{} · صفحة {}'],
 /* — états des pages — */
-['Acquis','محفوظ'],['Fragile','ضعيف'],['Nouveau','جديد'],['Pas appris','غير محفوظ'],
+['Acquis','محفوظ'],['Fragile','ضعيف'],['À consolider','للتثبيت'],['Nouveau','جديد'],['Pas appris','غير محفوظ'],
 ['Page {}, {}','صفحة {}، {}'],['Page {}','صفحة {}'],['Pages {} → {}','الصفحات {} إلى {}'],
 ['{} pages sur {}','{} صفحة من {}'],['{} sourates sur {}','{} سورة من {}'],['{} page sur {}','{} صفحة من {}'],
 ['Retirer cette sourate ?','إزالة هذه السورة؟'],['Retirer cette sourate','إزالة هذه السورة'],['Retirer ce juzz ?','إزالة هذا الجزء؟'],['Retirer ce juzz','إزالة هذا الجزء'],

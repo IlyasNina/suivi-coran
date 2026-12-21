@@ -51,3 +51,5 @@
 - 1.19.4 (avant correctifs du 21/12/2026 au soir, même numéro) : copie exacte de la racine, sauvegardée avant le déploiement de « Mode mou’alim », de la version au-dessus de la barre, du menu Adulte/Enfant et de l'icône plus petite.
 
 - 1.19.4-final : copie exacte de la racine en 1.19.4 (après les correctifs du 21/12/2026 au soir), sauvegardée avant le déploiement de la 1.19.5 (mêmes nouveautés que la 1.19.4, nouveau numéro pour que tout le monde se mette à jour).
+
+- 1.19.5 : copie exacte de la racine en 1.19.5, sauvegardée le 21/12/2026 avant le déploiement de la 1.19.6 (titre « À consolider » dans la Mouraja'a, sans fenêtre de nouveautés).
