@@ -2180,7 +2180,7 @@ function loopHTML(){
   if(others.length) h+=lvAcc('Lothers','Autres sourates',others.length+' sourates',others.map(surLvRow).join(''));
   full.forEach(j=>{
     const ns=juzRange(j), lv=ns.map(n=>levelOf(P,n)), uni=lv.every(x=>x===lv[0])?lv[0]:'';
-    const body=`<div class="lvall${uni==='x'?' ex':''}"><div class="nm">Réglage par défaut pour tout le juzz :</div>${lvSel('leveljuz',`data-j="${j.id}"`,uni)}</div>`+ns.map(surLvRow).join('');
+    const body=`<div class="lvall${uni==='x'?' ex':''}"><div class="nm">Réglage par défaut pour tout le juzz :</div>${lvSel('leveljuz',`data-j="${j.id}"`,uni,uni===''?['Personnalisé','']:null)}</div>`+ns.map(surLvRow).join('');
     h+=lvAcc('L'+j.id,esc(j.fr),ns.length+' sourates',body,uni==='x');
   });
   h+='</section>';
