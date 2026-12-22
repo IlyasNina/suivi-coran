@@ -1201,6 +1201,7 @@ function sanitize(o){
           if(!/^[0-6]$/.test(d)||!v||typeof v!=='object') continue;
           (q.done[wk]=q.done[wk]||{})[d]={b:v.b?1:0,r:v.r?1:0,p:v.p?1:0};
           if(Array.isArray(v.x)){ const xs=v.x.filter(i=>typeof i==='string'&&i.length<=40).slice(0,300); if(xs.length) q.done[wk][d].x=xs; }
+          ['xq','xp'].forEach(f=>{ if(Array.isArray(v[f])){ const xs=v[f].filter(i=>typeof i==='string'&&i.length<=40).slice(0,300); if(xs.length) q.done[wk][d][f]=xs; } });
         }
       }
     }
@@ -1704,7 +1705,7 @@ function hzTitle(nm,rows){
   return nm.t+(nm.to-nm.from>1?' (entiers)':' (entier)');
 }
 function pageOfId(id){ let lo=1,hi=604; while(lo<hi){ const m=(lo+hi+1)>>1; if(QPAGE[m]<=id) lo=m; else hi=m-1; } return lo; }
-function hizbLines(atoms){
+function hizbLines(atoms,ctx){
   /* groupes continus, dans l'ordre de lecture : une sourate suivie par pages, ou une suite de petites sourates */
   const groups=[]; let g=null;
   atoms.forEach((z,ai)=>z.parts.forEach(p=>{ const key=(p.it.kind==='b'&&p.it.sn!==1)?'b'+p.it.sn:'s';
@@ -1713,7 +1714,7 @@ function hizbLines(atoms){
   const hzAr=x=>{ if(typeof LANG==='undefined'||LANG!=='ar') return x; let r=x;
     SUR.slice().sort((a,b)=>b.fr.length-a.fr.length).forEach(u=>{ if(r.indexOf(u.fr)>=0) r=r.split(u.fr).join(u.ar); });
     return r.replace(/\(entiers\)/g,'(كاملة)').replace(/\(entier\)/g,'(كامل)').replace(/1ère moitié/g,'النصف الأول').replace(/2ème moitié/g,'النصف الثاني').replace(/hizb/gi,'حزب').replace(/p\. /g,'ص ').replace(/ et /g,' و').replace(/ à /g,' إلى ').replace(/ → /g,' إلى '); };
-  const li=(t,sub)=>`<li>${esc(hzAr(t))}${sub?`<small class="hzp">${esc(hzAr(sub))}</small>`:''}</li>`;
+  let hzn=0; const li=(t,sub)=>`<li>${lnBtn(ctx,'h'+(hzn++),esc(hzAr(t)))}${sub?`<small class="hzp">${esc(hzAr(sub))}</small>`:''}</li>`;
   const out=[];
   groups.forEach(gr=>{
     if(gr.key!=='s'){
@@ -2007,10 +2008,16 @@ function loopBanner(P){
   return `<button class="loopban" data-act="loop"><span class="lt"><b>Ma boucle de révision</b><span class="go">Modifier</span></span>
     <span class="lm">${N} jours · <b>jour ${pos} sur ${N}</b></span></button>`;
 }
-function bulletLines(items){
+/* ctx (facultatif) : permet de cocher chaque ligne (révision qadima / jadida) ; ctx.keys récupère les lignes du jour, ctx.on(key) dit si elle est cochée */
+function lnBtn(ctx,key,inner){
+  if(!ctx) return inner; ctx.keys.push(key);
+  const x=ctx.on?ctx.on(key):false;
+  return `<button type="button" class="fp${x?' x':''}" data-act="lstrike" data-sec="${ctx.sec}" data-id="${esc(key)}" aria-pressed="${x}">${inner}</button>`;
+}
+function bulletLines(items,ctx){
   return runsOf(items).map(r=>{
-    if(r.items[0].kind==='b'){ const rg=ranges(r.items.map(i=>i.p)); return `<ul class="bl"><li>${esc(SUR[r.items[0].sn-1].fr)} p. ${rg}</li></ul>`; }
-    return `<ul class="bl">${r.items.map(x=>`<li>${esc(x.fr)}</li>`).join('')}</ul>`;
+    if(r.items[0].kind==='b'){ const rg=ranges(r.items.map(i=>i.p)); return `<ul class="bl"><li>${lnBtn(ctx,r.items[0].id,esc(SUR[r.items[0].sn-1].fr)+' p. '+rg)}</li></ul>`; }
+    return `<ul class="bl">${r.items.map(x=>`<li>${lnBtn(ctx,x.id,esc(x.fr))}</li>`).join('')}</ul>`;
   }).join('');
 }
 function tlSec(cls,sym,sec,done,title,sub,body,last){
@@ -2040,9 +2047,10 @@ function planHTML(){
   } else {
     const d=plan[selDay], dn=doneOf(pk,selDay);
     const sc=daySecs(pk,d), oranges=sc.oranges, blues=sc.blues, secs=[];
-    if(d.block.length) secs.push(['tl-v',SYCHK,'b','Révision qadima','',d.hz?hizbLines(d.hz):bulletLines(d.block),dn.b]);
+    const lnCtx=(sec,f)=>({sec:sec,keys:[],on:k=>dn[sec]?(!dn[f]||dn[f].indexOf(k)>=0):(dn[f]||[]).indexOf(k)>=0});
+    if(d.block.length){ const cq=lnCtx('b','xq'); secs.push(['tl-v',SYCHK,'b','Révision qadima','',d.hz?hizbLines(d.hz,cq):bulletLines(d.block,cq),dn.b]); }
     if(oranges.length) secs.push(['tl-o',SYCHK,'r','À consolider','',`<ul class="bl">${oranges.map(it=>{ const x=(dn.x||[]).indexOf(it.id)>=0; return `<li><button type="button" class="fp${x?' x':''}" data-act="fstrike" data-id="${esc(it.id)}" aria-pressed="${x}">${esc(itemLabel(it))}</button></li>`; }).join('')}</ul>`,dn.r]);
-    if(blues.length) secs.push(['tl-b',SYCHK,'p','Révision jadida','',`<ul class="bl">${blues.map(it=>`<li>${esc(itemLabel(it))}</li>`).join('')}</ul>`,dn.p]);
+    if(blues.length){ const cp=lnCtx('p','xp'); secs.push(['tl-b',SYCHK,'p','Révision jadida','',`<ul class="bl">${blues.map(it=>`<li>${lnBtn(cp,it.id,esc(itemLabel(it)))}</li>`).join('')}</ul>`,dn.p]); }
     /* Le vendredi : lecture de la sourate Al Kahf (un cercle de plus, pour tout le monde) */
     if(selDay===4) secs.push(['tl-k',SYCHK,'k','Lecture sourate Al Kahf','Facultatif','',dn.k]); /* facultatif : ne bloque pas la validation de la journée */
     if(!secs.length){
@@ -2325,8 +2333,8 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.19.6';
-const BUILD_TAG='';
+const APP_VERSION='1.19.7';
+const BUILD_TAG=''; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2402,6 +2410,8 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
+ {v:'1.19.7',d:'12/2026',silent:1,items:[
+  ['✏️','Onglet Mouraja’a','tu peux désormais cliquer sur des sourates ou des pages pour les barrer et te retrouver dans ta révision, sans avoir à cocher toute la partie.','تبويب المراجعة','يمكنك الآن النقر على السور أو الصفحات لشطبها حتى تعرف أين وصلت في مراجعتك، دون الحاجة إلى وضع علامة على القسم كله.']]},
  {v:'1.19.5',d:'12/2026',items:[
   ['🛠️','Correctifs','correctifs mineurs apportés dans toute l’application.','إصلاحات','إصلاحات طفيفة في التطبيق كله.'],
   ['🔎','Moutashabihat','maintenant sur tout le Coran ! Choisis n’importe quelle sourate ou n’importe quel juzz, et vois les passages qui se ressemblent dans la sourate seulement, entre deux sourates ou avec tout le Coran.','المتشابهات','أصبحت الآن في القرآن كله! اختر أي سورة أو أي جزء، وشاهد المقاطع المتشابهة داخل السورة فقط، أو بين سورتين، أو مع القرآن كله.'],
@@ -2432,7 +2442,7 @@ try{
   const seenV=localStorage.getItem(NEWS_KEY);
   if(seenV!==APP_VERSION){
     /* nouvelle personne : d'abord les nouveautés, puis le message de bienvenue. Les autres ne voient la fenêtre que si cette version a un texte de nouveautés (sinon, mise à jour silencieuse). */
-    if(!seenV || (NEWS[0]&&NEWS[0].v===APP_VERSION)) newsShow=true;
+    if(!seenV || (NEWS[0]&&NEWS[0].v===APP_VERSION&&!NEWS[0].silent)) newsShow=true;
     else localStorage.setItem(NEWS_KEY,APP_VERSION);
   }
 }catch(e){}
@@ -2443,7 +2453,7 @@ function newsLine(it,rich){
 }
 function newsCur(){
   const n=NEWS[0];
-  if(n&&n.v===APP_VERSION) return n.items;
+  if(n&&n.v===APP_VERSION&&!n.silent) return n.items;
   return [['🛠️','','Petites corrections pour que tout fonctionne mieux.','','تحسينات صغيرة ليعمل كل شيء بشكل أفضل.']];
 }
 function newsDone(){ newsShow=false; try{ localStorage.setItem(NEWS_KEY,APP_VERSION); }catch(e){} const o=document.getElementById('nwov'); if(o) o.remove(); }
@@ -2656,7 +2666,7 @@ setInterval(dayRoll,20000);
 function fzTake(P){ return {loop:JSON.parse(JSON.stringify(P.loop)),marks:Object.assign({},P.marks),levels:Object.assign({},P.levels),fragLv:P.fragLv?Object.assign({},P.fragLv):null,extra:P.extra.slice(),fo:state.settings.fo,foT:state.settings.foT?1:0}; }
 function fzSync(pk,wk,wd){
   const P=state.profiles[pk], d=P.done[wk]&&P.done[wk][wd], key=wk+'|'+wd;
-  const any=!!d&&!!(d.b||d.r||d.p||d.k||(d.x&&d.x.length));
+  const any=!!d&&!!(d.b||d.r||d.p||d.k||(d.x&&d.x.length)||(d.xq&&d.xq.length)||(d.xp&&d.xp.length));
   if(any){ P.fz=P.fz||{}; Object.keys(P.fz).forEach(k=>{ if(k.slice(0,10)!==wk) delete P.fz[k]; }); if(!P.fz[key]) P.fz[key]=fzTake(P); }
   else if(P.fz){ delete P.fz[key]; if(!Object.keys(P.fz).length) delete P.fz; }
 }
@@ -2665,8 +2675,26 @@ function toggleDone(sec){
   const wk=wkKey(mondayOf(new Date())), done=state.profiles[pk].done;
   done[wk]=done[wk]||{};
   const d=done[wk][selDay]=done[wk][selDay]||{b:0,r:0,p:0};
-  if(sec==='all'){ const v=(d.b&&d.r)?0:1; d.b=v; d.r=v; d.p=v; if(selDay===4) d.k=v; if(v) d.x=fragIds(); else delete d.x; }
-  else { d[sec]=d[sec]?0:1; if(sec==='r'){ if(d.r) d.x=fragIds(); else delete d.x; } }
+  if(sec==='all'){ const v=(d.b&&d.r)?0:1; d.b=v; d.r=v; d.p=v; if(selDay===4) d.k=v; if(v){ d.x=fragIds(); d.xq=secKeys('b'); d.xp=secKeys('p'); } else { delete d.x; delete d.xq; delete d.xp; } }
+  else { d[sec]=d[sec]?0:1; if(sec==='r'){ if(d.r) d.x=fragIds(); else delete d.x; } else if(sec==='b'||sec==='p'){ const f=sec==='b'?'xq':'xp'; if(d[sec]) d[f]=secKeys(sec); else delete d[f]; } }
+  fzSync(pk,wk,selDay); save();
+}
+/* lignes cochables d'une section (qadima 'b' / jadida 'p') du jour affiché */
+function secKeys(sec){
+  try{ const d=weekPlan(pk,mondayOf(new Date()))[selDay];
+    if(sec==='p') return daySecs(pk,d).blues.map(it=>it.id);
+    const c={sec:'b',keys:[]}; if(d.hz) hizbLines(d.hz,c); else bulletLines(d.block,c); return c.keys;
+  }catch(e){ return []; }
+}
+function strikeLine(sec,id){
+  if(dayRoll()) return;
+  const wk=wkKey(mondayOf(new Date())), done=state.profiles[pk].done, f=sec==='b'?'xq':'xp';
+  done[wk]=done[wk]||{};
+  const d=done[wk][selDay]=done[wk][selDay]||{b:0,r:0,p:0}, keys=secKeys(sec);
+  let x=d[f]; if(!x) x=d[sec]?keys.slice():[];
+  const i=x.indexOf(id); if(i>=0) x.splice(i,1); else x.push(id);
+  d[sec]=(keys.length&&keys.every(k=>x.indexOf(k)>=0))?1:0;
+  if(x.length) d[f]=x; else delete d[f];
   fzSync(pk,wk,selDay); save();
 }
 function strikeFrag(id){
@@ -2875,6 +2903,7 @@ const handlers={
   day(el){ selDay=+el.dataset.d; render(); if(el.classList.contains('ov')) window.scrollTo(0,0); },
   done(el){ toggleDone(el.dataset.sec); render(); },
   fstrike(el){ strikeFrag(el.dataset.id); render(); },
+  lstrike(el){ strikeLine(el.dataset.sec,el.dataset.id); render(); },
   freq(el){
     const k=el.dataset.k, d=+el.dataset.delta;
     if(k==='fo'&&screen==='profile'&&state.profiles[pk]){

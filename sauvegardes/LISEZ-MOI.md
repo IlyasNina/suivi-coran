@@ -53,3 +53,5 @@
 - 1.19.4-final : copie exacte de la racine en 1.19.4 (après les correctifs du 21/12/2026 au soir), sauvegardée avant le déploiement de la 1.19.5 (mêmes nouveautés que la 1.19.4, nouveau numéro pour que tout le monde se mette à jour).
 
 - 1.19.5 : copie exacte de la racine en 1.19.5, sauvegardée le 21/12/2026 avant le déploiement de la 1.19.6 (titre « À consolider » dans la Mouraja'a, sans fenêtre de nouveautés).
+
+- 1.19.6 : copie exacte de la racine en 1.19.6, sauvegardée le 22/12/2026 avant le déploiement de la 1.19.7 (barrer des sourates ou des pages dans la révision qadima et jadida, nouveauté visible seulement dans Aide, sans fenêtre au démarrage).
