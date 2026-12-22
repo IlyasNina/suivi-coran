@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.6';
-const BUILD_TAG=' · test 10h32'; /* test */
+const BUILD_TAG=' · test 10h41'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3818,13 +3818,14 @@ function tFreeDetour(H){
     cl.forEach((x,k)=>{ if(k>=Al.sw&&x!=='todo'){ if(f<0&&x==='ok') f=k; items.push([d+k,x]); } });
     if(f<0) continue;
     let kc=Math.max(0,C.fw), acc=0; while(kc<E.length-1&&acc<30){ acc+=qlCol(E[kc].ph||'').length; kc++; }
-    out.push({from:E[kc].a,to:E[d+f].a,items:items}); /* tu reprends là où tu étais parti : le verset de départ est celui où tu reviens */
+    let ke=A.lw, ac2=0; while(ke<E.length-1&&ac2<win){ ac2+=qlCol(E[ke].ph||'').length; ke++; } /* le mot attendu à l'endroit où tu as bifurqué */
+    out.push({from:E[kc].a,to:E[d+f].a,items:items,bad:[ke]}); /* tu reprends là où tu étais parti : le verset de départ est celui où tu reviens */
     i++; }
   return out;
 }
 function tFreeFrom(hyp){
   const R=tFreeSegs(qlCol(hyp),0); if(!R) return false;
-  if(!(R.jumps&&R.jumps.length)){ try{ const D=tFreeDetour(qlCol(hyp)); D.forEach(j=>{ R.jumps=R.jumps||[]; R.jumps.push({from:j.from,to:j.to}); j.items.forEach(it=>{ if(R.ST.get(it[0])!=='ok') R.ST.set(it[0],it[1]); }); }); }catch(e){} }
+  if(!(R.jumps&&R.jumps.length)){ try{ const D=tFreeDetour(qlCol(hyp)); D.forEach(j=>{ R.jumps=R.jumps||[]; R.jumps.push({from:j.from,to:j.to}); j.items.forEach(it=>{ if(R.ST.get(it[0])!=='ok') R.ST.set(it[0],it[1]); }); (j.bad||[]).forEach(k=>R.ST.set(k,'bad')); }); }catch(e){} }
   const E=qlIndex().E, ST=R.ST;
   /* passages séparés (moutashabih, autre endroit) : chacun complété jusqu'aux bords de ses versets */
   const K=[...ST.keys()].sort((a,b)=>a-b), rg=[]; K.forEach(k=>{ const r=rg[rg.length-1]; if(r&&k-r[1]<=60) r[1]=k; else rg.push([k,k]); });
