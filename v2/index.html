@@ -2335,7 +2335,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.6';
-const BUILD_TAG=' · test 10h46'; /* test */
+const BUILD_TAG=' · test 10h52'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3851,7 +3851,7 @@ function tBeepOn(){ try{ return localStorage.getItem('tbeep')!=='0'; }catch(e){ 
 let tBeepAc=null;
 function tBeepUnlock(){ try{ if(!tBeepAc) tBeepAc=new (window.AudioContext||window.webkitAudioContext)(); if(tBeepAc.state==='suspended') tBeepAc.resume(); }catch(e){} }
 /* petit bip doux quand tu bifurques vers un autre verset (jamais pour une autre erreur) */
-function tBeep(){ if(!tBeepOn()) return; try{ tBeepUnlock(); const ac=tBeepAc, t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain(); o.type='sine'; o.frequency.value=660; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.18,t+.02); g.gain.linearRampToValueAtTime(0,t+.28); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.3); }catch(e){} }
+function tBeep(){ if(!tBeepOn()) return; try{ tBeepUnlock(); const ac=tBeepAc, t0=ac.currentTime; [[880,0],[660,.2]].forEach(n=>{ const t=t0+n[1], o=ac.createOscillator(), g=ac.createGain(); o.type='triangle'; o.frequency.value=n[0]; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.9,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+.32); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.35); }); }catch(e){} }
 function tShowTxt(){ if(!TS.free) return false; try{ return localStorage.getItem('tshowtxt')==='1'; }catch(e){ return false; } }
 function tMicBar(){
   const m=TS.mic, big=m==='rec'?'<span class="tfsq"></span>':(m==='loading'||m==='busy')?'<span class="tfspin"></span>':T_MIC;
