@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.7';
-const BUILD_TAG=' · test 13h35'; /* test */
+const BUILD_TAG=' · test 13h36'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3701,28 +3701,41 @@ function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el|
   const q=surOfAyah(st.ayah); el.className='tfposp ok'; el.innerHTML='<i></i>'+esc(SUR[q-1].fr)+' · verset '+(st.ayah-sFirst[q-1]+1); }
 function tFreeLiveGiveUp(){ const st=tFR; if(st){ clearInterval(st.t); st.dead=true; } tFreeDraw(); }
 function tFreePcm(st){ if(!st.f32) st.f32=new Float32Array(st.buf.length), st.fn=0; for(let i=st.fn;i<st.n;i++) st.f32[i]=st.buf[i]/32768; st.fn=st.n; return st.f32.subarray(0,st.n); }
+/* mémoire de ce qui a été récité avant un changement d'endroit : si tu reviens sur une page déjà récitée, on la réaffiche avec tes erreurs */
+function tMemKeys(E){ const K=[]; let pa=-1,c=0; E.forEach((e,i)=>{ if(e.b){ K[i]=null; return; } if(e.a!==pa){ pa=e.a; c=0; } K[i]=e.a+'|'+(c++); }); return K; }
+function tMemReset(st,E,a){
+  try{ const K=tMemKeys(E); st.mem=st.mem||{};
+    (tLiveSeq||[]).forEach((x,i)=>{ if(!x||!K[i]) return; const c=x.st||(x.ok?'ok':'bad'), v=c==='ok'?'ok':((c==='bad'||c==='miss')?'bad':''); if(v&&st.mem[K[i]]!=='bad') st.mem[K[i]]=v; });
+  }catch(e){}
+  let start=a-1; try{ const pg=pageOfAyah(a); if(Object.keys(st.mem||{}).some(k=>pageOfAyah(+k.split('|')[0])===pg)) start=Math.min(start,QPAGE[pg]-1); }catch(e){}
+  return start;
+}
+/* la zone affichée peut commencer avant l'endroit où l'on reprend (pour réafficher la page déjà récitée) ; le suivi, lui, ne regarde qu'à partir de cet endroit : st.ao = nombre de mots à ignorer au début */
+function tMemAo(st,a){ try{ const EF=tExpected(); st.ao=Math.max(0,EF.findIndex(e=>!e.b&&e.a===a)); }catch(e){ st.ao=0; } }
 function tFreeLiveTick(){
   const st=tFR; if(!st||st.busy||st.dead||TS.mic!=='rec'||!tMR||!tChunks.length||tChunks.length===st.lastC) return; st.busy=true; const t0=Date.now();
   (async()=>{ try{
     st.lastC=tChunks.length; const pcm=await tPcm(new Blob(tChunks.slice(),{type:tMR.mimeType})); await qlFeed(pcm,false); st.fail=0;
     const hyp=qlHyp(qlR);
     if(st.d==null){ const L=qlLocate(hyp,false);
-      if(L){ if(L.score>=6||(st.cand&&Math.abs(L.w-st.cand.w)<=60)){ const c=(st.cand&&st.cand.w0<=L.w0&&L.score<6)?st.cand:L, a=qlIndex().E[c.w0].a; st.d=c.w0; st.off=0; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
-    else { const H=qlCol(hyp).slice(st.off||0), E=tExpected(), Al=qlAlign(E,H,true), cl=qlClass(Al,E); let f=-1,l=-1; cl.forEach((x,i)=>{ if(i<Al.sw) return; if(x==='ok'&&f<0) f=i; if(x!=='todo') l=i; });
+      if(L){ if(L.score>=6||(st.cand&&Math.abs(L.w-st.cand.w)<=60)){ const c=(st.cand&&st.cand.w0<=L.w0&&L.score<6)?st.cand:L, a=qlIndex().E[c.w0].a; st.d=c.w0; st.off=0; st.ao=0; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
+    else { const H=qlCol(hyp).slice(st.off||0), EF=tExpected(), AO=st.ao||0, E=AO?EF.slice(AO):EF, Al=qlAlign(E,H,true), cl=qlClass(Al,E); let f=-1,l=-1; cl.forEach((x,i)=>{ if(i<Al.sw) return; if(x==='ok'&&f<0) f=i; if(x!=='todo') l=i; });
       /* comme Ratel : si la récitation part ailleurs (moutashabih, verset sauté), la page suit */
       if(f>=0){ let g=-1,rn=0; for(let i=f;i<=l;i++){ if(cl[i]==='ok'){ if(++rn>=3) g=i; } else rn=0; }
         if(g>=0&&l-g>=2){ let used=Al.hj0; for(let i=Al.sw;i<=g;i++) used+=(Al.hr[i]||'').length; const rest=H.slice(used);
           if(rest.length>=30){ const L2=qlLocate(rest,false), GE=qlIndex().E;
             if(L2&&L2.score>=6){ const ta=GE[L2.w].a, ca=E[g].a; if(ta<ca-1||ta>ca+1||qlMutEnd(GE.findIndex((e,k)=>e.a===ca&&!e.b&&e.w===E[g].w),L2.w)){
-              st.off=(st.off||0)+used; const a=GE[L2.w0].a; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; st.jumps=(st.jumps||0)+1; st.busy=false; render(); return; } } } } }
+              st.off=(st.off||0)+used; const a=GE[L2.w0].a; TS.id=tMemReset(st,EF,a); TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; tMemAo(st,a); st.jumps=(st.jumps||0)+1; st.busy=false; render(); return; } } } } }
       /* retour en arrière après un verset similaire : si ce que tu viens de dire se retrouve nettement ailleurs que dans la zone suivie, trois fois de suite au même endroit, on se replace là. Ne joue que dans ce cas : le suivi normal n'est pas touché. */
       { const tail=H.slice(-120); let rec=false;
         if(tail.length>=90){ const L3=qlLocate(tail,false);
           if(L3&&L3.score>=12){ const a3=qlIndex().E[L3.w0].a;
-            if(a3<TS.id||a3>TS.end){ rec=true; if(st.rcv&&Math.abs(st.rcv.a-a3)<=2) st.rcv.n++; else st.rcv={a:a3,n:1};
-              if(st.rcv.n>=3){ st.off=(st.off||0)+(H.length-tail.length); TS.id=a3-1; TS.end=Math.min(6236,a3+120); TS.pend=TS.end; tLiveSeq=[]; st.rcv=null; st.busy=false; render(); return; } } } }
+            if(a3<(EF[AO]?EF[AO].a:TS.id)||a3>TS.end){ rec=true; if(st.rcv&&Math.abs(st.rcv.a-a3)<=2) st.rcv.n++; else st.rcv={a:a3,n:1};
+              if(st.rcv.n>=3){ st.off=(st.off||0)+(H.length-tail.length); TS.id=tMemReset(st,EF,a3); TS.end=Math.min(6236,a3+120); TS.pend=TS.end; tLiveSeq=[]; tMemAo(st,a3); st.rcv=null; st.busy=false; render(); return; } } } }
         if(!rec) st.rcv=null; }
-      if(f>=0){ const seq=[]; for(let i=0;i<=l;i++) seq[i]=i<f?undefined:{ok:cl[i]==='ok',st:cl[i]}; tLiveSeq=seq; tLiveDraw(); } }
+      if(f>=0){ const seq=[], MM=st.mem, K=MM?tMemKeys(EF):null;
+        if(MM) for(let j=0;j<AO;j++){ const m=MM[K[j]]; if(m) seq[j]={ok:m==='ok',st:m==='ok'?'ok':'bad'}; }
+        for(let i=0;i<=l;i++){ const j=AO+i; let x=i<f?undefined:{ok:cl[i]==='ok',st:cl[i]}; if(MM&&K[j]){ const m=MM[K[j]]; if(m==='bad'&&(!x||x.st==='ok')) x={ok:false,st:'bad'}; else if(m==='ok'&&!x) x={ok:true,st:'ok'}; } seq[j]=x; } tLiveSeq=seq; tLiveDraw(); } }
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
   }catch(e){ if(++st.fail>=2) tFreeLiveGiveUp(); } st.busy=false; })();
 }
