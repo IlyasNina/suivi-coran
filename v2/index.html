@@ -1714,7 +1714,7 @@ function hizbLines(atoms,ctx){
   const hzAr=x=>{ if(typeof LANG==='undefined'||LANG!=='ar') return x; let r=x;
     SUR.slice().sort((a,b)=>b.fr.length-a.fr.length).forEach(u=>{ if(r.indexOf(u.fr)>=0) r=r.split(u.fr).join(u.ar); });
     return r.replace(/\(entiers\)/g,'(كاملة)').replace(/\(entier\)/g,'(كامل)').replace(/1ère moitié/g,'النصف الأول').replace(/2ème moitié/g,'النصف الثاني').replace(/hizb/gi,'حزب').replace(/p\. /g,'ص ').replace(/ et /g,' و').replace(/ à /g,' إلى ').replace(/ → /g,' إلى '); };
-  let hzn=0; const li=(t,sub)=>`<li>${lnBtn(ctx,'h'+(hzn++),esc(hzAr(t))+(sub?`<small class="hzp">${esc(hzAr(sub))}</small>`:''))}</li>`;
+  let hzn=0; const li=(t,sub)=>`<li>${lnBtn(ctx,'h'+(hzn++),esc(hzAr(t)))}${sub?`<small class="hzp">${esc(hzAr(sub))}</small>`:''}</li>`;
   const out=[];
   groups.forEach(gr=>{
     if(gr.key!=='s'){
@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.6';
-const BUILD_TAG=' · test 09h46'; /* test */
+const BUILD_TAG=' · test 10h03'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
