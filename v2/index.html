@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.6';
-const BUILD_TAG=' · test 10h23'; /* test */
+const BUILD_TAG=' · test 10h32'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3799,8 +3799,32 @@ function tFreeSegs(H,depth){
     if(P&&P.lo<first&&first-P.lo<800){ P.ST.forEach((v,k)=>{ const o=ST.get(k); if(!o||(o!=='ok'&&v==='ok')) ST.set(k,v); }); for(let x=P.hi+1;x<first;x++) if(!E[x].b&&!ST.has(x)) ST.set(x,'bad'); lo=Math.min(lo,P.lo); hi=Math.max(hi,P.hi); } }
   return {ST,lo,hi,jumps};
 }
+/* détour : tu pars sur un verset similaire ailleurs, puis tu reviens là où tu étais. Le suivi d'un seul trait ne le voit pas (il avale le détour) : on repère les passages dans l'ordre où ils ont été dits. */
+function tFreeDetour(H){
+  const E=qlIndex().E, win=60, step=30, pts=[];
+  for(let s=0;s+win<=H.length;s+=step){ const L=qlLocate(H.slice(s,s+win),false); if(L&&L.score>=10) pts.push({s,w:L.w0}); }
+  const segs=[]; let sg=null;
+  pts.forEach(p=>{ if(sg&&p.w-sg.lw>=-60&&p.w-sg.lw<=150){ sg.e=p.s+win; sg.lw=p.w; sg.n++; } else { sg={s:p.s,e:p.s+win,fw:p.w,lw:p.w,n:1}; segs.push(sg); } });
+  const out=[];
+  for(let i=0;i+2<segs.length&&out.length<3;i++){ const A=segs[i],B=segs[i+1],C=segs[i+2];
+    if(A.n<2||B.n<2||C.n<2) continue;
+    if(Math.abs(B.fw-A.lw)<=250||Math.abs(C.fw-A.lw)>200) continue;
+    const text=H.slice(B.s,B.e), L=qlLocate(text,false);
+    if(!L||L.score<12||Math.abs(L.w0-A.lw)<=250) continue;
+    if(C.fw-A.lw>60) continue; /* tu n'es pas revenu là où tu étais */
+    /* si ce passage est simplement la suite de ce qui précède (versets jumeaux), ce n'est pas un détour */
+    { const Es2=E.slice(A.lw,A.lw+Math.ceil(text.length/2)+400), Al2=qlAlign(Es2,text,true), cl2=qlClass(Al2,Es2); let oc=0; cl2.forEach((x,k)=>{ if(k>=Al2.sw&&x==='ok') oc+=(Al2.hr[k]||'').length; }); if(oc>=0.6*text.length) continue; }
+    const d=L.w0, Es=E.slice(d,d+Math.ceil(text.length/2)+300), Al=qlAlign(Es,text,true), cl=qlClass(Al,Es), items=[]; let f=-1;
+    cl.forEach((x,k)=>{ if(k>=Al.sw&&x!=='todo'){ if(f<0&&x==='ok') f=k; items.push([d+k,x]); } });
+    if(f<0) continue;
+    let kc=Math.max(0,C.fw), acc=0; while(kc<E.length-1&&acc<30){ acc+=qlCol(E[kc].ph||'').length; kc++; }
+    out.push({from:E[kc].a,to:E[d+f].a,items:items}); /* tu reprends là où tu étais parti : le verset de départ est celui où tu reviens */
+    i++; }
+  return out;
+}
 function tFreeFrom(hyp){
   const R=tFreeSegs(qlCol(hyp),0); if(!R) return false;
+  if(!(R.jumps&&R.jumps.length)){ try{ const D=tFreeDetour(qlCol(hyp)); D.forEach(j=>{ R.jumps=R.jumps||[]; R.jumps.push({from:j.from,to:j.to}); j.items.forEach(it=>{ if(R.ST.get(it[0])!=='ok') R.ST.set(it[0],it[1]); }); }); }catch(e){} }
   const E=qlIndex().E, ST=R.ST;
   /* passages séparés (moutashabih, autre endroit) : chacun complété jusqu'aux bords de ses versets */
   const K=[...ST.keys()].sort((a,b)=>a-b), rg=[]; K.forEach(k=>{ const r=rg[rg.length-1]; if(r&&k-r[1]<=60) r[1]=k; else rg.push([k,k]); });
