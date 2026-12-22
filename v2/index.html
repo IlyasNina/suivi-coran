@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.6';
-const BUILD_TAG=' · test 11h07'; /* test */
+const BUILD_TAG=' · test 13h10'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3723,7 +3723,7 @@ function tFreeLiveTick(){
         if(g>=0&&l-g>=2){ let used=Al.hj0; for(let i=Al.sw;i<=g;i++) used+=(Al.hr[i]||'').length; const rest=H.slice(used);
           if(rest.length>=30){ const L2=qlLocate(rest,false), GE=qlIndex().E;
             if(L2&&L2.score>=6){ const ta=GE[L2.w].a, ca=E[g].a; if(ta<ca-1||ta>ca+1||qlMutEnd(GE.findIndex((e,k)=>e.a===ca&&!e.b&&e.w===E[g].w),L2.w)){
-              st.off=(st.off||0)+used; const a=GE[L2.w0].a; TS.id=tMemReset(st,EF,a); TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; tMemAo(st,a); st.jumps=(st.jumps||0)+1; try{ const nx=E[Math.min(E.length-1,g+1)]; (st.det=st.det||[]).push({ca:ca,to:a,bad:GE.findIndex(e=>e.a===nx.a&&!e.b&&e.w===nx.w),gt:L2.w0}); }catch(e){} st.busy=false; render(); return; } } } } }
+              st.off=(st.off||0)+used; const a=GE[L2.w0].a; TS.id=tMemReset(st,EF,a); TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; tMemAo(st,a); st.jumps=(st.jumps||0)+1; st.busy=false; render(); return; } } } } }
       /* retour en arrière après un verset similaire : si ce que tu viens de dire se retrouve nettement ailleurs que dans la zone suivie, trois fois de suite au même endroit, on se replace là. Ne joue que dans ce cas : le suivi normal n'est pas touché. */
       { const tail=H.slice(-120); let rec=false;
         if(tail.length>=90){ const L3=qlLocate(tail,false);
@@ -3826,8 +3826,6 @@ function tFreeDetour(H){
 function tFreeFrom(hyp){
   const R=tFreeSegs(qlCol(hyp),0); if(!R) return false;
   if(!(R.jumps&&R.jumps.length)){ try{ const D=tFreeDetour(qlCol(hyp)); D.forEach(j=>{ R.jumps=R.jumps||[]; R.jumps.push({from:j.from,to:j.to}); j.items.forEach(it=>{ if(R.ST.get(it[0])!=='ok') R.ST.set(it[0],it[1]); }); (j.bad||[]).forEach(k=>R.ST.set(k,'bad')); }); }catch(e){} }
-  /* ce que l'écoute en direct a vu (le bip) : le détour figure au compte rendu même si l'analyse finale ne l'a pas retrouvé */
-  try{ if(tFR&&tFR.det&&tFR.det.length){ R.jumps=R.jumps||[]; tFR.det.forEach(d=>{ if(!R.jumps.length) R.jumps.push({from:d.ca,to:d.to}); if(d.gt>=0&&!R.ST.has(d.gt)) R.ST.set(d.gt,'ok'); if(d.bad>=0) R.ST.set(d.bad,'bad'); }); } }catch(e){}
   const E=qlIndex().E, ST=R.ST;
   /* passages séparés (moutashabih, autre endroit) : chacun complété jusqu'aux bords de ses versets */
   const K=[...ST.keys()].sort((a,b)=>a-b), rg=[]; K.forEach(k=>{ const r=rg[rg.length-1]; if(r&&k-r[1]<=60) r[1]=k; else rg.push([k,k]); });
