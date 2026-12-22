@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.6';
-const BUILD_TAG=' · test 13h17'; /* test */
+const BUILD_TAG=' · test 13h24'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3699,41 +3699,21 @@ function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el|
   const q=surOfAyah(st.ayah); el.className='tfposp ok'; el.innerHTML='<i></i>'+esc(SUR[q-1].fr)+' · verset '+(st.ayah-sFirst[q-1]+1); }
 function tFreeLiveGiveUp(){ const st=tFR; if(st){ clearInterval(st.t); st.dead=true; } tFreeDraw(); }
 function tFreePcm(st){ if(!st.f32) st.f32=new Float32Array(st.buf.length), st.fn=0; for(let i=st.fn;i<st.n;i++) st.f32[i]=st.buf[i]/32768; st.fn=st.n; return st.f32.subarray(0,st.n); }
-/* mémoire de ce qui a été récité avant un changement d'endroit : si tu reviens sur une page déjà récitée, on la réaffiche avec tes erreurs */
-function tMemKeys(E){ const K=[]; let pa=-1,c=0; E.forEach((e,i)=>{ if(e.b){ K[i]=null; return; } if(e.a!==pa){ pa=e.a; c=0; } K[i]=e.a+'|'+(c++); }); return K; }
-function tMemReset(st,E,a){
-  try{ const K=tMemKeys(E); st.mem=st.mem||{};
-    (tLiveSeq||[]).forEach((x,i)=>{ if(!x||!K[i]) return; const c=x.st||(x.ok?'ok':'bad'), v=c==='ok'?'ok':((c==='bad'||c==='miss')?'bad':''); if(v&&st.mem[K[i]]!=='bad') st.mem[K[i]]=v; });
-  }catch(e){}
-  let start=a-1; try{ const pg=pageOfAyah(a); if(Object.keys(st.mem||{}).some(k=>pageOfAyah(+k.split('|')[0])===pg)) start=Math.min(start,QPAGE[pg]-1); }catch(e){}
-  return start;
-}
-/* la zone affichée peut commencer avant l'endroit où l'on reprend (pour réafficher la page déjà récitée) ; le suivi, lui, ne regarde qu'à partir de cet endroit : st.ao = nombre de mots à ignorer au début */
-function tMemAo(st,a){ try{ const EF=tExpected(); st.ao=Math.max(0,EF.findIndex(e=>!e.b&&e.a===a)); }catch(e){ st.ao=0; } }
 function tFreeLiveTick(){
   const st=tFR; if(!st||st.busy||st.dead||TS.mic!=='rec'||!tMR||!tChunks.length||tChunks.length===st.lastC) return; st.busy=true; const t0=Date.now();
   (async()=>{ try{
     st.lastC=tChunks.length; const pcm=await tPcm(new Blob(tChunks.slice(),{type:tMR.mimeType})); await qlFeed(pcm,false); st.fail=0;
     const hyp=qlHyp(qlR);
     if(st.d==null){ const L=qlLocate(hyp,false);
-      if(L){ if(L.score>=6||(st.cand&&Math.abs(L.w-st.cand.w)<=60)){ const c=(st.cand&&st.cand.w0<=L.w0&&L.score<6)?st.cand:L, a=qlIndex().E[c.w0].a; st.d=c.w0; st.off=0; st.ao=0; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
-    else { const H=qlCol(hyp).slice(st.off||0), EF=tExpected(), AO=st.ao||0, E=AO?EF.slice(AO):EF, Al=qlAlign(E,H,true), cl=qlClass(Al,E); let f=-1,l=-1; cl.forEach((x,i)=>{ if(i<Al.sw) return; if(x==='ok'&&f<0) f=i; if(x!=='todo') l=i; });
+      if(L){ if(L.score>=6||(st.cand&&Math.abs(L.w-st.cand.w)<=60)){ const c=(st.cand&&st.cand.w0<=L.w0&&L.score<6)?st.cand:L, a=qlIndex().E[c.w0].a; st.d=c.w0; st.off=0; TS.fl=true; TS.start=false; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; render(); } else st.cand=L; } }
+    else { const H=qlCol(hyp).slice(st.off||0), E=tExpected(), Al=qlAlign(E,H,true), cl=qlClass(Al,E); let f=-1,l=-1; cl.forEach((x,i)=>{ if(i<Al.sw) return; if(x==='ok'&&f<0) f=i; if(x!=='todo') l=i; });
       /* comme Ratel : si la récitation part ailleurs (moutashabih, verset sauté), la page suit */
       if(f>=0){ let g=-1,rn=0; for(let i=f;i<=l;i++){ if(cl[i]==='ok'){ if(++rn>=3) g=i; } else rn=0; }
         if(g>=0&&l-g>=2){ let used=Al.hj0; for(let i=Al.sw;i<=g;i++) used+=(Al.hr[i]||'').length; const rest=H.slice(used);
           if(rest.length>=30){ const L2=qlLocate(rest,false), GE=qlIndex().E;
             if(L2&&L2.score>=6){ const ta=GE[L2.w].a, ca=E[g].a; if(ta<ca-1||ta>ca+1||qlMutEnd(GE.findIndex((e,k)=>e.a===ca&&!e.b&&e.w===E[g].w),L2.w)){
-              st.off=(st.off||0)+used; const a=GE[L2.w0].a; TS.id=tMemReset(st,EF,a); TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; tMemAo(st,a); st.jumps=(st.jumps||0)+1; st.busy=false; render(); return; } } } } }
-      /* retour en arrière après un verset similaire : si ce que tu viens de dire se retrouve nettement ailleurs que dans la zone suivie, trois fois de suite au même endroit, on se replace là. Ne joue que dans ce cas : le suivi normal n'est pas touché. */
-      { const tail=H.slice(-120); let rec=false;
-        if(tail.length>=90){ const L3=qlLocate(tail,false);
-          if(L3&&L3.score>=12){ const a3=qlIndex().E[L3.w0].a;
-            if(a3<(EF[AO]?EF[AO].a:TS.id)||a3>TS.end){ rec=true; if(st.rcv&&Math.abs(st.rcv.a-a3)<=2) st.rcv.n++; else st.rcv={a:a3,n:1};
-              if(st.rcv.n>=3){ st.off=(st.off||0)+(H.length-tail.length); TS.id=tMemReset(st,EF,a3); TS.end=Math.min(6236,a3+120); TS.pend=TS.end; tLiveSeq=[]; tMemAo(st,a3); st.rcv=null; st.busy=false; render(); return; } } } }
-        if(!rec) st.rcv=null; }
-      if(f>=0){ const seq=[], MM=st.mem, K=MM?tMemKeys(EF):null;
-        if(MM) for(let j=0;j<AO;j++){ const m=MM[K[j]]; if(m) seq[j]={ok:m==='ok',st:m==='ok'?'ok':'bad'}; }
-        for(let i=0;i<=l;i++){ const j=AO+i; let x=i<f?undefined:{ok:cl[i]==='ok',st:cl[i]}; if(MM&&K[j]){ const m=MM[K[j]]; if(m==='bad'&&(!x||x.st==='ok')) x={ok:false,st:'bad'}; else if(m==='ok'&&!x) x={ok:true,st:'ok'}; } seq[j]=x; } tLiveSeq=seq; tLiveDraw(); } }
+              st.off=(st.off||0)+used; const a=GE[L2.w0].a; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; st.jumps=(st.jumps||0)+1; st.busy=false; render(); return; } } } } }
+      if(f>=0){ const seq=[]; for(let i=0;i<=l;i++) seq[i]=i<f?undefined:{ok:cl[i]==='ok',st:cl[i]}; tLiveSeq=seq; tLiveDraw(); } }
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
   }catch(e){ if(++st.fail>=2) tFreeLiveGiveUp(); } st.busy=false; })();
 }
@@ -3766,7 +3746,7 @@ function qlMutEnd(a,b){ const E=qlIndex().E, back=(x,k)=>{ const o=[]; while(x>=
   const A=back(a,4), B=back(b-1,4); return A.length===4&&B.length===4&&A.join("").length>=18&&A.every((w,i)=>w===B[i]); }
 function tFreeSegs(H,depth){
   const L=qlLocate(H,false); if(!L) return null;
-  const E=qlIndex().E, ST=new Map(), jumps=[], ERR=new Set(); let lo=-1, hi=-1, pre=0, first=-1, prevEnd=-1;
+  const E=qlIndex().E, ST=new Map(), jumps=[]; let lo=-1, hi=-1, pre=0, first=-1, prevEnd=-1;
   const run=(d,hs)=>{ const Es=E.slice(d,d+Math.ceil(hs.length/2)+300), Al=qlAlign(Es,hs,true), cl=qlClass(Al,Es); let f=-1,l=-1; cl.forEach((x,i)=>{ if(x!=='todo'&&i>=Al.sw){ if(f<0) f=i; l=i; } }); return {d,hs,Al,cl,f,l}; };
   const put=(S,from,to)=>{ for(let i=from;i<=to;i++){ const o=ST.get(S.d+i); if(!o||o!=='ok') ST.set(S.d+i,S.cl[i]); } if(lo<0||S.d+from<lo) lo=S.d+from; hi=Math.max(hi,S.d+to); };
   let S=run(L.w0,H); if(S.f<0) return null; pre=S.Al.hj0; first=S.d+S.f;
@@ -3781,10 +3761,10 @@ function tFreeSegs(H,depth){
     if(N&&qlMutEnd(S.d+g,N.d+N.f)) N=null;
     if(!N){ put(S,S.f,S.l);
       /* la suite entendue existe ailleurs dans le Coran (ou ne correspond pas) : la suite attendue est fausse → rouge */
-      if(L2&&g>=0){ const a=E[S.d+g].a; let x=S.d+g+1; for(;x<E.length&&(E[x].b||E[x].a===a);x++) if(!E[x].b&&ST.get(x)!=='ok'){ ST.set(x,'bad'); ERR.add(x); } for(let i=x-S.d;i<=S.l;i++){ const k=S.d+i; if(ST.get(k)!=='ok') ST.delete(k); } hi=Math.max(hi,x-1);
+      if(L2&&g>=0){ const a=E[S.d+g].a; let x=S.d+g+1; for(;x<E.length&&(E[x].b||E[x].a===a);x++) if(!E[x].b&&ST.get(x)!=='ok') ST.set(x,'bad'); for(let i=x-S.d;i<=S.l;i++){ const k=S.d+i; if(ST.get(k)!=='ok') ST.delete(k); } hi=Math.max(hi,x-1);
         /* comme Ratel : on suit la récitation là où elle est partie (moutashabih ou autre endroit) */
         const F=run(Math.max(0,L2.w0),rest);
-        if(F.f>=0&&seg<14){ for(let y=S.d+g+1;y<x;y++){} jumps.push({from:E[S.d+g].a,to:E[F.d+F.f].a}); for(const k of [...ST.keys()]) if(k>x+20&&k>=F.d+F.f-5&&k<=F.d+F.l){ if(ST.get(k)==='bad') ERR.add(k); ST.delete(k); } prevEnd=-1; S=F; continue; } }
+        if(F.f>=0&&seg<14){ for(let y=S.d+g+1;y<x;y++){} jumps.push({from:E[S.d+g].a,to:E[F.d+F.f].a}); for(const k of [...ST.keys()]) if(k>x+20&&k>=F.d+F.f-5&&k<=F.d+F.l) ST.delete(k); prevEnd=-1; S=F; continue; } }
       break; }
     /* on recalcule ce passage avec exactement ses sons (ceux d'avant le passage suivant) */
     const cut=used+N.Al.hj0, P=run(S.d,S.hs.slice(0,cut));
@@ -3792,41 +3772,13 @@ function tFreeSegs(H,depth){
     S=N;
   }
   if(lo<0) return null;
-  /* une erreur reste une erreur, même si le passage a été repris et corrigé ensuite */
-  ERR.forEach(k=>ST.set(k,'bad'));
   /* des sons au début qui n'ont pas été placés : récitation avant un saut */
   if(pre>=25&&depth<3){ const P=tFreeSegs(H.slice(0,pre),depth+1);
     if(P&&P.lo<first&&first-P.lo<800){ P.ST.forEach((v,k)=>{ const o=ST.get(k); if(!o||(o!=='ok'&&v==='ok')) ST.set(k,v); }); for(let x=P.hi+1;x<first;x++) if(!E[x].b&&!ST.has(x)) ST.set(x,'bad'); lo=Math.min(lo,P.lo); hi=Math.max(hi,P.hi); } }
   return {ST,lo,hi,jumps};
 }
-/* détour : tu pars sur un verset similaire ailleurs, puis tu reviens là où tu étais. Le suivi d'un seul trait ne le voit pas (il avale le détour) : on repère les passages dans l'ordre où ils ont été dits. */
-function tFreeDetour(H){
-  const E=qlIndex().E, win=60, step=30, pts=[];
-  for(let s=0;s+win<=H.length;s+=step){ const L=qlLocate(H.slice(s,s+win),false); if(L&&L.score>=10) pts.push({s,w:L.w0}); }
-  const segs=[]; let sg=null;
-  pts.forEach(p=>{ if(sg&&p.w-sg.lw>=-60&&p.w-sg.lw<=150){ sg.e=p.s+win; sg.lw=p.w; sg.n++; } else { sg={s:p.s,e:p.s+win,fw:p.w,lw:p.w,n:1}; segs.push(sg); } });
-  const out=[];
-  for(let i=0;i+2<segs.length&&out.length<3;i++){ const A=segs[i],B=segs[i+1],C=segs[i+2];
-    if(A.n<2||B.n<2||C.n<2) continue;
-    if(Math.abs(B.fw-A.lw)<=250||Math.abs(C.fw-A.lw)>200) continue;
-    const text=H.slice(B.s,B.e), L=qlLocate(text,false);
-    if(!L||L.score<12||Math.abs(L.w0-A.lw)<=250) continue;
-    if(C.fw-A.lw>60) continue; /* tu n'es pas revenu là où tu étais */
-    /* si ce passage est simplement la suite de ce qui précède (versets jumeaux), ce n'est pas un détour */
-    { const Es2=E.slice(A.lw,A.lw+Math.ceil(text.length/2)+400), Al2=qlAlign(Es2,text,true), cl2=qlClass(Al2,Es2); let oc=0; cl2.forEach((x,k)=>{ if(k>=Al2.sw&&x==='ok') oc+=(Al2.hr[k]||'').length; }); if(oc>=0.6*text.length) continue; }
-    const d=L.w0, Es=E.slice(d,d+Math.ceil(text.length/2)+300), Al=qlAlign(Es,text,true), cl=qlClass(Al,Es), items=[]; let f=-1;
-    cl.forEach((x,k)=>{ if(k>=Al.sw&&x!=='todo'){ if(f<0&&x==='ok') f=k; items.push([d+k,x]); } });
-    if(f<0) continue;
-    let kc=Math.max(0,C.fw), acc=0; while(kc<E.length-1&&acc<30){ acc+=qlCol(E[kc].ph||'').length; kc++; }
-    let ke=A.lw, ac2=0; while(ke<E.length-1&&ac2<win){ ac2+=qlCol(E[ke].ph||'').length; ke++; } /* le mot attendu à l'endroit où tu as bifurqué */
-    try{ const Hs=H.slice(A.s,B.s), Esx=E.slice(A.fw,A.fw+Math.ceil(Hs.length/2)+200), Alx=qlAlign(Esx,Hs,true), clx=qlClass(Alx,Esx); let lk=-1; clx.forEach((x,k)=>{ if(k>=Alx.sw&&x==='ok') lk=k; }); if(lk>=0) ke=Math.min(E.length-1,A.fw+lk+1); }catch(e){} /* le mot fautif = celui qui suit le dernier mot bien dit avant le détour */
-    out.push({from:E[kc].a,to:E[d+f].a,items:items,bad:[ke]}); /* tu reprends là où tu étais parti : le verset de départ est celui où tu reviens */
-    i++; }
-  return out;
-}
 function tFreeFrom(hyp){
   const R=tFreeSegs(qlCol(hyp),0); if(!R) return false;
-  if(!(R.jumps&&R.jumps.length)){ try{ const D=tFreeDetour(qlCol(hyp)); D.forEach(j=>{ R.jumps=R.jumps||[]; R.jumps.push({from:j.from,to:j.to}); j.items.forEach(it=>{ if(R.ST.get(it[0])!=='ok') R.ST.set(it[0],it[1]); }); (j.bad||[]).forEach(k=>R.ST.set(k,'bad')); }); }catch(e){} }
   const E=qlIndex().E, ST=R.ST;
   /* passages séparés (moutashabih, autre endroit) : chacun complété jusqu'aux bords de ses versets */
   const K=[...ST.keys()].sort((a,b)=>a-b), rg=[]; K.forEach(k=>{ const r=rg[rg.length-1]; if(r&&k-r[1]<=60) r[1]=k; else rg.push([k,k]); });
