@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.6';
-const BUILD_TAG=' · test 10h03'; /* test */
+const BUILD_TAG=' · test 10h10'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3699,6 +3699,15 @@ function tFreeDraw(){ const el=document.getElementById('tfpos'), st=tFR; if(!el|
   const q=surOfAyah(st.ayah); el.className='tfposp ok'; el.innerHTML='<i></i>'+esc(SUR[q-1].fr)+' · verset '+(st.ayah-sFirst[q-1]+1); }
 function tFreeLiveGiveUp(){ const st=tFR; if(st){ clearInterval(st.t); st.dead=true; } tFreeDraw(); }
 function tFreePcm(st){ if(!st.f32) st.f32=new Float32Array(st.buf.length), st.fn=0; for(let i=st.fn;i<st.n;i++) st.f32[i]=st.buf[i]/32768; st.fn=st.n; return st.f32.subarray(0,st.n); }
+/* mémoire de ce qui a été récité avant un changement d'endroit : si tu reviens sur une page déjà récitée, on la réaffiche avec tes erreurs */
+function tMemKeys(E){ const K=[]; let pa=-1,c=0; E.forEach((e,i)=>{ if(e.b){ K[i]=null; return; } if(e.a!==pa){ pa=e.a; c=0; } K[i]=e.a+'|'+(c++); }); return K; }
+function tMemReset(st,E,a){
+  try{ const K=tMemKeys(E); st.mem=st.mem||{};
+    (tLiveSeq||[]).forEach((x,i)=>{ if(!x||!K[i]) return; const c=x.st||(x.ok?'ok':'bad'), v=c==='ok'?'ok':((c==='bad'||c==='miss')?'bad':''); if(v&&st.mem[K[i]]!=='bad') st.mem[K[i]]=v; });
+  }catch(e){}
+  let start=a-1; try{ const pg=pageOfAyah(a); if(Object.keys(st.mem||{}).some(k=>pageOfAyah(+k.split('|')[0])===pg)) start=Math.min(start,QPAGE[pg]-1); }catch(e){}
+  return start;
+}
 function tFreeLiveTick(){
   const st=tFR; if(!st||st.busy||st.dead||TS.mic!=='rec'||!tMR||!tChunks.length||tChunks.length===st.lastC) return; st.busy=true; const t0=Date.now();
   (async()=>{ try{
@@ -3712,15 +3721,15 @@ function tFreeLiveTick(){
         if(g>=0&&l-g>=2){ let used=Al.hj0; for(let i=Al.sw;i<=g;i++) used+=(Al.hr[i]||'').length; const rest=H.slice(used);
           if(rest.length>=30){ const L2=qlLocate(rest,false), GE=qlIndex().E;
             if(L2&&L2.score>=6){ const ta=GE[L2.w].a, ca=E[g].a; if(ta<ca-1||ta>ca+1||qlMutEnd(GE.findIndex((e,k)=>e.a===ca&&!e.b&&e.w===E[g].w),L2.w)){
-              st.off=(st.off||0)+used; const a=GE[L2.w0].a; TS.id=a-1; TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; st.jumps=(st.jumps||0)+1; st.busy=false; render(); return; } } } } }
+              st.off=(st.off||0)+used; const a=GE[L2.w0].a; TS.id=tMemReset(st,E,a); TS.end=Math.min(6236,a+120); TS.pend=TS.end; tLiveSeq=[]; st.jumps=(st.jumps||0)+1; st.busy=false; render(); return; } } } } }
       /* retour en arrière après un verset similaire : si ce que tu viens de dire se retrouve nettement ailleurs que dans la zone suivie, trois fois de suite au même endroit, on se replace là. Ne joue que dans ce cas : le suivi normal n'est pas touché. */
       { const tail=H.slice(-120); let rec=false;
         if(tail.length>=90){ const L3=qlLocate(tail,false);
           if(L3&&L3.score>=12){ const a3=qlIndex().E[L3.w0].a;
             if(a3<TS.id||a3>TS.end){ rec=true; if(st.rcv&&Math.abs(st.rcv.a-a3)<=2) st.rcv.n++; else st.rcv={a:a3,n:1};
-              if(st.rcv.n>=3){ st.off=(st.off||0)+(H.length-tail.length); TS.id=a3-1; TS.end=Math.min(6236,a3+120); TS.pend=TS.end; tLiveSeq=[]; st.rcv=null; st.busy=false; render(); return; } } } }
+              if(st.rcv.n>=3){ st.off=(st.off||0)+(H.length-tail.length); TS.id=tMemReset(st,E,a3); TS.end=Math.min(6236,a3+120); TS.pend=TS.end; tLiveSeq=[]; st.rcv=null; st.busy=false; render(); return; } } } }
         if(!rec) st.rcv=null; }
-      if(f>=0){ const seq=[]; for(let i=0;i<=l;i++) seq[i]=i<f?undefined:{ok:cl[i]==='ok',st:cl[i]}; tLiveSeq=seq; tLiveDraw(); } }
+      if(f>=0){ const seq=[], MM=st.mem, K=MM?tMemKeys(E):null; for(let i=0;i<=l;i++){ let x=i<f?undefined:{ok:cl[i]==='ok',st:cl[i]}; if(MM&&K[i]){ const m=MM[K[i]]; if(m==='bad'&&(!x||x.st==='ok')) x={ok:false,st:'bad'}; else if(m==='ok'&&!x) x={ok:true,st:'ok'}; } seq[i]=x; } tLiveSeq=seq; tLiveDraw(); } }
     if(Date.now()-t0>7000){ if(++st.slow>=2) tFreeLiveGiveUp(); } else st.slow=0;
   }catch(e){ if(++st.fail>=2) tFreeLiveGiveUp(); } st.busy=false; })();
 }
@@ -3753,7 +3762,7 @@ function qlMutEnd(a,b){ const E=qlIndex().E, back=(x,k)=>{ const o=[]; while(x>=
   const A=back(a,4), B=back(b-1,4); return A.length===4&&B.length===4&&A.join("").length>=18&&A.every((w,i)=>w===B[i]); }
 function tFreeSegs(H,depth){
   const L=qlLocate(H,false); if(!L) return null;
-  const E=qlIndex().E, ST=new Map(), jumps=[]; let lo=-1, hi=-1, pre=0, first=-1, prevEnd=-1;
+  const E=qlIndex().E, ST=new Map(), jumps=[], ERR=new Set(); let lo=-1, hi=-1, pre=0, first=-1, prevEnd=-1;
   const run=(d,hs)=>{ const Es=E.slice(d,d+Math.ceil(hs.length/2)+300), Al=qlAlign(Es,hs,true), cl=qlClass(Al,Es); let f=-1,l=-1; cl.forEach((x,i)=>{ if(x!=='todo'&&i>=Al.sw){ if(f<0) f=i; l=i; } }); return {d,hs,Al,cl,f,l}; };
   const put=(S,from,to)=>{ for(let i=from;i<=to;i++){ const o=ST.get(S.d+i); if(!o||o!=='ok') ST.set(S.d+i,S.cl[i]); } if(lo<0||S.d+from<lo) lo=S.d+from; hi=Math.max(hi,S.d+to); };
   let S=run(L.w0,H); if(S.f<0) return null; pre=S.Al.hj0; first=S.d+S.f;
@@ -3768,10 +3777,10 @@ function tFreeSegs(H,depth){
     if(N&&qlMutEnd(S.d+g,N.d+N.f)) N=null;
     if(!N){ put(S,S.f,S.l);
       /* la suite entendue existe ailleurs dans le Coran (ou ne correspond pas) : la suite attendue est fausse → rouge */
-      if(L2&&g>=0){ const a=E[S.d+g].a; let x=S.d+g+1; for(;x<E.length&&(E[x].b||E[x].a===a);x++) if(!E[x].b&&ST.get(x)!=='ok') ST.set(x,'bad'); for(let i=x-S.d;i<=S.l;i++){ const k=S.d+i; if(ST.get(k)!=='ok') ST.delete(k); } hi=Math.max(hi,x-1);
+      if(L2&&g>=0){ const a=E[S.d+g].a; let x=S.d+g+1; for(;x<E.length&&(E[x].b||E[x].a===a);x++) if(!E[x].b&&ST.get(x)!=='ok'){ ST.set(x,'bad'); ERR.add(x); } for(let i=x-S.d;i<=S.l;i++){ const k=S.d+i; if(ST.get(k)!=='ok') ST.delete(k); } hi=Math.max(hi,x-1);
         /* comme Ratel : on suit la récitation là où elle est partie (moutashabih ou autre endroit) */
         const F=run(Math.max(0,L2.w0),rest);
-        if(F.f>=0&&seg<14){ for(let y=S.d+g+1;y<x;y++){} jumps.push({from:E[S.d+g].a,to:E[F.d+F.f].a}); for(const k of [...ST.keys()]) if(k>x+20&&k>=F.d+F.f-5&&k<=F.d+F.l) ST.delete(k); prevEnd=-1; S=F; continue; } }
+        if(F.f>=0&&seg<14){ for(let y=S.d+g+1;y<x;y++){} jumps.push({from:E[S.d+g].a,to:E[F.d+F.f].a}); for(const k of [...ST.keys()]) if(k>x+20&&k>=F.d+F.f-5&&k<=F.d+F.l){ if(ST.get(k)==='bad') ERR.add(k); ST.delete(k); } prevEnd=-1; S=F; continue; } }
       break; }
     /* on recalcule ce passage avec exactement ses sons (ceux d'avant le passage suivant) */
     const cut=used+N.Al.hj0, P=run(S.d,S.hs.slice(0,cut));
@@ -3779,6 +3788,8 @@ function tFreeSegs(H,depth){
     S=N;
   }
   if(lo<0) return null;
+  /* une erreur reste une erreur, même si le passage a été repris et corrigé ensuite */
+  ERR.forEach(k=>ST.set(k,'bad'));
   /* des sons au début qui n'ont pas été placés : récitation avant un saut */
   if(pre>=25&&depth<3){ const P=tFreeSegs(H.slice(0,pre),depth+1);
     if(P&&P.lo<first&&first-P.lo<800){ P.ST.forEach((v,k)=>{ const o=ST.get(k); if(!o||(o!=='ok'&&v==='ok')) ST.set(k,v); }); for(let x=P.hi+1;x<first;x++) if(!E[x].b&&!ST.has(x)) ST.set(x,'bad'); lo=Math.min(lo,P.lo); hi=Math.max(hi,P.hi); } }
