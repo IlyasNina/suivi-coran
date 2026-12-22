@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.6';
-const BUILD_TAG=' · test 13h10'; /* test */
+const BUILD_TAG=' · test 13h17'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3819,6 +3819,7 @@ function tFreeDetour(H){
     if(f<0) continue;
     let kc=Math.max(0,C.fw), acc=0; while(kc<E.length-1&&acc<30){ acc+=qlCol(E[kc].ph||'').length; kc++; }
     let ke=A.lw, ac2=0; while(ke<E.length-1&&ac2<win){ ac2+=qlCol(E[ke].ph||'').length; ke++; } /* le mot attendu à l'endroit où tu as bifurqué */
+    try{ const Hs=H.slice(A.s,B.s), Esx=E.slice(A.fw,A.fw+Math.ceil(Hs.length/2)+200), Alx=qlAlign(Esx,Hs,true), clx=qlClass(Alx,Esx); let lk=-1; clx.forEach((x,k)=>{ if(k>=Alx.sw&&x==='ok') lk=k; }); if(lk>=0) ke=Math.min(E.length-1,A.fw+lk+1); }catch(e){} /* le mot fautif = celui qui suit le dernier mot bien dit avant le détour */
     out.push({from:E[kc].a,to:E[d+f].a,items:items,bad:[ke]}); /* tu reprends là où tu étais parti : le verset de départ est celui où tu reviens */
     i++; }
   return out;
