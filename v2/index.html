@@ -2335,7 +2335,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.7';
-const BUILD_TAG=' · test 12h33'; /* test */
+const BUILD_TAG=' · test 12h37'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2488,17 +2488,30 @@ function insWel(){
     const t=document.querySelector('[data-act="insdlg"]'); if(!t) return;
     const ar=LANG==='ar';
     const T=ar?{h:'أضف التطبيق إلى شاشتك الرئيسية',p:'لفتحه بلمسة واحدة، اضغط على <em>«تثبيت التطبيق»</em>',b:'فهمت'}:{h:'Ajoute l’appli à ton écran d’accueil',p:'Pour l’ouvrir en un geste, touche <em>« Installer l’appli »</em>',b:'Compris'};
-    const rt=t.getBoundingClientRect(); window.scrollBy(0,Math.round(rt.top-window.innerHeight*0.3));
-    setTimeout(()=>{
-      const r=t.getBoundingClientRect(), cx=r.left+r.width/2;
-      const o=document.createElement('div'); o.id='inswel'; o.className='welbd'; o.setAttribute('role','dialog'); o.setAttribute('aria-label',T.h);
-      o.innerHTML=`<div class="welring" style="left:${r.left-3}px;top:${r.top-3}px;width:${r.width+6}px;height:${r.height+6}px"></div>
-      <div class="welbub" dir="${ar?'rtl':'ltr'}" style="top:${Math.round(r.bottom+18)}px"><i></i><div class="wh"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>${T.h}</b></div><p>${T.p}</p><button type="button">${T.b}</button></div>`;
-      document.body.appendChild(o);
-      const bub=o.querySelector('.welbub'), a2=o.querySelector('i'), bl=bub.getBoundingClientRect(); a2.style.left=Math.max(16,Math.min(bl.width-36,cx-bl.left-10))+'px';
-      o.querySelector('.welring').addEventListener('click',()=>{ insWelDone(); t.click(); });
-      o.querySelector('button').addEventListener('click',insWelDone);
-    },120);
+    const vh=()=>(window.visualViewport?window.visualViewport.height:window.innerHeight);
+    window.scrollBy(0,Math.round(t.getBoundingClientRect().top-vh()*0.25));
+    const o=document.createElement('div'); o.id='inswel'; o.className='welbd'; o.setAttribute('role','dialog'); o.setAttribute('aria-label',T.h);
+    o.innerHTML=`<div class="welring"></div><div class="welbub" dir="${ar?'rtl':'ltr'}"><i></i><div class="wh"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>${T.h}</b></div><p>${T.p}</p><button type="button">${T.b}</button></div>`;
+    document.body.appendChild(o);
+    const ring=o.querySelector('.welring'), bub=o.querySelector('.welbub'), arrow=o.querySelector('i');
+    function place(){
+      if(!document.getElementById('inswel')) return;
+      const r=t.getBoundingClientRect(); if(!r.width) return;
+      ring.style.cssText=`left:${r.left-3}px;top:${r.top-3}px;width:${r.width+6}px;height:${r.height+6}px`;
+      const bh=bub.offsetHeight, room=vh()-110;               /* 110 px : barre de Safari en bas */
+      const below=r.bottom+18+bh<=room, top=below?r.bottom+18:Math.max(8,r.top-18-bh);
+      bub.style.top=Math.round(top)+'px'; arrow.style.display=below?'':'none';
+      if(below){ const bl=bub.getBoundingClientRect(); arrow.style.left=Math.max(16,Math.min(bl.width-36,r.left+r.width/2-bl.left-10))+'px'; }
+    }
+    const stop=e=>{ if(!e.target.closest('button')) e.preventDefault(); };
+    o.addEventListener('touchmove',stop,{passive:false}); o.addEventListener('wheel',stop,{passive:false});
+    const off=()=>{ window.removeEventListener('scroll',place); window.removeEventListener('resize',place); if(window.visualViewport){ window.visualViewport.removeEventListener('resize',place); window.visualViewport.removeEventListener('scroll',place); } };
+    window.addEventListener('scroll',place); window.addEventListener('resize',place);
+    if(window.visualViewport){ window.visualViewport.addEventListener('resize',place); window.visualViewport.addEventListener('scroll',place); }
+    const fin=()=>{ off(); insWelDone(); };
+    ring.addEventListener('click',()=>{ fin(); t.click(); });
+    o.querySelector('button').addEventListener('click',fin);
+    place(); [100,350,800].forEach(ms=>setTimeout(place,ms));
   }catch(e){}
 }
 function welSync(){
