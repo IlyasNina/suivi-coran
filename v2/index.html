@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.7';
-const BUILD_TAG=' · test 12h12'; /* test */
+const BUILD_TAG=' · test 12h17'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3582,7 +3582,22 @@ function tWakeSync(){ const want=main==='test'&&(TS.mic==='rec'||TS.mic==='busy'
   if(!want&&tWL){ const l=tWL; tWL=null; try{ l.release(); }catch(_){} } }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') tWakeSync(); });
 function tRecFree(){ if(tRecUrl){ try{ URL.revokeObjectURL(tRecUrl); }catch(e){} tRecUrl=''; } if(tOrigUrl){ try{ URL.revokeObjectURL(tOrigUrl); }catch(e){} tOrigUrl=''; } }
-function tMicMsg(e){ const n=(e&&e.name)||'inconnu'; return /NotAllowed|Security/i.test(n)?'Le micro est refusé sur ce téléphone. Sur iPhone : Réglages › Apps › Safari › Micro, choisis « Demander » ou « Autoriser ». Ensuite ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et touche « Autoriser » quand le popup apparaît. Si ça ne change rien : supprime l’icône de l’écran d’accueil et réinstalle-la. (code : '+n+')':'Le micro n’est pas disponible (code : '+n+'). Ouvre l’appli dans Safari (pas dans une fenêtre intégrée) et vérifie qu’aucune autre appli n’utilise le micro.'; }
+function tMicMsg(e){ tMicPopup(e); return /NotAllowed|Security/i.test((e&&e.name)||'')?(LANG==='ar'?'الميكروفون محظور.':'Le micro est bloqué.'):(LANG==='ar'?'الميكروفون غير متاح.':'Le micro n’est pas disponible.'); }
+function tMicPopup(e){ try{
+  const AR=LANG==='ar', n=(e&&e.name)||'inconnu', denied=/NotAllowed|Security/i.test(n), ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const old=document.getElementById('micdlg'); if(old) old.remove();
+  const T=AR?(denied?'الميكروفون محظور':'الميكروفون غير متاح'):(denied?'Le micro est bloqué':'Le micro n’est pas disponible');
+  let steps;
+  if(!denied) steps=AR?['أغلق أي تطبيق آخر يستخدم الميكروفون.','افتح التطبيق في <b>Safari</b> (وليس في نافذة مدمجة) ثم حاول مرة أخرى.']:['Ferme les autres applis qui utilisent le micro.','Ouvre l’appli dans <b>Safari</b> (pas dans une fenêtre intégrée), puis réessaie.'];
+  else if(ios) steps=AR?['افتح التطبيق في <b>Safari</b>.','اضغط على <b>aA</b> يسار شريط العنوان.','اضغط على <b>«إعدادات الموقع»</b> ثم <b>«الميكروفون»</b>.','اختر <b>«سماح»</b> ثم أعد فتح التطبيق.']:['Ouvre l’appli dans <b>Safari</b>.','Touche <b>« aA »</b> à gauche de la barre d’adresse.','Touche <b>« Réglages du site web »</b>, puis <b>« Micro »</b>.','Choisis <b>« Autoriser »</b>, puis rouvre l’appli.'];
+  else steps=AR?['اضغط على الأيقونة يسار شريط العنوان.','اضغط على <b>«الأذونات»</b> ثم <b>«الميكروفون»</b>.','اختر <b>«سماح»</b> ثم أعد فتح التطبيق.']:['Touche l’icône à gauche de la barre d’adresse.','Touche <b>« Autorisations »</b>, puis <b>« Micro »</b>.','Choisis <b>« Autoriser »</b>, puis rouvre l’appli.'];
+  const note=denied?(AR?'إن لم يتغير شيء: خذ أولًا نسخة احتياطية (بياناتي)، ثم احذف الأيقونة وأضفها من جديد.':'Si ça ne change rien : fais d’abord une sauvegarde (Mes données), puis supprime l’icône et ajoute-la de nouveau.'):'';
+  const d=document.createElement('div'); d.className='insbd'; d.id='micdlg';
+  d.innerHTML='<div class="insbox" role="dialog" aria-label="'+T+'"><div class="inshd"><h4>🎙️ '+T+'</h4><button class="insx" data-act="micclose" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insbody">'+steps.map((x,i)=>'<div class="insst"><i>'+(i+1)+'</i><p>'+x+'</p></div>').join('')+(note?'<p style="margin:12px 4px 0;font-size:.92em;opacity:.85">'+note+'</p>':'')+'<p style="margin:10px 4px 0;font-size:.8em;opacity:.55">'+(AR?'الرمز':'Code')+' : '+n+'</p></div></div>';
+  d.addEventListener('click',ev=>{ if(ev.target===d) d.remove(); });
+  document.body.appendChild(d);
+}catch(_){} }
+handlers.micclose=function(){ const o=document.getElementById('micdlg'); if(o) o.remove(); };
 async function tToggleRec(){
   if(TS.mic==='rec'){ if(tMR&&tMR.state==='recording') tMR.stop(); return; }
   if(TS.mic==='loading'||TS.mic==='busy') return;
