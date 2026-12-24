@@ -2332,7 +2332,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.7';
-const BUILD_TAG=' · test 16h17'; /* test */
+const BUILD_TAG=' · test 16h19'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3625,7 +3625,7 @@ function tMicPopup(e){ try{
   else steps=AR?['اضغط على الأيقونة يسار شريط العنوان.','اضغط على <b>«الأذونات»</b> ثم <b>«الميكروفون»</b>.','اختر <b>«سماح»</b> ثم أعد فتح التطبيق.']:['Touche l’icône à gauche de la barre d’adresse.','Touche <b>« Autorisations »</b>, puis <b>« Micro »</b>.','Choisis <b>« Autoriser »</b>, puis rouvre l’appli.'];
   const note=(denied&&ios)?(AR?'<b>إن لم ينجح الأمر بعد عدة محاولات</b><ol style="margin:6px 0 0;padding-inline-start:20px"><li>خذ نسخة احتياطية: من الإعدادات > النسخ الاحتياطي.</li><li>احذف الأيقونة من الشاشة الرئيسية.</li><li>أضفها من جديد، لكن هذه المرة <b>عطّل «فتح كتطبيق ويب»</b>.</li><li>افتح التطبيق ثم استعد نسختك الاحتياطية (الإعدادات > استعادة).</li></ol>':'<b>Si ça ne marche pas, après plusieurs essais</b><ol style="margin:6px 0 0;padding-inline-start:20px"><li>Fais une sauvegarde : dans Réglages &gt; Sauvegarde.</li><li>Supprime l’icône de l’écran d’accueil.</li><li>Ajoute-la de nouveau, mais cette fois <b>désactive « Ouvrir en tant qu’app web »</b>.</li><li>Ouvre l’appli, puis restaure ta sauvegarde (Réglages &gt; Restaurer).</li></ol>'):'';
   const d=document.createElement('div'); d.className='insbd'; d.id='micdlg';
-  d.innerHTML='<div class="insbox" role="dialog" aria-label="'+T+'"><div class="inshd"><h4>🎙️ '+T+'</h4><button class="insx" data-act="micclose" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insbody">'+steps.map((x,i)=>'<div class="insst"><i>'+(i+1)+'</i><p>'+x+'</p></div>').join('')+(note?'<div style="margin:12px 4px 0;font-size:.92em;opacity:.9">'+note+'</div>':'')+'<p style="margin:10px 4px 0;font-size:.8em;opacity:.55">'+(AR?'الرمز':'Code')+' : '+n+'</p></div></div>';
+  d.innerHTML='<div class="insbox" role="dialog" aria-label="'+T+'"><div class="inshd"><h4>🎙️ '+T+'</h4><button class="insx" data-act="micclose" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insbody">'+steps.map((x,i)=>'<div class="insst"><i>'+(i+1)+'</i><p>'+x+'</p></div>').join('')+(note?'<div style="margin:12px 4px 0;font-size:.92em;opacity:.9">'+note+'</div>':'')+'<p style="margin:10px 4px 0;font-size:.8em;opacity:.55">'+(AR?'رمز الخطأ: ':'Code : ')+n+'</p></div></div>';
   d.addEventListener('click',ev=>{ if(ev.target===d) d.remove(); });
   document.body.appendChild(d);
 }catch(_){} }
