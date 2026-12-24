@@ -2336,7 +2336,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.7';
-const BUILD_TAG=' · test 16h52'; /* test */
+const BUILD_TAG=' · test 16h54'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2431,7 +2431,7 @@ const NEWS=[
  {v:'1.12 → 1.16.17',d:'12/2026',items:[
   ['🧑‍🏫','Mode enseignant','si tu enseignes le Quran, مراجعتنا peut t’aider à suivre tes élèves. Une vidéo explicative t’attend dans Aide.','وضع المعلّم','إذا كنت تدرّس القرآن، يساعدك «مراجعتنا» على متابعة طلابك. ينتظرك فيديو شرح في «مساعدة».'],
   ['🎙️','Test','choix par hizb, et le résultat s’affiche sur les pages du mushaf.','الاختبار','الاختيار بالحزب، والنتيجة تظهر على صفحات المصحف.'],
-  ['✏️','Fragile du jour','on peut les barrer au toucher.','الصفحات الضعيفة لليوم','يمكنك شطبها باللمس.'],
+  ['✏️','Onglet Mouraja’a','tu peux barrer les sourates à consolider pour suivre ta révision au fur et à mesure.','تبويب المراجعة','يمكنك شطب السور التي تحتاج إلى تثبيت لتتابع مراجعتك أولًا بأول.'],
   ['🎬','Vidéos','désormais en HD.','الفيديوهات','أصبحت الآن بجودة عالية HD.']]},
  {v:'1.1 → 1.11',d:'11/2026',items:[
   ['🌍','','L’appli existe en arabe.','','التطبيق متوفر باللغة العربية.'],
