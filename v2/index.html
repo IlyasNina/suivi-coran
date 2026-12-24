@@ -102,7 +102,7 @@ h1,h2,h3,p{margin:0}
 .st-b{background:var(--b-bg);color:var(--b-fg)}
 .st-e{background:#e6f49f;color:#46560a}
 .dot.st-e{background:#9bb81a}
-.sy{display:inline-block;width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.shi{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sy{display:inline-block;width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .lvdef{list-style:disc;margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:6px}
 .lvdef li{display:list-item}
 .lvdef li{color:var(--muted);font-size:.9rem}
@@ -2079,7 +2079,7 @@ function backupDue(){
   return Date.now()-ref>BACKUP_DAYS*86400000;
 }
 function installSteps(){
-  return `<ul class="steps"><li><b>iPhone (Safari) :</b> ouvre la page dans Safari, touche le bouton Partager (le carré avec la flèche), puis « Sur l’écran d’accueil ». <b>Laisse « Ouvrir en tant qu’app web » activé</b> si tu vois cette option, puis touche « Ajouter ». L’icône s’ouvrira comme une vraie appli.</li>
+  return `<ul class="steps"><li><b>iPhone (Safari) :</b> ouvre la page dans Safari, touche le bouton Partager <svg class="shi" viewBox="0 0 24 24" aria-label="Partager" role="img"><path d="M12 15V3M8 7l4-4 4 4M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>, puis « Sur l’écran d’accueil ». <b>Laisse « Ouvrir en tant qu’app web » activé</b> si tu vois cette option, puis touche « Ajouter ». L’icône s’ouvrira comme une vraie appli.</li>
     <li><b>Android (Chrome) :</b> touche les trois points en haut, puis « Installer l’application » (ou « Ajouter à l’écran d’accueil »), puis confirme.</li>
     <li>Garde toujours la même façon de l’ouvrir : ton suivi n’est pas partagé entre le navigateur et une app web.</li></ul>`;
 }
@@ -2334,7 +2334,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.7';
-const BUILD_TAG=' · test 12h10'; /* test */
+const BUILD_TAG=' · test 12h12'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -3538,7 +3538,7 @@ let tRecUrl='';
 /* fenêtre d'installation (iPhone / Android) */
 (function(){
   const AR=LANG==='ar', T_INS=AR?'تثبيت التطبيق':'Installer l’application';
-  const IOS=AR?['افتح هذه الصفحة في <b>Safari</b>.','اضغط على زر <b>المشاركة</b> (المربع الذي بداخله سهم).','اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.','اترك خيار <b>«فتح كتطبيق ويب»</b> مفعّلًا إن ظهر لك، ثم اضغط <b>إضافة</b>.']:['Ouvre cette page dans <b>Safari</b>.','Touche le bouton <b>Partager</b> (le carré avec la flèche).','Choisis <b>« Sur l’écran d’accueil »</b>.','Laisse <b>« Ouvrir en tant qu’app web »</b> activé si tu vois cette option, puis touche <b>Ajouter</b>.'];
+  const IOS=AR?['افتح هذه الصفحة في <b>Safari</b>.','اضغط على زر <b>المشاركة</b> <svg class="shi" viewBox="0 0 24 24" aria-label="Partager" role="img"><path d="M12 15V3M8 7l4-4 4 4M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>.','اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.','اترك خيار <b>«فتح كتطبيق ويب»</b> مفعّلًا إن ظهر لك، ثم اضغط <b>إضافة</b>.']:['Ouvre cette page dans <b>Safari</b>.','Touche le bouton <b>Partager</b> <svg class="shi" viewBox="0 0 24 24" aria-label="Partager" role="img"><path d="M12 15V3M8 7l4-4 4 4M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>.','Choisis <b>« Sur l’écran d’accueil »</b>.','Laisse <b>« Ouvrir en tant qu’app web »</b> activé si tu vois cette option, puis touche <b>Ajouter</b>.'];
   const AND=AR?['افتح هذه الصفحة في <b>Chrome</b>.','اضغط على <b>النقاط الثلاث</b> في أعلى الشاشة.','اختر <b>«تثبيت التطبيق»</b> (أو <b>«إضافة إلى الشاشة الرئيسية»</b>).','أكّد بالضغط على <b>تثبيت</b> أو <b>إضافة</b>.']:['Ouvre cette page dans <b>Chrome</b>.','Touche les <b>trois points</b> en haut à droite.','Choisis <b>« Installer l’application »</b> (ou <b>« Ajouter à l’écran d’accueil »</b>).','Confirme avec <b>Installer</b> ou <b>Ajouter</b>.'];
   function body(t){ return (t==='ios'?IOS:AND).map((x,i)=>`<div class="insst"><i>${i+1}</i><p>${x}</p></div>`).join(''); }
   function draw(t){ const d=document.getElementById('insdlg'); if(!d) return;
@@ -5695,7 +5695,8 @@ const G=[
 ['Ton suivi reste enregistré dans le navigateur : pense à le sauvegarder de temps en temps.','تبقى متابعتك محفوظة في المتصفح: لا تنسَ نسخها احتياطيًا من حين لآخر.'],
 ['Comment faire ?','كيف أفعل ذلك؟'],['C’est fait','تمّ'],
 ['iPhone (Safari) :','آيفون (سفاري):'],
-['ouvre la page dans Safari, touche le bouton Partager (le carré avec la flèche), puis « Sur l’écran d’accueil ».','افتح الصفحة في سفاري، وانقر زر المشاركة (المربع الذي فيه سهم)، ثم «إضافة إلى الشاشة الرئيسية».'],
+['ouvre la page dans Safari, touche le bouton Partager','افتح الصفحة في سفاري، وانقر زر المشاركة'],
+[', puis « Sur l’écran d’accueil ».','ثم «إضافة إلى الشاشة الرئيسية».'],
 ['Laisse « Ouvrir en tant qu’app web » activé','اترك خيار «فتح كتطبيق ويب» مفعّلًا'],
 ['si tu vois cette option, puis touche « Ajouter ». L’icône s’ouvrira comme une vraie appli.','إن ظهر لك هذا الخيار، ثم انقر «إضافة». ستفتح الأيقونة كتطبيق حقيقي.'],
 ['Android (Chrome) :','أندرويد (كروم):'],
