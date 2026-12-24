@@ -220,11 +220,11 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);height:var(--bar-h);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 .back{border:0;background:none;min-width:44px;min-height:44px;font-size:1.6rem;line-height:1;margin-left:-10px;color:var(--accent)}
 .top h2{font-size:1.25rem;font-weight:700;letter-spacing:-.01em;flex:1;min-width:0}
-.gear{border:0;width:46px;height:46px;min-width:46px;min-height:46px;margin-right:2px;border-radius:50%;cursor:pointer;color:var(--accent);background:linear-gradient(145deg,#fff,#F1EBDA);box-shadow:2px 2px 2px rgba(150,130,90,.55),-1px -1px 2px rgba(255,255,255,.95);display:inline-flex;align-items:center;justify-content:center}
+.gear{border:0;width:44px;height:44px;min-width:44px;min-height:44px;margin-right:2px;border-radius:50%;cursor:pointer;color:var(--accent);background:linear-gradient(145deg,#fff,#F1EBDA);box-shadow:1px 1px 1px rgba(150,130,90,.5),-1px -1px 1px rgba(255,255,255,.9);display:inline-flex;align-items:center;justify-content:center}
 .gear:active{box-shadow:inset 2px 2px 3px rgba(150,130,90,.5),inset -1px -1px 2px rgba(255,255,255,.9)}
 .gear svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-:root[data-theme="dark"] .gear{background:linear-gradient(145deg,#1D2E28,#15211D);color:#BFE3DD;box-shadow:2px 2px 2px rgba(0,0,0,.55),-1px -1px 2px rgba(255,255,255,.05)}
-.helpbtn{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 16px;margin-right:6px;border-radius:999px;font-family:inherit;font-weight:600;font-size:15px;color:var(--accent);background:linear-gradient(145deg,#fff,#F1EBDA);box-shadow:2px 2px 2px rgba(150,130,90,.55),-1px -1px 2px rgba(255,255,255,.95)}
+:root[data-theme="dark"] .gear{background:linear-gradient(145deg,#1D2E28,#15211D);color:#BFE3DD;box-shadow:1px 1px 1px rgba(0,0,0,.55),-1px -1px 1px rgba(255,255,255,.05)}
+.helpbtn{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;margin-right:6px;border-radius:999px;font-family:inherit;font-weight:600;font-size:15px;color:var(--accent);background:linear-gradient(145deg,#fff,#F1EBDA);box-shadow:1px 1px 1px rgba(150,130,90,.5),-1px -1px 1px rgba(255,255,255,.9)}
 .welbd{position:fixed;inset:0;z-index:60;overflow:hidden}
 .welring{position:absolute;border-radius:999px;box-shadow:0 0 0 4px #F2A33A,0 0 0 200vmax rgba(10,38,32,.78);cursor:pointer;animation:welpulse 1.7s infinite}
 @keyframes welpulse{0%{outline:0 solid rgba(242,163,58,.55)}100%{outline:16px solid rgba(242,163,58,0)}}
@@ -243,7 +243,7 @@ select.field{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid va
 .helpbtn:focus-visible{outline:2px solid #1F6B57;outline-offset:2px}
 .helpbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .helpbtn.sm{height:38px;padding:0 14px;margin:0}
-:root[data-theme="dark"] .helpbtn{background:linear-gradient(145deg,#1D2E28,#15211D);color:#BFE3DD;box-shadow:2px 2px 2px rgba(0,0,0,.55),-1px -1px 2px rgba(255,255,255,.05)}
+:root[data-theme="dark"] .helpbtn{background:linear-gradient(145deg,#1D2E28,#15211D);color:#BFE3DD;box-shadow:1px 1px 1px rgba(0,0,0,.55),-1px -1px 1px rgba(255,255,255,.05)}
 .homebar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 18px}
 .homebar>.langsw{margin:0}
 .homebar .langsw button{min-width:44px;height:30px;line-height:30px;padding:0 10px;font-size:14px}
@@ -2335,7 +2335,7 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.19.8';
+const APP_VERSION='1.19.9';
 const BUILD_TAG=''; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
