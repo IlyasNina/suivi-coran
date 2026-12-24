@@ -2079,10 +2079,7 @@ function backupDue(){
   return Date.now()-ref>BACKUP_DAYS*86400000;
 }
 function installSteps(){
-  return `<ul class="steps"><li><b>Sur iPhone, utilise Safari (pas Chrome).</b></li>
-    <li><b>iPhone (Safari) :</b> ouvre la page dans Safari, touche le bouton Partager <svg class="shi" viewBox="0 0 24 24" aria-label="Partager" role="img"><path d="M12 15V3M8 7l4-4 4 4M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>, puis « Sur l’écran d’accueil ». <b>Laisse « Ouvrir en tant qu’app web » activé</b> si tu vois cette option, puis touche « Ajouter ». L’icône s’ouvrira comme une vraie appli.</li>
-    <li><b>Android (Chrome) :</b> touche les trois points en haut, puis « Installer l’application » (ou « Ajouter à l’écran d’accueil »), puis confirme.</li>
-    <li>Garde toujours la même façon de l’ouvrir : ton suivi n’est pas partagé entre le navigateur et une app web.</li></ul>`;
+  return `<p><b>Sur iPhone</b></p><ol><li>Ouvre cette page dans Safari (pas dans Chrome).</li><li>Touche le bouton Partager <svg class="shi" viewBox="0 0 24 24" aria-label="Partager" role="img"><path d="M12 15V3M8 7l4-4 4 4M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>.</li><li>Choisis « Sur l’écran d’accueil ».</li><li>Laisse « Ouvrir en tant qu’app web » activé si tu vois cette option, puis touche « Ajouter ».</li><li>Ouvre l’appli, va dans l’onglet Test, touche le micro et choisis « Autoriser » quand on te le demande.</li></ol><p><b>Sur Android</b></p><ol><li>Ouvre cette page dans Chrome.</li><li>Touche les trois points en haut à droite.</li><li>Choisis « Installer l’application » (ou « Ajouter à l’écran d’accueil »).</li><li>Confirme avec Installer ou Ajouter.</li><li>Ouvre l’appli, va dans l’onglet Test, touche le micro et choisis « Autoriser » quand on te le demande.</li></ol><p><b>Important</b></p><p>Garde toujours la même façon de l’ouvrir : ton suivi n’est pas partagé entre le navigateur et une app web.</p>`;
 }
 function noticesHTML(){
   let h='';
@@ -2335,7 +2332,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.7';
-const BUILD_TAG=' · test 14h18'; /* test */
+const BUILD_TAG=' · test 15h56'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -5752,6 +5749,18 @@ const G=[
 ['si tu vois cette option, puis touche « Ajouter ». L’icône s’ouvrira comme une vraie appli.','إن ظهر لك هذا الخيار، ثم انقر «إضافة». ستفتح الأيقونة كتطبيق حقيقي.'],
 ['Android (Chrome) :','أندرويد (كروم):'],
 ['touche les trois points en haut, puis « Installer l’application » (ou « Ajouter à l’écran d’accueil »), puis confirme.','انقر النقاط الثلاث في الأعلى، ثم «تثبيت التطبيق» (أو «إضافة إلى الشاشة الرئيسية»)، ثم أكّد.'],
+['Sur iPhone','على آيفون'],
+['Sur Android','على أندرويد'],
+['Important','مهم'],
+['Ouvre cette page dans Safari (pas dans Chrome).','افتح هذه الصفحة في Safari (وليس Chrome).'],
+['Touche le bouton Partager','اضغط على زر المشاركة'],
+['Choisis « Sur l’écran d’accueil ».','اختر «إضافة إلى الشاشة الرئيسية».'],
+['Laisse « Ouvrir en tant qu’app web » activé si tu vois cette option, puis touche « Ajouter ».','اترك خيار «فتح كتطبيق ويب» مفعّلًا إن ظهر لك، ثم اضغط «إضافة».'],
+['Ouvre l’appli, va dans l’onglet Test, touche le micro et choisis « Autoriser » quand on te le demande.','افتح التطبيق، ثم اضغط على الميكروفون في تبويب «اختبار» واختر «سماح» عندما يُطلب منك ذلك.'],
+['Ouvre cette page dans Chrome.','افتح هذه الصفحة في Chrome.'],
+['Touche les trois points en haut à droite.','اضغط على النقاط الثلاث في أعلى الشاشة.'],
+['Choisis « Installer l’application » (ou « Ajouter à l’écran d’accueil »).','اختر «تثبيت التطبيق» (أو «إضافة إلى الشاشة الرئيسية»).'],
+['Confirme avec Installer ou Ajouter.','أكّد بالضغط على «تثبيت» أو «إضافة».'],
 ['Garde toujours la même façon de l’ouvrir : ton suivi n’est pas partagé entre le navigateur et une app web.','افتح التطبيق دائمًا بالطريقة نفسها: فمتابعتك غير مشتركة بين المتصفح وتطبيق الويب.'],
 ['Ce fichier ou ce code n’est pas valide.','هذا الملف أو هذا الرمز غير صالح.'],
 ['Code sélectionné : copie-le avec ton clavier.','تم تحديد الرمز: انسخه بلوحة المفاتيح.'],['Code copié.','تم نسخ الرمز.'],
