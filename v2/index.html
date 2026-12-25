@@ -2343,8 +2343,8 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.19.9';
-const BUILD_TAG=' · test 09h52'; /* test */
+const APP_VERSION='1.20.0';
+const BUILD_TAG=' · test 10h09'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2423,6 +2423,8 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
+ {v:'1.20.0',d:'12/2026',silent:1,items:[
+  ['✅','Suivi','tu peux désormais sélectionner et ajouter plusieurs sourates dans ton suivi.','المتابعة','يمكنك الآن تحديد عدة سور وإضافتها إلى متابعتك دفعة واحدة.']]},
  {v:'1.19.7',d:'12/2026',silent:1,items:[
   ['✏️','Onglet Mouraja’a','tu peux désormais cliquer sur des sourates ou des pages pour les barrer et te retrouver dans ta révision, sans avoir à cocher toute la partie.','تبويب المراجعة','يمكنك الآن النقر على السور أو الصفحات لشطبها حتى تعرف أين وصلت في مراجعتك، دون الحاجة إلى وضع علامة على القسم كله.']]},
  {v:'1.19.5',d:'12/2026',items:[
@@ -2573,7 +2575,7 @@ function pickRows(q){
     h+=`<li class="ph">Juzz entiers</li>`+jl.map(j=>{
       const miss=juzRange(j).filter(n=>!tracked.has(n)).length;
       return `<li><button class="row pick${pickSel.has('j:'+j.id)?' sel':''}" data-act="picktog" data-k="j:${j.id}" aria-pressed="${pickSel.has('j:'+j.id)}"><span class="ck" aria-hidden="true">${CKSVG}</span>
-        <span class="tx"><b>${esc(j.fr)}</b><span>${miss} sourates · pages ${juzPages(j)} · sourate par sourate</span></span><span class="ar" lang="ar">${j.ar}</span></button></li>`;
+        <span class="tx"><b>${esc(j.fr)}</b><span>${miss} sourates · pages ${juzPages(j)}</span></span><span class="ar" lang="ar">${j.ar}</span></button></li>`;
     }).join('');
   }
   if(list.length){

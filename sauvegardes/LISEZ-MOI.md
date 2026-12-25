@@ -59,3 +59,5 @@
 - 1.19.7 : copie exacte de la racine en 1.19.7, sauvegardée le 24/12/2026 avant le déploiement de la 1.19.8 (aide d’installation avec boutons iPhone / Android, fenêtre d’aide du micro, bulle « Installation », version visible à l’ouverture, espace du bas réduit, sans fenêtre de nouveautés).
 
 - 1.19.8 : copie exacte de la racine en 1.19.8, sauvegardée le 24/12/2026 avant le déploiement de la 1.19.9 (boutons Aide et Réglages à la hauteur du bouton retour, ombre plus fine, sans fenêtre de nouveautés).
+
+- 1.19.9 : copie exacte de la racine en 1.19.9, sauvegardée le 25/12/2026 avant le déploiement de la 1.20.0 (sélection multiple pour ajouter des sourates au suivi, sans fenêtre de nouveautés, avec entrée dans Aide → Nouveautés).

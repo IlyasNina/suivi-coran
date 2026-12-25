@@ -407,6 +407,14 @@ html[dir=rtl] .swt i{left:auto;right:3px}html[dir=rtl] .swt[aria-checked=true] i
 .rowwrap{display:flex;flex-direction:column}
 .rowwrap .remline{padding-left:8px;font-size:.78rem}
 .row.pick .sw{background:var(--soft);color:var(--ink);font-size:.95rem;font-variant-numeric:tabular-nums}
+.row.pick .ck{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 7px;border-radius:9px;border:2px solid var(--line);background:var(--surface);color:transparent}
+.row.pick .ck svg{width:18px;height:18px}
+.row.pick.sel .ck{border-color:var(--v-bg);color:var(--v-bg)}
+.pselall{list-style:none;display:flex;justify-content:flex-end;padding:2px 4px 0}
+.pselall button{border:0;background:none;color:var(--muted);font-weight:700;font-size:.95rem;padding:10px 4px;min-height:44px}
+.pbar{flex:none;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--bg);border-top:1px solid var(--line)}
+.pbar .btn{width:100%;min-height:52px;border-radius:14px;font-size:1.05rem;font-weight:700}
+.pbar .btn:disabled{background:var(--line);border-color:var(--line);color:var(--muted);opacity:1}
 
 /* Mouraja'a */
 .weekhead{margin-top:16px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -2335,7 +2343,7 @@ function shareSend(text,title,okMsg,toast){
   copy();
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
-const APP_VERSION='1.19.9';
+const APP_VERSION='1.20.0';
 const BUILD_TAG=''; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
@@ -2415,6 +2423,8 @@ function render(){
 /* ---------- Les nouveautés : fenêtre une fois après chaque changement de version + rubrique dans l'Aide ---------- */
 /* À CHAQUE NOUVELLE VERSION : ajouter une entrée en tête de NEWS (v = APP_VERSION) avec ses lignes FR/AR validées par Habiba. */
 const NEWS=[
+ {v:'1.20.0',d:'12/2026',silent:1,items:[
+  ['✅','Suivi','tu peux désormais sélectionner et ajouter plusieurs sourates dans ton suivi.','المتابعة','يمكنك الآن تحديد عدة سور وإضافتها إلى متابعتك دفعة واحدة.']]},
  {v:'1.19.7',d:'12/2026',silent:1,items:[
   ['✏️','Onglet Mouraja’a','tu peux désormais cliquer sur des sourates ou des pages pour les barrer et te retrouver dans ta révision, sans avoir à cocher toute la partie.','تبويب المراجعة','يمكنك الآن النقر على السور أو الصفحات لشطبها حتى تعرف أين وصلت في مراجعتك، دون الحاجة إلى وضع علامة على القسم كله.']]},
  {v:'1.19.5',d:'12/2026',items:[
@@ -2540,6 +2550,10 @@ function go(fn){ fn(); render(); window.scrollTo(0,0); }
 /* ---------- Choix d'une sourate ---------- */
 function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9؀-ۿ]/g,''); }
 function juzPages(j){ return SUR[j.from-1].p+'–'+lastPage(j.to); }
+const CKSVG='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let pickSel=new Set();
+function pickBar(){ const b=document.getElementById('pok'); if(!b) return; const n=pickSel.size; b.disabled=!n; b.textContent=n?'Ajouter ('+n+')':'Ajouter'; }
+function pickRedraw(){ const l=document.getElementById('plist'), pb=document.querySelector('#picker .pbody'); if(!l) return; const y=pb?pb.scrollTop:0; l.innerHTML=pickRows(pickQ); if(pb) pb.scrollTop=y; pickBar(); }
 function pickRows(q){
   const tracked=new Set(trackedFor(pk,state.profiles[pk].extra));
   const raw=q.trim(), nq=norm(raw);
@@ -2556,29 +2570,30 @@ function pickRows(q){
   });
   if(!list.length&&!jl.length) return `<li class="none">Aucune sourate ne correspond.</li>`;
   let h='';
+  { const keys=jl.map(j=>'j:'+j.id).concat(list.map(s=>'s:'+s.n)); const allOn=keys.length>0&&keys.every(k=>pickSel.has(k)); h+=`<li class="pselall"><button type="button" data-act="pickall">${allOn?'Tout désélectionner':'Tout sélectionner'}</button></li>`; }
   if(jl.length){
     h+=`<li class="ph">Juzz entiers</li>`+jl.map(j=>{
       const miss=juzRange(j).filter(n=>!tracked.has(n)).length;
-      return `<li><button class="row pick" data-act="addjuz" data-j="${j.id}"><span class="sw" aria-hidden="true">${j.num}</span>
-        <span class="tx"><b>${esc(j.fr)}</b><span>${miss} sourates · pages ${juzPages(j)} · sourate par sourate</span></span><span class="ar" lang="ar">${j.ar}</span></button></li>`;
+      return `<li><button class="row pick${pickSel.has('j:'+j.id)?' sel':''}" data-act="picktog" data-k="j:${j.id}" aria-pressed="${pickSel.has('j:'+j.id)}"><span class="ck" aria-hidden="true">${CKSVG}</span>
+        <span class="tx"><b>${esc(j.fr)}</b><span>${miss} sourates · pages ${juzPages(j)}</span></span><span class="ar" lang="ar">${j.ar}</span></button></li>`;
     }).join('');
   }
   if(list.length){
     h+=`<li class="ph">Sourates</li>`+list.map(s=>{
-      const len=span(s.n);
-      const info=modeOf(s.n)==='pages'?`Page ${s.p} · ${len} pages · suivie page par page`:`Page ${s.p} · ${len>1?len+' pages':'1 page'} · sourate entière`;
-      return `<li><button class="row pick" data-act="addsur" data-n="${s.n}"><span class="sw" aria-hidden="true">${s.n}</span>
+      const info=`Page ${s.p}`;
+      return `<li><button class="row pick${pickSel.has('s:'+s.n)?' sel':''}" data-act="picktog" data-k="s:${s.n}" aria-pressed="${pickSel.has('s:'+s.n)}"><span class="ck" aria-hidden="true">${CKSVG}</span>
         <span class="tx"><b>${esc(s.fr)}</b><span>${info}</span></span><span class="ar" lang="ar">${s.ar}</span></button></li>`;
     }).join('');
   }
   return h;
 }
 function showPicker(){
-  pickQ='';
+  pickQ=''; pickSel=new Set();
   const v=document.getElementById('picker');
   v.innerHTML=`<div class="vtop"><button class="back" data-act="addclose" aria-label="Fermer"></button><span class="t">Ajouter une sourate ou un juzz</span></div>
     <div class="pick"><input id="pq" class="field" type="search" placeholder="Chercher par nom ou par numéro" autocomplete="off" aria-label="Chercher une sourate"></div>
-    <div class="pbody"><ul class="rows" id="plist">${pickRows('')}</ul></div>`;
+    <div class="pbody"><ul class="rows" id="plist">${pickRows('')}</ul></div>
+    <div class="pbar"><button type="button" class="btn primary" id="pok" data-act="pickok" disabled>Ajouter</button></div>`;
   v.hidden=false; document.documentElement.style.overflow='hidden';
 }
 function hidePicker(){
@@ -3074,6 +3089,20 @@ const handlers={
   'reset-yes'(){ const P0=state.profiles[pk]; state.profiles[pk]={name:P0.name,kind:P0.kind,avatar:P0.avatar,marks:{},done:{},fresh:{},extra:[],loop:P0.loop,levels:{},fragLv:{}}; history=[]; confirmReset=false; backupText=''; save(); flash='Profil remis à zéro.'; render(); },
   addopen(){ showPicker(); },
   addclose(){ hidePicker(); },
+  picktog(el){ const k=el.dataset.k; if(!k) return; if(pickSel.has(k)) pickSel.delete(k); else pickSel.add(k); el.classList.toggle('sel',pickSel.has(k)); el.setAttribute('aria-pressed',pickSel.has(k)); pickBar(); const a=document.querySelector('#plist .pselall button'); if(a){ pickRedraw(); } },
+  pickall(){ const rows=[...document.querySelectorAll('#plist .row.pick')]; const keys=rows.map(r=>r.dataset.k); const allOn=keys.length>0&&keys.every(k=>pickSel.has(k)); keys.forEach(k=>{ if(allOn) pickSel.delete(k); else pickSel.add(k); }); pickRedraw(); },
+  pickok(){
+    if(!pickSel.size) return;
+    const ex=state.profiles[pk].extra; let added=[]; let firstJ='';
+    pickSel.forEach(k=>{
+      if(k.startsWith('j:')){ const j=JUZ.find(x=>x.id===k.slice(2)); if(!j) return; juzRange(j).forEach(n=>{ if(trackedFor(pk,ex).indexOf(n)<0&&ex.indexOf(n)<0) ex.push(n); }); added.push(j.fr); if(!firstJ) firstJ=j.id; }
+      else { const n=+k.slice(2); if(n>=1&&n<=114&&trackedFor(pk,ex).indexOf(n)<0&&ex.indexOf(n)<0) ex.push(n); added.push(SUR[n-1].fr); }
+    });
+    ex.sort((a,b)=>a-b);
+    const c=pickSel.size; hidePicker(); resetUI(); openAcc=firstJ?new Set([firstJ]):new Set();
+    flash=c===1?'« '+added[0]+' » est ajouté à ton suivi.':c+' éléments ajoutés à ton suivi.';
+    save(); render();
+  },
   addsur(el){
     const n=+el.dataset.n;
     if(!(n>=1&&n<=114)) return;
