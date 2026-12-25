@@ -2344,7 +2344,7 @@ function shareSend(text,title,okMsg,toast){
 }
 function shareToast(m){ const o=document.querySelector('.vtoast'); if(o) o.remove(); const d=document.createElement('div'); d.className='vtoast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 const APP_VERSION='1.19.9';
-const BUILD_TAG=' · test 09h45'; /* test */
+const BUILD_TAG=' · test 09h52'; /* test */
 /* Barre du bas : suit le bas de l'écran visible (évite qu'elle reste figée au milieu après un défilement sur iPhone) */
 /* Barre du bas : elle reste TOUJOURS collée en bas (plus aucun décalage calculé, source des barres « flottantes » sur iPhone). Quand le clavier est ouvert, on la cache simplement. */
 (function(){ const v=window.visualViewport; let raf=0; const deep=()=>{ let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement; return a; };
@@ -2578,8 +2578,7 @@ function pickRows(q){
   }
   if(list.length){
     h+=`<li class="ph">Sourates</li>`+list.map(s=>{
-      const len=span(s.n);
-      const info=modeOf(s.n)==='pages'?`Page ${s.p} · ${len} pages · suivie page par page`:`Page ${s.p} · ${len>1?len+' pages':'1 page'} · sourate entière`;
+      const info=`Page ${s.p}`;
       return `<li><button class="row pick${pickSel.has('s:'+s.n)?' sel':''}" data-act="picktog" data-k="s:${s.n}" aria-pressed="${pickSel.has('s:'+s.n)}"><span class="ck" aria-hidden="true">${CKSVG}</span>
         <span class="tx"><b>${esc(s.fr)}</b><span>${info}</span></span><span class="ar" lang="ar">${s.ar}</span></button></li>`;
     }).join('');
